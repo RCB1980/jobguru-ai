@@ -1,4 +1,81 @@
 import { z } from "zod";
+import { sql } from 'drizzle-orm';
+import {
+  index,
+  jsonb,
+  pgTable,
+  timestamp,
+  varchar,
+  text,
+  integer,
+} from "drizzle-orm/pg-core";
+import { createInsertSchema } from 'drizzle-zod';
+
+// ============================================================================
+// DATABASE SCHEMA (Drizzle ORM)
+// ============================================================================
+
+// Session storage table (required for Replit Auth)
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table (required for Replit Auth)
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().notNull(),
+  email: varchar("email").notNull().unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const upsertUserSchema = createInsertSchema(users).omit({
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Gap Analysis history table
+export const gapAnalyses = pgTable("gap_analyses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  cvText: text("cv_text").notNull(),
+  targetRole: varchar("target_role", { length: 255 }).notNull(),
+  summary: text("summary").notNull(),
+  hardSkills: jsonb("hard_skills").notNull(), // Array of SkillGap
+  softSkills: jsonb("soft_skills").notNull(), // Array of SkillGap
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Interview sessions table
+export const interviews = pgTable("interviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  role: varchar("role", { length: 255 }).notNull(),
+  history: jsonb("history").notNull(), // Array of {question, answer, timestamp}
+  score: integer("score"), // For future skill scoring system
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Types from database tables
+export type UpsertUser = z.infer<typeof upsertUserSchema>;
+export type User = typeof users.$inferSelect;
+export type GapAnalysis = typeof gapAnalyses.$inferSelect;
+export type InsertGapAnalysis = typeof gapAnalyses.$inferInsert;
+export type Interview = typeof interviews.$inferSelect;
+export type InsertInterview = typeof interviews.$inferInsert;
+
+// ============================================================================
+// API REQUEST/RESPONSE SCHEMAS (Zod)
+// ============================================================================
 
 // Gap Analysis Schemas
 export const gapAnalysisRequestSchema = z.object({
@@ -15,10 +92,12 @@ export const skillGapSchema = z.object({
 });
 
 export const gapAnalysisResponseSchema = z.object({
+  id: z.string().optional(),
   hardSkills: z.array(skillGapSchema),
   softSkills: z.array(skillGapSchema),
   summary: z.string(),
   targetRole: z.string(),
+  createdAt: z.date().optional(),
 });
 
 // Interview Simulator Schemas
@@ -31,11 +110,13 @@ export const interviewHistoryItemSchema = z.object({
 export const simulateInterviewRequestSchema = z.object({
   role: z.string().min(3, "Cargo é obrigatório"),
   history: z.array(interviewHistoryItemSchema).default([]),
+  interviewId: z.string().optional(), // For continuing existing interview
 });
 
 export const simulateInterviewResponseSchema = z.object({
   question: z.string(),
   questionNumber: z.number(),
+  interviewId: z.string().optional(),
 });
 
 // Real-time Feedback Schemas

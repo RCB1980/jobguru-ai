@@ -9,6 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { handle401Error } from "@/lib/unauthorizedHandler";
 import { Upload, Sparkles, TrendingUp, Target } from "lucide-react";
 import type { GapAnalysisRequest, GapAnalysisResponse } from "@shared/schema";
 
@@ -34,6 +35,8 @@ export function GapAnalysis() {
       });
     },
     onError: (error) => {
+      if (handle401Error(error, toast)) return;
+      
       toast({
         title: "Erro na Análise",
         description: error.message || "Ocorreu um erro ao processar sua solicitação.",

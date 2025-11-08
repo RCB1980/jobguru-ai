@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { handle401Error } from "@/lib/unauthorizedHandler";
 import { Lightbulb, Sparkles, CheckCircle, AlertCircle } from "lucide-react";
 import type { RealtimeFeedbackRequest, RealtimeFeedbackResponse } from "@shared/schema";
 
@@ -22,6 +23,8 @@ export function RealtimeCopilot() {
       return json;
     },
     onError: (error) => {
+      if (handle401Error(error, toast)) return;
+      
       toast({
         title: "Erro",
         description: error.message,

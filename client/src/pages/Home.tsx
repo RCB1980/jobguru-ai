@@ -6,10 +6,12 @@ import { RealtimeCopilot } from "@/components/RealtimeCopilot";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Brain, MessageSquare, Lightbulb } from "lucide-react";
+import { ArrowLeft, Brain, MessageSquare, Lightbulb, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Home() {
   const [showDashboard, setShowDashboard] = useState(false);
+  const { user } = useAuth();
 
   if (!showDashboard) {
     return (
@@ -40,7 +42,23 @@ export default function Home() {
               AI Skill Accelerator
             </h1>
           </div>
-          <ThemeToggle />
+          <div className="flex items-center gap-3">
+            {user && (
+              <span className="text-sm text-muted-foreground hidden sm:inline" data-testid="text-user-name">
+                {user.firstName || user.email}
+              </span>
+            )}
+            <ThemeToggle />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => window.location.href = '/api/logout'}
+              data-testid="button-logout"
+            >
+              <LogOut className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Sair</span>
+            </Button>
+          </div>
         </div>
       </header>
 

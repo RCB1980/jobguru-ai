@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { handle401Error } from "@/lib/unauthorizedHandler";
 import { MessageSquare, Send, Sparkles, ListOrdered } from "lucide-react";
 import type { SimulateInterviewRequest, SimulateInterviewResponse, InterviewHistoryItem } from "@shared/schema";
 
@@ -39,6 +40,8 @@ export function InterviewSimulator() {
     },
     onError: (error) => {
       console.error("[InterviewSimulator] Error:", error);
+      if (handle401Error(error, toast)) return;
+      
       toast({
         title: "Erro",
         description: error.message,
