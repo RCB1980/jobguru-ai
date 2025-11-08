@@ -50,9 +50,12 @@ export function GapAnalysis() {
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    console.log('[GapAnalysis] handleImageUpload - file:', file?.name, file?.type, file?.size);
+    
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
+      console.error('[GapAnalysis] Invalid file type:', file.type);
       toast({
         title: "Arquivo Inválido",
         description: "Por favor, selecione apenas arquivos de imagem (JPG, PNG, etc).",
@@ -62,6 +65,7 @@ export function GapAnalysis() {
     }
 
     if (file.size > 10 * 1024 * 1024) {
+      console.error('[GapAnalysis] File too large:', file.size);
       toast({
         title: "Arquivo Muito Grande",
         description: "O tamanho máximo é 10MB.",
@@ -74,35 +78,53 @@ export function GapAnalysis() {
     const reader = new FileReader();
     reader.onloadend = () => {
       setImagePreview(reader.result as string);
+      console.log('[GapAnalysis] Image preview set');
     };
     reader.readAsDataURL(file);
 
     setIsExtractingText(true);
+    console.log('[GapAnalysis] Starting OCR extraction...');
+    
     try {
       const base64 = await fileToBase64(file);
+      console.log('[GapAnalysis] Base64 conversion done, length:', base64.length, 'MIME type:', file.type);
+      
       const response = await apiRequest("POST", "/api/extract-cv-text", { 
         imageData: base64,
         mimeType: file.type
       });
+      console.log('[GapAnalysis] API response status:', response.status);
+      
       const data = await response.json();
+      console.log('[GapAnalysis] Response data:', data);
       
       if (data.text) {
         setCvText(data.text);
+        console.log('[GapAnalysis] Text extracted successfully, length:', data.text.length);
         toast({
           title: "Texto Extraído!",
           description: "O texto foi extraído da imagem com sucesso. Você pode editá-lo se necessário.",
         });
+      } else if (data.error) {
+        console.error('[GapAnalysis] Server returned error:', data.error);
+        toast({
+          title: "Erro na Extração",
+          description: data.error,
+          variant: "destructive",
+        });
       }
     } catch (error: any) {
+      console.error('[GapAnalysis] OCR extraction error:', error);
       if (handle401Error(error, toast)) return;
       
       toast({
         title: "Erro na Extração",
-        description: "Não foi possível extrair o texto. Você pode digitar manualmente.",
+        description: error.message || "Não foi possível extrair o texto. Você pode digitar manualmente.",
         variant: "destructive",
       });
     } finally {
       setIsExtractingText(false);
+      console.log('[GapAnalysis] OCR extraction finished');
     }
   };
 

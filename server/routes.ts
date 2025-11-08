@@ -26,31 +26,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Extract text from CV image
   app.post("/api/extract-cv-text", isAuthenticated, async (req: any, res) => {
+    console.log('[API] /api/extract-cv-text - Request received');
     try {
       const { imageData, mimeType } = req.body;
+      console.log('[API] imageData length:', imageData?.length, 'MIME type:', mimeType);
       
       if (!imageData || typeof imageData !== 'string') {
+        console.error('[API] Invalid imageData');
         return res.status(400).json({ error: "Imagem inválida" });
       }
 
       // Validate MIME type
       const validMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
       if (!mimeType || !validMimeTypes.includes(mimeType)) {
+        console.error('[API] Invalid MIME type:', mimeType);
         return res.status(400).json({ error: "Tipo de imagem não suportado. Use JPG, PNG ou WEBP." });
       }
 
       // Validate base64 size (approximate, 10MB limit)
       const sizeInBytes = (imageData.length * 3) / 4;
+      console.log('[API] Image size:', (sizeInBytes / 1024 / 1024).toFixed(2), 'MB');
+      
       if (sizeInBytes > 10 * 1024 * 1024) {
+        console.error('[API] Image too large:', sizeInBytes);
         return res.status(400).json({ error: "Imagem muito grande. Tamanho máximo: 10MB" });
       }
 
+      console.log('[API] Calling Gemini Vision OCR...');
       // Extract text using Gemini Vision with correct MIME type
       const extractedText = await extractTextFromImage(imageData, mimeType);
+      console.log('[API] Text extraction successful, length:', extractedText.length);
       
       res.json({ text: extractedText });
     } catch (error: any) {
-      console.error("Text extraction error:", error);
+      console.error("[API] Text extraction error:", error);
       res.status(500).json({ 
         error: "Erro ao extrair texto", 
         message: error.message || "Erro desconhecido" 
