@@ -15,7 +15,9 @@ Preferred communication style: Simple, everyday language.
 **Framework & Build System**
 - React 18+ with TypeScript for type-safe component development
 - Vite as the build tool and development server, configured for fast HMR and optimized production builds
-- Wouter for lightweight client-side routing (single-page application with Home and 404 routes)
+- Wouter for lightweight client-side routing with auth-aware routing:
+  - `/` - Landing page (unauthenticated) or Home page (authenticated)
+  - Protected routes automatically redirect to login if not authenticated
 
 **UI Component Strategy**
 - shadcn/ui component library (New York style variant) providing a comprehensive set of Radix UI primitives
@@ -42,10 +44,23 @@ Preferred communication style: Simple, everyday language.
 - Vite integration in development mode for seamless SSR and HMR
 
 **API Structure**
-Three primary endpoints implementing distinct AI-powered features:
-1. `POST /api/gap-analysis` - Analyzes CV text against target role to identify skill gaps
-2. `POST /api/simulate-interview` - Generates contextual interview questions based on conversation history
-3. `POST /api/realtime-feedback` - Provides immediate improvement suggestions for user answers
+All endpoints require authentication except `/api/login` and health checks:
+
+**AI-Powered Features:**
+1. `POST /api/gap-analysis` - Analyzes CV text against target role, persists to database
+2. `POST /api/interview/start` - Starts new interview simulation for target role
+3. `POST /api/interview/question` - Submits answer and generates next question
+4. `POST /api/realtime-feedback` - Provides immediate improvement suggestions (20 word limit)
+
+**History Endpoints:**
+5. `GET /api/gap-analyses` - Returns user's gap analysis history (ordered by createdAt DESC)
+6. `GET /api/interviews` - Returns user's interview history (ordered by createdAt DESC)
+
+**Authentication Endpoints:**
+7. `GET /api/login` - Initiates OIDC login flow via Replit Auth
+8. `GET /api/auth/callback` - OIDC callback handler
+9. `GET /api/auth/user` - Returns current authenticated user or 401
+10. `POST /api/logout` - Destroys session and logs out user
 
 **AI Integration Layer**
 - Google Generative AI SDK (`@google/genai`) configured for Gemini 2.5 Pro model
@@ -60,24 +75,86 @@ Three primary endpoints implementing distinct AI-powered features:
 
 ### Data Storage Solutions
 
-**Current Implementation**
-- In-memory storage using Map-based data structures (`MemStorage` class)
-- User management interface defined but not actively used in current features
-- Session-less architecture - all AI operations are stateless
+**Current Implementation - PostgreSQL with Drizzle ORM**
+- Active PostgreSQL database using Neon serverless adapter
+- Drizzle ORM for type-safe schema definition and queries
+- `DatabaseStorage` class implementing `IStorage` interface
+- Database schema includes: users, sessions, gapAnalyses, interviews, interviewQuestions tables
 
-**Database Configuration (Prepared but Not Active)**
-- Drizzle ORM configured for PostgreSQL dialect
-- Neon serverless PostgreSQL adapter ready for integration
-- Migration system set up with schema definitions in `shared/schema.ts`
-- Environment-based database URL configuration
+**Database Schema**
+```typescript
+users: {
+  id: serial (primary key)
+  email: varchar (not null, unique)
+  replitId: varchar (unique)
+  name: varchar
+}
 
-**Rationale**: The application currently operates without persistent storage as all three features (gap analysis, interview simulation, feedback) are designed as ephemeral, session-based interactions. The database infrastructure is prepared for future features requiring user profiles, saved analyses, or interview history.
+sessions: {
+  sid: varchar (primary key)
+  sess: json (session data)
+  expire: timestamp
+}
+
+gapAnalyses: {
+  id: serial (primary key)
+  userId: integer (references users, not null)
+  cvContent: text (not null)
+  targetRole: text (not null)
+  hardSkills: json (array)
+  softSkills: json (array)
+  summary: text
+  createdAt: timestamp (default now())
+}
+
+interviews: {
+  id: serial (primary key)
+  userId: integer (references users, not null)
+  targetRole: text (not null)
+  history: json (array of {role, content})
+  createdAt: timestamp (default now())
+}
+
+interviewQuestions: {
+  id: serial (primary key)
+  interviewId: integer (references interviews, not null)
+  question: text (not null)
+  answer: text
+  createdAt: timestamp (default now())
+}
+```
+
+**Storage Operations**
+- All gap analyses and interviews are user-scoped and persisted
+- History endpoints return chronologically ordered results
+- Cascade deletion rules ensure data integrity
 
 ### Authentication & Authorization
 
-**Current State**: No authentication system implemented. The application is designed as an open-access tool where users interact directly with AI features without account creation.
+**Implementation - Replit OIDC Auth**
+- Full authentication system using Replit's OIDC provider
+- Passport.js with custom strategy for session management
+- PostgreSQL-backed session store using `connect-pg-simple`
 
-**Prepared Infrastructure**: Storage interface includes user CRUD methods (getUser, getUserByUsername, createUser) suggesting future authentication capabilities.
+**Authentication Architecture**
+- `setupAuth()` initialized once in `server/index.ts` (not per-request)
+- Session cookies configured conditionally:
+  - Production: `secure: true, sameSite: 'lax'`
+  - Development: `secure: false` for local testing
+- `isAuthenticated` middleware protects all API routes
+- Automatic token refresh on session validation
+
+**Frontend Auth Flow**
+- `useAuth` hook manages authentication state with React Query
+- Landing page for unauthenticated users with login button
+- Protected Home page requires authentication
+- Automatic redirect to login on unauthorized access
+- `handle401Error` helper provides consistent error handling across components
+
+**Error Handling Pattern**
+- 401 responses trigger automatic redirect to login with toast notification
+- Non-401 errors display retry UI with specific error messages
+- History component distinguishes between auth errors (redirect) and server errors (retry button)
 
 ### External Dependencies
 
@@ -114,5 +191,17 @@ Three primary endpoints implementing distinct AI-powered features:
 - **Tailwind CSS**: Utility-first styling with custom configuration
 - **date-fns**: Date manipulation library (imported but not actively used)
 
-**Session Management (Infrastructure Only)**
-- **connect-pg-simple**: PostgreSQL session store for Express (configured but not utilized without active database)
+**Session Management**
+- **Passport.js**: Authentication middleware with custom OIDC strategy
+- **connect-pg-simple**: PostgreSQL session store for persistent sessions
+- **express-session**: Session management with httpOnly cookies
+- Sessions stored in PostgreSQL with automatic cleanup of expired sessions
+- Token refresh handled automatically during session validation
+
+**Recent Changes (November 2025)**
+- ✅ Implemented full Replit OIDC authentication
+- ✅ Added PostgreSQL database with user-scoped data storage
+- ✅ Created history tracking for gap analyses and interviews
+- ✅ Built HistoryView component with proper error handling
+- ✅ Comprehensive 401 error handling across all components
+- ✅ E2E tests passing for complete authentication flow
