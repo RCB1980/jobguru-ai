@@ -2,7 +2,7 @@
 
 ## Overview
 
-AI Skill Accelerator is a professional career development platform that leverages Google's Gemini 2.5 Pro AI model to help users identify skill gaps, practice interview scenarios, and receive real-time feedback. The application provides three core features: CV gap analysis comparing resumes against target roles, interactive interview simulation with contextual questions, and real-time copilot feedback to improve interview responses. Built as a modern full-stack TypeScript application, it combines a React frontend with shadcn/ui components and an Express backend, using AI to deliver personalized career advancement insights.
+AI Skill Accelerator is a professional career development platform that leverages Google's Gemini 2.5 Pro AI model to help users identify skill gaps, practice interview scenarios, and receive real-time interview assistance. The application provides three core features: (1) CV gap analysis with OCR support for image uploads comparing resumes against target roles, (2) interactive interview simulation with contextual questions, and (3) **Real-time Interview Copilot** that uses speech recognition to listen to live online interviews and provides instant AI-powered response suggestions visible only to the candidate. Built as a modern full-stack TypeScript application, it combines a React frontend with shadcn/ui components and an Express backend, using AI to deliver personalized career advancement insights.
 
 ## User Preferences
 
@@ -52,6 +52,7 @@ All endpoints require authentication except `/api/login` and health checks:
 3. `POST /api/interview/start` - Starts new interview simulation for target role
 4. `POST /api/interview/question` - Submits answer and generates next question
 5. `POST /api/realtime-feedback` - Provides immediate improvement suggestions (20 word limit)
+6. `POST /api/copilot-suggestion` - Generates instant response suggestions for live interview questions (authenticated)
 
 **History Endpoints:**
 6. `GET /api/gap-analyses` - Returns user's gap analysis history (ordered by createdAt DESC)
@@ -199,6 +200,21 @@ interviewQuestions: {
 - Sessions stored in PostgreSQL with automatic cleanup of expired sessions
 - Token refresh handled automatically during session validation
 
+**Real-time Interview Copilot Feature**
+- Live audio capture using Web Speech API (pt-BR language)
+- Continuous speech recognition with automatic restart on errors
+- Silence detection (2 seconds) to identify complete questions
+- Instant AI-powered response suggestions using Gemini 2.5 Pro
+- Session management: Start, Pause, Resume, End Session controls
+- Complete suggestion history with timestamps
+- Browser compatibility: Chrome, Edge, Safari (with WebKit Speech API)
+- Security: Authenticated endpoint with input validation
+- **Technical Implementation:**
+  - `RealtimeCopilot.tsx` component with Web Speech API integration
+  - `isListeningRef` pattern to prevent stale closure bugs in auto-restart logic
+  - `generateCopilotSuggestion()` backend function with STAR methodology
+  - `/api/copilot-suggestion` endpoint (authenticated, validated)
+
 **Recent Changes (November 2025)**
 - ✅ Implemented full Replit OIDC authentication
 - ✅ Added PostgreSQL database with user-scoped data storage
@@ -211,3 +227,6 @@ interviewQuestions: {
 - ✅ Created image preview and loading states in Gap Analysis UI
 - ✅ Fixed form validation bug - analyze button now correctly disabled on reset
 - ✅ Full E2E tests passing for image upload and OCR flow
+- ✅ **Built Real-time Interview Copilot with live audio capture and AI suggestions**
+- ✅ Fixed speech recognition auto-restart bug using ref pattern
+- ✅ Removed all emojis from UI (design guidelines compliance)
