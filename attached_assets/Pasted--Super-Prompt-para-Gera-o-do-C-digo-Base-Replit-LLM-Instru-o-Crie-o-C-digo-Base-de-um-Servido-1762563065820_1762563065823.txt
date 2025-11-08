@@ -1,0 +1,51 @@
+💻 Super Prompt para Geração do Código-Base (Replit/LLM)
+Instrução: Crie o Código-Base de um Servidor de IA para o "AI Skill Accelerator".
+Você é um engenheiro de software sênior especializado em Python e APIs de LLM (Generative AI). Seu objetivo é criar um backend funcional usando Python e FastAPI que implemente a lógica de inteligência artificial para um aplicativo de desenvolvimento de carreira chamado "AI Skill Accelerator".
+
+O código deve usar a gemini-2.5-pro (ou o modelo mais avançado que você tiver) para as análicas complexas.
+
+1. Stack e Estrutura do Código
+Linguagem/Framework: Python 3.10+ com FastAPI.
+
+APIs Externas: Simulação do uso da API Gemini (funções de chamada) e classes de dados para interagir com o frontend.
+
+Endpoints Necessários:
+
+/api/gap-analysis (POST)
+
+/api/simulate-interview (POST)
+
+/api/realtime-feedback (POST - Simulação da lógica do Copiloto)
+
+2. Definições de Funções e Prompts
+A. Endpoint: /api/gap-analysis (Análise de Lacuna)
+Entrada: CV_TEXT (String), TARGET_ROLE (String, ex: "Gestor de Produto em IA").
+
+Lógica de IA: O LLM deve atuar como um headhunter de elite, comparando o texto do CV com os requisitos de mercado para a TARGET_ROLE.
+
+Prompt Principal (incorporado no código):
+
+"Análise de Headhunter: Você é um especialista de RH com acesso a milhões de perfis de sucesso. O usuário com o seguinte CV ({CV_TEXT}) busca a função de {TARGET_ROLE}. Compare o CV com o perfil ideal e identifique as 5 Habilidades Mais Críticas (2 Hard, 3 Soft) que faltam. Para cada skill, sugira uma Ação de Aprendizagem Prática (Ex: 'Estudar...', 'Liderar o Projeto...'). O resultado deve ser um JSON estruturado."
+
+B. Endpoint: /api/simulate-interview (Simulação de Entrevista)
+Entrada: ROLE (String), HISTORY (Lista de perguntas/respostas anteriores).
+
+Lógica de IA: O LLM atua como um recrutador desafiador, usando o histórico para manter a coerência da entrevista e fazer a próxima pergunta.
+
+Prompt Principal (incorporado no código):
+
+"Simulador de Recrutamento: Você é um entrevistador técnico focado na função de {ROLE}. Com base no histórico da conversa ({HISTORY}), faça a próxima pergunta mais relevante e desafiadora. Mantenha um tom profissional e exigente. A saída deve ser apenas a pergunta em formato String."
+
+C. Endpoint: /api/realtime-feedback (Simulação do Copiloto - O NBT)
+Entrada: LAST_QUESTION (String), USER_ANSWER (String - a resposta recém-transcrita).
+
+Lógica de IA: O LLM deve analisar a resposta do usuário imediatamente e fornecer uma dica de aprimoramento concisa em 20 palavras ou menos.
+
+Prompt Principal (incorporado no código):
+
+"Copiloto de Entrevista: Você acabou de ouvir a pergunta ({LAST_QUESTION}) e a resposta do candidato ({USER_ANSWER}). Se a resposta precisar de melhoria imediata em estrutura (STAR) ou conteúdo, forneça uma dica de aprimoramento muito concisa (máximo 20 palavras) para ele usar agora. Se a resposta for perfeita, retorne 'OK'."
+
+3. Código a Ser Gerado (Saída Esperada)
+Gere o código-fonte completo (incluindo app.py, requirements.txt e um main.py de exemplo se necessário) para o servidor FastAPI com os três endpoints definidos.
+
+O objetivo é que eu possa copiar e colar o código de saída no Replit/IDE e ele funcione, simulando as chamadas de IA.
