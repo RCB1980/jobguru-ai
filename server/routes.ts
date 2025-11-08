@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
-import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback } from "./gemini";
+import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage } from "./gemini";
 import {
   gapAnalysisRequestSchema,
   simulateInterviewRequestSchema,
@@ -21,6 +21,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Extract text from CV image
+  app.post("/api/extract-cv-text", isAuthenticated, async (req: any, res) => {
+    try {
+      const { imageData, mimeType } = req.body;
+      
+      if (!imageData || typeof imageData !== 'string') {
+        return res.status(400).json({ error: "Imagem inválida" });
+      }
+
+      // Validate MIME type
+      const validMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+      if (!mimeType || !validMimeTypes.includes(mimeType)) {
+        return res.status(400).json({ error: "Tipo de imagem não suportado. Use JPG, PNG ou WEBP." });
+      }
+
+      // Validate base64 size (approximate, 10MB limit)
+      const sizeInBytes = (imageData.length * 3) / 4;
+      if (sizeInBytes > 10 * 1024 * 1024) {
+        return res.status(400).json({ error: "Imagem muito grande. Tamanho máximo: 10MB" });
+      }
+
+      // Extract text using Gemini Vision with correct MIME type
+      const extractedText = await extractTextFromImage(imageData, mimeType);
+      
+      res.json({ text: extractedText });
+    } catch (error: any) {
+      console.error("Text extraction error:", error);
+      res.status(500).json({ 
+        error: "Erro ao extrair texto", 
+        message: error.message || "Erro desconhecido" 
+      });
     }
   });
 

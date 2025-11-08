@@ -10,12 +10,15 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { handle401Error } from "@/lib/unauthorizedHandler";
-import { Upload, Sparkles, TrendingUp, Target } from "lucide-react";
+import { Upload, Sparkles, TrendingUp, Target, ImageIcon, X, FileText } from "lucide-react";
 import type { GapAnalysisRequest, GapAnalysisResponse } from "@shared/schema";
 
 export function GapAnalysis() {
   const [cvText, setCvText] = useState("");
   const [targetRole, setTargetRole] = useState("");
+  const [cvImage, setCvImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isExtractingText, setIsExtractingText] = useState(false);
   const { toast } = useToast();
 
   const mutation = useMutation<GapAnalysisResponse, Error, GapAnalysisRequest>({
@@ -45,11 +48,87 @@ export function GapAnalysis() {
     },
   });
 
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Arquivo Inválido",
+        description: "Por favor, selecione apenas arquivos de imagem (JPG, PNG, etc).",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "Arquivo Muito Grande",
+        description: "O tamanho máximo é 10MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setCvImage(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImagePreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    setIsExtractingText(true);
+    try {
+      const base64 = await fileToBase64(file);
+      const response = await apiRequest("POST", "/api/extract-cv-text", { 
+        imageData: base64,
+        mimeType: file.type
+      });
+      const data = await response.json();
+      
+      if (data.text) {
+        setCvText(data.text);
+        toast({
+          title: "Texto Extraído!",
+          description: "O texto foi extraído da imagem com sucesso. Você pode editá-lo se necessário.",
+        });
+      }
+    } catch (error: any) {
+      if (handle401Error(error, toast)) return;
+      
+      toast({
+        title: "Erro na Extração",
+        description: "Não foi possível extrair o texto. Você pode digitar manualmente.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsExtractingText(false);
+    }
+  };
+
+  const removeImage = () => {
+    setCvImage(null);
+    setImagePreview(null);
+  };
+
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        const result = reader.result as string;
+        const base64 = result.split(',')[1];
+        resolve(base64);
+      };
+      reader.onerror = reject;
+    });
+  };
+
   const handleAnalyze = () => {
     if (cvText.length < 50) {
       toast({
         title: "CV Muito Curto",
-        description: "Por favor, insira pelo menos 50 caracteres do seu CV.",
+        description: "Por favor, insira pelo menos 50 caracteres do seu CV ou faça upload de uma imagem.",
         variant: "destructive",
       });
       return;
@@ -80,15 +159,75 @@ export function GapAnalysis() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
+            {/* Image Upload Section */}
+            <div className="space-y-3">
+              <Label>Upload do CV (Imagem)</Label>
+              <div className="flex flex-col gap-4">
+                {!imagePreview ? (
+                  <div className="relative">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                      id="cv-image-upload"
+                      data-testid="input-cv-image"
+                      disabled={isExtractingText}
+                    />
+                    <label
+                      htmlFor="cv-image-upload"
+                      className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-md border-primary/30 hover:border-primary/50 cursor-pointer transition-colors bg-card/50 hover-elevate"
+                    >
+                      <ImageIcon className="w-8 h-8 text-primary mb-2" />
+                      <p className="text-sm font-medium text-foreground">
+                        Clique para fazer upload da imagem do CV
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        JPG, PNG, WEBP (máx. 10MB)
+                      </p>
+                    </label>
+                  </div>
+                ) : (
+                  <div className="relative border-2 border-primary/30 rounded-md overflow-hidden">
+                    <img
+                      src={imagePreview}
+                      alt="Preview do CV"
+                      className="w-full h-48 object-contain bg-muted"
+                    />
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      className="absolute top-2 right-2"
+                      onClick={removeImage}
+                      data-testid="button-remove-image"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
+                {isExtractingText && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Sparkles className="w-4 h-4 animate-spin" />
+                    <span>Extraindo texto da imagem...</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Text Input Section */}
             <div className="space-y-2">
-              <Label htmlFor="cv-text">Seu CV</Label>
+              <Label htmlFor="cv-text" className="flex items-center gap-2">
+                <FileText className="w-4 h-4" />
+                Texto do CV
+              </Label>
               <Textarea
                 id="cv-text"
-                placeholder="Cole o texto do seu CV aqui..."
+                placeholder="Cole o texto do seu CV aqui ou faça upload de uma imagem acima..."
                 value={cvText}
                 onChange={(e) => setCvText(e.target.value)}
                 className="min-h-48 resize-none"
                 data-testid="input-cv-text"
+                disabled={isExtractingText}
               />
               <p className="text-sm text-muted-foreground">
                 {cvText.length} caracteres (mínimo 50)
@@ -108,7 +247,7 @@ export function GapAnalysis() {
 
             <Button
               onClick={handleAnalyze}
-              disabled={mutation.isPending}
+              disabled={mutation.isPending || isExtractingText}
               className="w-full bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity"
               size="lg"
               data-testid="button-analyze"
@@ -213,6 +352,8 @@ export function GapAnalysis() {
                 mutation.reset();
                 setCvText("");
                 setTargetRole("");
+                setCvImage(null);
+                setImagePreview(null);
               }}
               data-testid="button-new-analysis"
             >

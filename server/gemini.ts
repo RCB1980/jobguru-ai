@@ -267,3 +267,54 @@ Seja direto e objetivo. Apenas a dica ou "OK".`;
     isGood: isOk,
   };
 }
+
+export async function extractTextFromImage(imageBase64: string, mimeType: string): Promise<string> {
+  const prompt = `Você é um especialista em extração de texto de imagens de currículos (CV/Resume). 
+  
+Analise esta imagem e extraia TODO o texto do currículo de forma estruturada e organizada.
+
+INSTRUÇÕES IMPORTANTES:
+- Extraia TODO o conteúdo de texto visível
+- Mantenha a estrutura lógica (seções, títulos, listas)
+- Preserve informações de experiência profissional, educação, habilidades, contato
+- Se houver tabelas ou listas, formate-as de forma legível
+- Corrija erros evidentes de OCR se houver
+- Se não conseguir ler algo claramente, indique com [ilegível]
+
+Retorne apenas o texto extraído, sem comentários adicionais.`;
+
+  console.log(`[Gemini] Extracting text from CV image (${mimeType})`);
+  const startTime = Date.now();
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-pro",
+      contents: [{
+        role: "user",
+        parts: [
+          { text: prompt },
+          { 
+            inlineData: {
+              mimeType: mimeType,
+              data: imageBase64
+            }
+          }
+        ]
+      }],
+    });
+
+    const text = response.text || "";
+    const duration = Date.now() - startTime;
+    
+    if (!text || text.length < 20) {
+      console.error(`[Gemini] Extracted text too short or empty (${text.length} chars) in ${duration}ms`);
+      throw new Error("Não foi possível extrair texto suficiente da imagem. Verifique se a imagem está legível.");
+    }
+
+    console.log(`[Gemini] Successfully extracted ${text.length} characters in ${duration}ms`);
+    return text.trim();
+  } catch (error: any) {
+    console.error(`[Gemini] Text extraction failed:`, error);
+    throw new Error("Erro ao extrair texto da imagem. Por favor, tente uma imagem mais clara ou digite o texto manualmente.");
+  }
+}
