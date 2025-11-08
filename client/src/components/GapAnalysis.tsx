@@ -247,7 +247,12 @@ export function GapAnalysis() {
 
             <Button
               onClick={handleAnalyze}
-              disabled={mutation.isPending || isExtractingText}
+              disabled={
+                mutation.isPending || 
+                isExtractingText || 
+                cvText.length < 50 || 
+                !targetRole.trim()
+              }
               className="w-full bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity"
               size="lg"
               data-testid="button-analyze"
