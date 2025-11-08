@@ -1,0 +1,269 @@
+import { GoogleGenAI, Type } from "@google/genai";
+
+// This is using Replit's AI Integrations service, which provides Gemini-compatible API access without requiring your own Gemini API key.
+const ai = new GoogleGenAI({
+  apiKey: process.env.AI_INTEGRATIONS_GEMINI_API_KEY!,
+  httpOptions: {
+    apiVersion: "",
+    baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL!,
+  },
+});
+
+// Custom error for Gemini empty responses
+class GeminiEmptyResponseError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "GeminiEmptyResponseError";
+  }
+}
+
+// Retry helper with exponential backoff
+async function retryWithBackoff<T>(
+  fn: () => Promise<T>,
+  maxRetries: number = 3,
+  initialDelay: number = 1000
+): Promise<T> {
+  let lastError: Error | null = null;
+  
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      const result = await fn();
+      if (attempt > 0) {
+        console.log(`[Gemini] Retry succeeded on attempt ${attempt + 1}`);
+      }
+      return result;
+    } catch (error) {
+      lastError = error as Error;
+      
+      if (error instanceof GeminiEmptyResponseError && attempt < maxRetries - 1) {
+        const delay = initialDelay * Math.pow(2, attempt) + Math.random() * 1000;
+        console.log(`[Gemini] Empty response on attempt ${attempt + 1}, retrying in ${Math.round(delay)}ms...`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      } else if (attempt === maxRetries - 1) {
+        console.error(`[Gemini] All ${maxRetries} retry attempts failed`);
+        throw error;
+      } else {
+        throw error;
+      }
+    }
+  }
+  
+  throw lastError || new Error("Unexpected error in retry logic");
+}
+
+interface SkillGap {
+  skillName: string;
+  skillType: "hard" | "soft";
+  gapLevel: number;
+  recommendedAction: string;
+  description: string;
+}
+
+interface GapAnalysisResult {
+  hardSkills: SkillGap[];
+  softSkills: SkillGap[];
+  summary: string;
+  targetRole: string;
+}
+
+export async function analyzeGap(cvText: string, targetRole: string): Promise<GapAnalysisResult> {
+  const prompt = `Análise de Headhunter: Você é um especialista de RH com acesso a milhões de perfis de sucesso. O usuário com o seguinte CV busca a função de "${targetRole}".
+
+CV:
+${cvText}
+
+TAREFA IMPORTANTE: Compare o CV com o perfil ideal para "${targetRole}" e identifique EXATAMENTE:
+- 2 Hard Skills (habilidades técnicas) que faltam ou precisam ser desenvolvidas
+- 3 Soft Skills (habilidades comportamentais) que faltam ou precisam ser desenvolvidas
+
+Para cada uma das 5 skills identificadas:
+1. skillName: Nome claro da habilidade
+2. skillType: "hard" para hard skills, "soft" para soft skills
+3. gapLevel: Nível de lacuna de 1 (pequena) a 5 (grande)
+4. description: Breve descrição do porquê essa skill é importante para o cargo
+5. recommendedAction: Ação prática e específica (Ex: "Fazer curso X na plataforma Y", "Liderar projeto Z", "Participar de workshop sobre...")
+
+IMPORTANTE: Você DEVE retornar EXATAMENTE 2 hardSkills e 3 softSkills. Não retorne menos nem mais.`;
+
+  console.log(`[Gemini] Starting gap analysis for role: ${targetRole}`);
+  const startTime = Date.now();
+
+  const result = await retryWithBackoff(async () => {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-pro",
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            hardSkills: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  skillName: { type: Type.STRING },
+                  skillType: { type: Type.STRING },
+                  gapLevel: { type: Type.INTEGER },
+                  recommendedAction: { type: Type.STRING },
+                  description: { type: Type.STRING },
+                },
+                required: ["skillName", "skillType", "gapLevel", "recommendedAction", "description"],
+              },
+            },
+            softSkills: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  skillName: { type: Type.STRING },
+                  skillType: { type: Type.STRING },
+                  gapLevel: { type: Type.INTEGER },
+                  recommendedAction: { type: Type.STRING },
+                  description: { type: Type.STRING },
+                },
+                required: ["skillName", "skillType", "gapLevel", "recommendedAction", "description"],
+              },
+            },
+            summary: { type: Type.STRING },
+            targetRole: { type: Type.STRING },
+          },
+          required: ["hardSkills", "softSkills", "summary", "targetRole"],
+        },
+      },
+    });
+
+    // Access the text content correctly from the response
+    const text = response.text;
+    
+    // Check for empty response (known Gemini 2.5 Pro bug)
+    if (!text || text.trim() === "" || text === "{}") {
+      console.error(`[Gemini] Empty response detected - text length: ${text?.length || 0}`);
+      throw new GeminiEmptyResponseError("Gemini returned empty response");
+    }
+    
+    console.log(`[Gemini] Response received - text length: ${text.length}`);
+    
+    let parsedResult: GapAnalysisResult;
+    try {
+      parsedResult = JSON.parse(text) as GapAnalysisResult;
+    } catch (parseError) {
+      console.error(`[Gemini] JSON parse error:`, parseError);
+      console.error(`[Gemini] Raw text (first 500 chars):`, text.substring(0, 500));
+      throw new Error("Erro ao processar resposta da IA. Por favor, tente novamente.");
+    }
+    
+    return parsedResult;
+  });
+
+  const duration = Date.now() - startTime;
+  console.log(`[Gemini] Gap analysis completed in ${duration}ms - Hard: ${result.hardSkills?.length || 0}, Soft: ${result.softSkills?.length || 0}`);
+  
+  return processGapAnalysisResult(result, targetRole);
+}
+
+function processGapAnalysisResult(result: GapAnalysisResult, targetRole: string): GapAnalysisResult {
+  
+  // Ensure we have the required arrays
+  if (!result.hardSkills || !Array.isArray(result.hardSkills)) {
+    console.warn("[Gemini] hardSkills not an array, initializing empty");
+    result.hardSkills = [];
+  }
+  if (!result.softSkills || !Array.isArray(result.softSkills)) {
+    console.warn("[Gemini] softSkills not an array, initializing empty");
+    result.softSkills = [];
+  }
+  
+  // Pad with defaults if needed to ensure we always have 2 hard and 3 soft
+  while (result.hardSkills.length < 2) {
+    console.warn(`[Gemini] Adding fallback hard skill (current count: ${result.hardSkills.length})`);
+    result.hardSkills.push({
+      skillName: "Habilidade Técnica Adicional",
+      skillType: "hard",
+      gapLevel: 3,
+      recommendedAction: "Identificar e desenvolver habilidades técnicas relevantes para o cargo",
+      description: "Analisar requisitos do cargo e desenvolver competências técnicas necessárias"
+    });
+  }
+  
+  while (result.softSkills.length < 3) {
+    console.warn(`[Gemini] Adding fallback soft skill (current count: ${result.softSkills.length})`);
+    result.softSkills.push({
+      skillName: "Habilidade Comportamental Adicional",
+      skillType: "soft",
+      gapLevel: 3,
+      recommendedAction: "Desenvolver habilidades de comunicação e liderança",
+      description: "Participar de treinamentos de desenvolvimento profissional"
+    });
+  }
+
+  return {
+    summary: result.summary || `Análise de lacunas para o cargo de ${targetRole}`,
+    targetRole: result.targetRole || targetRole,
+    hardSkills: result.hardSkills.slice(0, 2),
+    softSkills: result.softSkills.slice(0, 3),
+  };
+}
+
+export async function generateInterviewQuestion(
+  role: string,
+  history: Array<{ question: string; answer: string }>
+): Promise<string> {
+  const historyText = history.length === 0
+    ? "Esta é a primeira pergunta da entrevista."
+    : history.map((h, i) => `
+Pergunta ${i + 1}: ${h.question}
+Resposta: ${h.answer}
+`).join("\n");
+
+  const prompt = `Simulador de Recrutamento: Você é um entrevistador técnico experiente focado na função de "${role}".
+
+Histórico da conversa:
+${historyText}
+
+Com base no histórico acima, faça a próxima pergunta mais relevante e desafiadora. Mantenha um tom profissional e exigente. 
+
+IMPORTANTE: Retorne APENAS a pergunta, sem introduções, sem numeração, sem explicações adicionais. Apenas a pergunta pura.`;
+
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-pro",
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+  });
+
+  // Access the text content correctly from the response
+  const text = response.text || "";
+  return text.trim() || "Conte-me sobre sua experiência profissional mais relevante.";
+}
+
+export async function provideRealtimeFeedback(
+  lastQuestion: string,
+  userAnswer: string
+): Promise<{ feedback: string; feedbackType: "ok" | "improvement"; isGood: boolean }> {
+  const prompt = `Copiloto de Entrevista: Você acabou de ouvir a seguinte pergunta e resposta:
+
+Pergunta: ${lastQuestion}
+
+Resposta do Candidato: ${userAnswer}
+
+Se a resposta precisar de melhoria imediata em estrutura (STAR - Situação, Tarefa, Ação, Resultado) ou conteúdo, forneça uma dica de aprimoramento MUITO concisa (máximo 20 palavras) para ele usar agora.
+
+Se a resposta for perfeita ou muito boa, retorne exatamente "OK" sem explicações adicionais.
+
+Seja direto e objetivo. Apenas a dica ou "OK".`;
+
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-pro",
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+  });
+
+  // Access the text content correctly from the response
+  const text = response.text || "";
+  const feedback = text.trim() || "Tente ser mais específico na resposta.";
+  const isOk = feedback.toUpperCase() === "OK" || feedback.toLowerCase().includes("perfeita") || feedback.toLowerCase().includes("excelente");
+  
+  return {
+    feedback: isOk ? "Resposta perfeita! Continue assim." : feedback,
+    feedbackType: isOk ? "ok" : "improvement",
+    isGood: isOk,
+  };
+}

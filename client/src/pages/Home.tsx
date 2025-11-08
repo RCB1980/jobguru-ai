@@ -1,0 +1,92 @@
+import { useState } from "react";
+import { Hero } from "@/components/Hero";
+import { GapAnalysis } from "@/components/GapAnalysis";
+import { InterviewSimulator } from "@/components/InterviewSimulator";
+import { RealtimeCopilot } from "@/components/RealtimeCopilot";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, Brain, MessageSquare, Lightbulb } from "lucide-react";
+
+export default function Home() {
+  const [showDashboard, setShowDashboard] = useState(false);
+
+  if (!showDashboard) {
+    return (
+      <>
+        <div className="fixed top-4 right-4 z-50">
+          <ThemeToggle />
+        </div>
+        <Hero onGetStarted={() => setShowDashboard(true)} />
+      </>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container flex h-16 items-center justify-between px-4">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowDashboard(false)}
+              data-testid="button-back-home"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              AI Skill Accelerator
+            </h1>
+          </div>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="container mx-auto px-4 py-8">
+        <Tabs defaultValue="gap-analysis" className="space-y-8">
+          <TabsList className="grid w-full max-w-3xl mx-auto grid-cols-3 h-auto p-1 bg-muted/50 backdrop-blur">
+            <TabsTrigger 
+              value="gap-analysis" 
+              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-accent/10"
+              data-testid="tab-gap-analysis"
+            >
+              <Brain className="w-5 h-5" />
+              <span className="text-xs sm:text-sm">Análise de Lacunas</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="interview" 
+              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-chart-3/10"
+              data-testid="tab-interview"
+            >
+              <MessageSquare className="w-5 h-5" />
+              <span className="text-xs sm:text-sm">Simulador</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="copilot" 
+              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-chart-3/10 data-[state=active]:to-primary/10"
+              data-testid="tab-copilot"
+            >
+              <Lightbulb className="w-5 h-5" />
+              <span className="text-xs sm:text-sm">Copiloto</span>
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="gap-analysis" className="mt-8">
+            <GapAnalysis />
+          </TabsContent>
+
+          <TabsContent value="interview" className="mt-8">
+            <InterviewSimulator />
+          </TabsContent>
+
+          <TabsContent value="copilot" className="mt-8">
+            <RealtimeCopilot />
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
+  );
+}
