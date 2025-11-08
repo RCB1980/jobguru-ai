@@ -47,20 +47,21 @@ Preferred communication style: Simple, everyday language.
 All endpoints require authentication except `/api/login` and health checks:
 
 **AI-Powered Features:**
-1. `POST /api/gap-analysis` - Analyzes CV text against target role, persists to database
-2. `POST /api/interview/start` - Starts new interview simulation for target role
-3. `POST /api/interview/question` - Submits answer and generates next question
-4. `POST /api/realtime-feedback` - Provides immediate improvement suggestions (20 word limit)
+1. `POST /api/extract-cv-text` - Extracts text from CV images using Gemini Vision OCR (JPG/PNG/WEBP, 10MB max)
+2. `POST /api/gap-analysis` - Analyzes CV text against target role, persists to database
+3. `POST /api/interview/start` - Starts new interview simulation for target role
+4. `POST /api/interview/question` - Submits answer and generates next question
+5. `POST /api/realtime-feedback` - Provides immediate improvement suggestions (20 word limit)
 
 **History Endpoints:**
-5. `GET /api/gap-analyses` - Returns user's gap analysis history (ordered by createdAt DESC)
-6. `GET /api/interviews` - Returns user's interview history (ordered by createdAt DESC)
+6. `GET /api/gap-analyses` - Returns user's gap analysis history (ordered by createdAt DESC)
+7. `GET /api/interviews` - Returns user's interview history (ordered by createdAt DESC)
 
 **Authentication Endpoints:**
-7. `GET /api/login` - Initiates OIDC login flow via Replit Auth
-8. `GET /api/auth/callback` - OIDC callback handler
-9. `GET /api/auth/user` - Returns current authenticated user or 401
-10. `POST /api/logout` - Destroys session and logs out user
+8. `GET /api/login` - Initiates OIDC login flow via Replit Auth
+9. `GET /api/auth/callback` - OIDC callback handler
+10. `GET /api/auth/user` - Returns current authenticated user or 401
+11. `POST /api/logout` - Destroys session and logs out user
 
 **AI Integration Layer**
 - Google Generative AI SDK (`@google/genai`) configured for Gemini 2.5 Pro model
@@ -205,3 +206,8 @@ interviewQuestions: {
 - ✅ Built HistoryView component with proper error handling
 - ✅ Comprehensive 401 error handling across all components
 - ✅ E2E tests passing for complete authentication flow
+- ✅ Added CV image upload with Gemini Vision OCR extraction
+- ✅ Implemented MIME type validation (JPG/PNG/WEBP) and 10MB size limit
+- ✅ Created image preview and loading states in Gap Analysis UI
+- ✅ Fixed form validation bug - analyze button now correctly disabled on reset
+- ✅ Full E2E tests passing for image upload and OCR flow
