@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
-import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage } from "./gemini";
+import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion } from "./gemini";
 import {
   gapAnalysisRequestSchema,
   simulateInterviewRequestSchema,
@@ -218,6 +218,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Realtime feedback error:", error);
       res.status(400).json({ 
         error: "Erro ao processar feedback", 
+        message: error.message || "Erro desconhecido" 
+      });
+    }
+  });
+
+  // Copilot Suggestion Endpoint (live interview assistance)
+  app.post("/api/copilot-suggestion", isAuthenticated, async (req: any, res) => {
+    console.log('[API] /api/copilot-suggestion - Request received');
+    try {
+      const { question, targetRole } = req.body;
+      console.log('[API] Question:', question?.substring(0, 50), 'Role:', targetRole);
+      
+      if (!question || typeof question !== 'string' || question.length < 5) {
+        return res.status(400).json({ error: "Pergunta inválida ou muito curta" });
+      }
+
+      if (!targetRole || typeof targetRole !== 'string') {
+        return res.status(400).json({ error: "Cargo alvo é obrigatório" });
+      }
+
+      console.log('[API] Generating copilot suggestion...');
+      const suggestion = await generateCopilotSuggestion(question, targetRole);
+      console.log('[API] Suggestion generated successfully');
+      
+      res.json({ suggestion });
+    } catch (error: any) {
+      console.error("[API] Copilot suggestion error:", error);
+      res.status(500).json({ 
+        error: "Erro ao gerar sugestão", 
         message: error.message || "Erro desconhecido" 
       });
     }

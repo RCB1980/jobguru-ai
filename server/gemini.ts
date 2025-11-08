@@ -318,3 +318,46 @@ Retorne apenas o texto extraído, sem comentários adicionais.`;
     throw new Error("Erro ao extrair texto da imagem. Por favor, tente uma imagem mais clara ou digite o texto manualmente.");
   }
 }
+
+export async function generateCopilotSuggestion(question: string, targetRole: string): Promise<string> {
+  const prompt = `Você é um coach de carreira experiente ajudando um candidato durante uma entrevista REAL para a vaga de "${targetRole}".
+
+O entrevistador acabou de fazer a seguinte pergunta:
+"${question}"
+
+TAREFA: Forneça uma sugestão de resposta CONCISA e DIRETA (máximo 150 palavras) que o candidato pode usar como base para responder.
+
+DIRETRIZES:
+- Seja específico e prático
+- Use a metodologia STAR quando aplicável (Situação, Tarefa, Ação, Resultado)
+- Destaque competências relevantes para o cargo
+- Mantenha tom profissional e confiante
+- Se a pergunta for técnica, sugira conceitos-chave a mencionar
+- Se for comportamental, sugira exemplo de situação relevante
+
+IMPORTANTE: A resposta deve ser uma SUGESTÃO que o candidato adapte com sua própria experiência. Retorne APENAS a sugestão, sem introduções ou explicações adicionais.`;
+
+  console.log(`[Gemini] Generating copilot suggestion for role: ${targetRole}`);
+  const startTime = Date.now();
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-pro",
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+    });
+
+    const suggestion = response.text || "";
+    const duration = Date.now() - startTime;
+    
+    if (!suggestion || suggestion.length < 20) {
+      console.error(`[Gemini] Suggestion too short or empty (${suggestion.length} chars) in ${duration}ms`);
+      throw new Error("Não foi possível gerar uma sugestão adequada.");
+    }
+
+    console.log(`[Gemini] Successfully generated suggestion (${suggestion.length} chars) in ${duration}ms`);
+    return suggestion.trim();
+  } catch (error: any) {
+    console.error(`[Gemini] Copilot suggestion failed:`, error);
+    throw new Error("Erro ao gerar sugestão. Por favor, tente novamente.");
+  }
+}
