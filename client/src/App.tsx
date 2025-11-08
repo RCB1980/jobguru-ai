@@ -11,6 +11,7 @@ import NotFound from "@/pages/not-found";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  // Show loading state
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
@@ -22,13 +23,12 @@ function Router() {
     );
   }
 
+  // Render appropriate routes based on auth state
   return (
     <Switch>
-      {!isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
-        <Route path="/" component={Home} />
-      )}
+      <Route path="/">
+        {isAuthenticated ? <Home /> : <Landing />}
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );

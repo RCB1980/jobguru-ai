@@ -3,10 +3,11 @@ import { Hero } from "@/components/Hero";
 import { GapAnalysis } from "@/components/GapAnalysis";
 import { InterviewSimulator } from "@/components/InterviewSimulator";
 import { RealtimeCopilot } from "@/components/RealtimeCopilot";
+import { HistoryView } from "@/components/HistoryView";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Brain, MessageSquare, Lightbulb, LogOut } from "lucide-react";
+import { ArrowLeft, Brain, MessageSquare, Lightbulb, LogOut, History } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function Home() {
@@ -65,7 +66,7 @@ export default function Home() {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
         <Tabs defaultValue="gap-analysis" className="space-y-8">
-          <TabsList className="grid w-full max-w-3xl mx-auto grid-cols-3 h-auto p-1 bg-muted/50 backdrop-blur">
+          <TabsList className="grid w-full max-w-4xl mx-auto grid-cols-4 h-auto p-1 bg-muted/50 backdrop-blur">
             <TabsTrigger 
               value="gap-analysis" 
               className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-accent/10"
@@ -90,6 +91,14 @@ export default function Home() {
               <Lightbulb className="w-5 h-5" />
               <span className="text-xs sm:text-sm">Copiloto</span>
             </TabsTrigger>
+            <TabsTrigger 
+              value="history" 
+              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-chart-3/10"
+              data-testid="tab-history"
+            >
+              <History className="w-5 h-5" />
+              <span className="text-xs sm:text-sm">Histórico</span>
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="gap-analysis" className="mt-8">
@@ -102,6 +111,10 @@ export default function Home() {
 
           <TabsContent value="copilot" className="mt-8">
             <RealtimeCopilot />
+          </TabsContent>
+
+          <TabsContent value="history" className="mt-8">
+            <HistoryView />
           </TabsContent>
         </Tabs>
       </main>
