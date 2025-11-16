@@ -822,6 +822,15 @@ export function GapAnalysis() {
             <TabsContent value="courses" className="mt-6 space-y-4">
               {mutation.data?.learningPlan && mutation.data.learningPlan.courses.length > 0 ? (
                 <>
+                  <Alert className="bg-primary/5 border-primary/20">
+                    <Info className="w-4 h-4 text-primary" />
+                    <AlertDescription>
+                      Os links levam direto às páginas de busca das plataformas com o termo relevante. 
+                      Plataformas incluem: Coursera, edX, Udemy, Alura, Udacity, Pluralsight, LinkedIn Learning, 
+                      DataCamp, Khan Academy, FreeCodeCamp, MIT OpenCourseWare e YouTube.
+                    </AlertDescription>
+                  </Alert>
+
                   <Card className="bg-gradient-to-br from-accent/10 to-chart-3/10">
                     <CardHeader>
                       <CardTitle>Resumo do Plano</CardTitle>
@@ -837,6 +846,12 @@ export function GapAnalysis() {
                           <p className="text-2xl font-bold">{mutation.data.learningPlan.totalEstimatedHours}h</p>
                         </div>
                       )}
+                      <div>
+                        <p className="text-sm text-muted-foreground">Plataformas</p>
+                        <p className="text-2xl font-bold">
+                          {new Set(mutation.data.learningPlan.courses.map(c => c.provider)).size}
+                        </p>
+                      </div>
                     </CardContent>
                   </Card>
 
@@ -845,10 +860,13 @@ export function GapAnalysis() {
                       <Card key={i} className="hover-elevate">
                         <CardHeader>
                           <div className="flex items-start justify-between gap-2">
-                            <CardTitle className="text-lg">{course.title}</CardTitle>
-                            <Badge variant="outline">{course.provider}</Badge>
+                            <CardTitle className="text-base leading-tight">{course.title}</CardTitle>
+                            <Badge variant="outline" className="shrink-0">{course.provider}</Badge>
                           </div>
-                          <CardDescription>{course.skillTarget}</CardDescription>
+                          <CardDescription className="flex items-center gap-1">
+                            <Target className="w-3 h-3" />
+                            {course.skillTarget}
+                          </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-3">
                           <div className="flex flex-wrap gap-2">
@@ -856,20 +874,30 @@ export function GapAnalysis() {
                               {course.level === 'beginner' ? 'Iniciante' : 
                                course.level === 'intermediate' ? 'Intermediário' : 'Avançado'}
                             </Badge>
-                            <Badge variant="secondary" className="text-xs">
+                            <Badge 
+                              variant={course.cost === 'free' ? 'default' : 'secondary'} 
+                              className="text-xs"
+                            >
                               {course.cost === 'free' ? 'Gratuito' : 
                                course.cost === 'paid' ? 'Pago' : 'Assinatura'}
                             </Badge>
                             {course.estimatedHours && (
                               <Badge variant="secondary" className="text-xs">
-                                {course.estimatedHours}h
+                                {Math.round(course.estimatedHours)}h
+                              </Badge>
+                            )}
+                            {course.format && (
+                              <Badge variant="outline" className="text-xs">
+                                {course.format === 'video' ? 'Vídeo' :
+                                 course.format === 'interactive' ? 'Interativo' :
+                                 course.format === 'text' ? 'Texto' : 'Misto'}
                               </Badge>
                             )}
                           </div>
                           <Button variant="outline" size="sm" className="w-full" asChild>
                             <a href={course.url} target="_blank" rel="noopener noreferrer" data-testid={`link-course-${i}`}>
                               <ExternalLink className="w-4 h-4 mr-2" />
-                              Acessar Curso
+                              Buscar em {course.provider}
                             </a>
                           </Button>
                         </CardContent>
