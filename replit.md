@@ -129,3 +129,13 @@ Preferred communication style: Simple, everyday language.
   - 4-paragraph structure: STAR explanation, Situation/Task example, Action/Result, tips
   - Consistent paragraph spacing with blank lines between sections
   - Educational approach: teaches HOW to answer rather than providing ready-made answers
+- ✅ **Real-time Copilot SpeechRecognition Bug Fix:**
+  - **Root Cause:** "no-speech" errors were incorrectly triggering recognition restarts, causing "recognition has already started" errors
+  - **Solution Implemented:**
+    - Removed restart logic from "no-speech" error handler (normal silence behavior, handled by continuous:true)
+    - Added isRestartingRef flag to prevent concurrent restart attempts
+    - Centralized restart logic in scheduleRestart() with race condition protection
+    - Only onend event triggers restarts (when recognition genuinely stops)
+    - Uses stop() instead of abort() for cleaner state transitions
+    - 300ms delay between stop and start for proper cleanup
+  - **Result:** Eliminated all "recognition has already started" errors, stable continuous speech recognition
