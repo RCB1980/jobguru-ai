@@ -48,6 +48,8 @@ export const gapAnalyses = pgTable("gap_analyses", {
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   cvText: text("cv_text").notNull(),
   targetRole: varchar("target_role", { length: 255 }).notNull(),
+  linkedinUrl: varchar("linkedin_url", { length: 500 }),
+  linkedinData: jsonb("linkedin_data"), // Extracted LinkedIn profile data from screenshot
   summary: text("summary").notNull(),
   hardSkills: jsonb("hard_skills").notNull(), // Array of SkillGap
   softSkills: jsonb("soft_skills").notNull(), // Array of SkillGap
@@ -77,10 +79,31 @@ export type InsertInterview = typeof interviews.$inferInsert;
 // API REQUEST/RESPONSE SCHEMAS (Zod)
 // ============================================================================
 
+// LinkedIn Profile Data Schema (extracted from screenshots or manual entry)
+export const linkedinProfileDataSchema = z.object({
+  headline: z.string().optional(),
+  about: z.string().optional(),
+  experience: z.array(z.object({
+    title: z.string(),
+    company: z.string(),
+    duration: z.string().optional(),
+    description: z.string().optional(),
+  })).optional(),
+  education: z.array(z.object({
+    school: z.string(),
+    degree: z.string().optional(),
+    field: z.string().optional(),
+  })).optional(),
+  skills: z.array(z.string()).optional(),
+  extractedFrom: z.enum(["screenshot", "manual"]).optional(),
+});
+
 // Gap Analysis Schemas
 export const gapAnalysisRequestSchema = z.object({
   cvText: z.string().min(50, "CV deve ter pelo menos 50 caracteres"),
   targetRole: z.string().min(3, "Cargo alvo é obrigatório"),
+  linkedinUrl: z.string().url("URL do LinkedIn inválida").optional().or(z.literal("")),
+  linkedinData: linkedinProfileDataSchema.optional(),
 });
 
 export const skillGapSchema = z.object({
@@ -132,6 +155,7 @@ export const realtimeFeedbackResponseSchema = z.object({
 });
 
 // TypeScript Types
+export type LinkedInProfileData = z.infer<typeof linkedinProfileDataSchema>;
 export type GapAnalysisRequest = z.infer<typeof gapAnalysisRequestSchema>;
 export type SkillGap = z.infer<typeof skillGapSchema>;
 export type GapAnalysisResponse = z.infer<typeof gapAnalysisResponseSchema>;
