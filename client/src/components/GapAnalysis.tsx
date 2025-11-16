@@ -17,7 +17,11 @@ import type { GapAnalysisRequest, GapAnalysisResponse, LinkedInProfileData } fro
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
-export function GapAnalysis() {
+interface GapAnalysisProps {
+  onAnalysisComplete?: (result: GapAnalysisResponse) => void;
+}
+
+export function GapAnalysis({ onAnalysisComplete }: GapAnalysisProps = {}) {
   const { i18n, t } = useTranslation();
   const [cvText, setCvText] = useState("");
   const [targetRole, setTargetRole] = useState("");
@@ -45,11 +49,15 @@ export function GapAnalysis() {
         throw new Error(error.message || t('gapAnalysis.analysisError'));
       }
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       toast({
         title: t('gapAnalysis.analysisComplete'),
         description: t('gapAnalysis.analysisCompleteDesc'),
       });
+      // Pass result to parent component if callback is provided
+      if (onAnalysisComplete) {
+        onAnalysisComplete(result);
+      }
     },
     onError: (error) => {
       if (handle401Error(error, toast)) return;
