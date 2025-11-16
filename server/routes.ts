@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
-import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion } from "./gemini";
+import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion, extractLinkedInProfile } from "./gemini";
 import {
   gapAnalysisRequestSchema,
   simulateInterviewRequestSchema,
@@ -67,20 +67,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Gap Analysis Endpoint (now saves to database)
+  // Extract LinkedIn profile from screenshot
+  app.post("/api/extract-linkedin-profile", isAuthenticated, async (req: any, res) => {
+    console.log('[API] /api/extract-linkedin-profile - Request received');
+    try {
+      const { imageData, mimeType } = req.body;
+      console.log('[API] imageData length:', imageData?.length, 'MIME type:', mimeType);
+      
+      if (!imageData || typeof imageData !== 'string') {
+        console.error('[API] Invalid imageData');
+        return res.status(400).json({ error: "Imagem inválida" });
+      }
+
+      // Validate MIME type
+      const validMimeTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+      if (!mimeType || !validMimeTypes.includes(mimeType)) {
+        console.error('[API] Invalid MIME type:', mimeType);
+        return res.status(400).json({ error: "Tipo de imagem não suportado. Use JPG, PNG ou WEBP." });
+      }
+
+      // Validate base64 size (approximate, 10MB limit)
+      const sizeInBytes = (imageData.length * 3) / 4;
+      console.log('[API] Image size:', (sizeInBytes / 1024 / 1024).toFixed(2), 'MB');
+      
+      if (sizeInBytes > 10 * 1024 * 1024) {
+        console.error('[API] Image too large:', sizeInBytes);
+        return res.status(400).json({ error: "Imagem muito grande. Tamanho máximo: 10MB" });
+      }
+
+      console.log('[API] Calling Gemini Vision for LinkedIn profile extraction...');
+      const linkedinData = await extractLinkedInProfile(imageData, mimeType);
+      console.log('[API] LinkedIn extraction successful');
+      
+      res.json({ linkedinData });
+    } catch (error: any) {
+      console.error("[API] LinkedIn extraction error:", error);
+      res.status(500).json({ 
+        error: "Erro ao extrair dados do LinkedIn", 
+        message: error.message || "Erro desconhecido" 
+      });
+    }
+  });
+
+  // Gap Analysis Endpoint (now saves to database with LinkedIn data)
   app.post("/api/gap-analysis", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const validatedData = gapAnalysisRequestSchema.parse(req.body);
       
-      // Generate analysis with Gemini
-      const result = await analyzeGap(validatedData.cvText, validatedData.targetRole);
+      // Generate analysis with Gemini (including LinkedIn data if available)
+      const result = await analyzeGap(
+        validatedData.cvText, 
+        validatedData.targetRole,
+        validatedData.linkedinData
+      );
       
       // Save to database
       const savedAnalysis = await storage.createGapAnalysis({
         userId,
         cvText: validatedData.cvText,
         targetRole: validatedData.targetRole,
+        linkedinUrl: validatedData.linkedinUrl,
+        linkedinData: validatedData.linkedinData as any,
         summary: result.summary,
         hardSkills: result.hardSkills as any,
         softSkills: result.softSkills as any,

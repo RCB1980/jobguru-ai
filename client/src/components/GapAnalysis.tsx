@@ -10,15 +10,22 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { handle401Error } from "@/lib/unauthorizedHandler";
-import { Upload, Sparkles, TrendingUp, Target, ImageIcon, X, FileText } from "lucide-react";
-import type { GapAnalysisRequest, GapAnalysisResponse } from "@shared/schema";
+import { Upload, Sparkles, TrendingUp, Target, ImageIcon, X, FileText, Link as LinkIcon, Info } from "lucide-react";
+import type { GapAnalysisRequest, GapAnalysisResponse, LinkedInProfileData } from "@shared/schema";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export function GapAnalysis() {
   const [cvText, setCvText] = useState("");
   const [targetRole, setTargetRole] = useState("");
+  const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [linkedinData, setLinkedinData] = useState<LinkedInProfileData | null>(null);
   const [cvImage, setCvImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [linkedinImage, setLinkedinImage] = useState<File | null>(null);
+  const [linkedinPreview, setLinkedinPreview] = useState<string | null>(null);
   const [isExtractingText, setIsExtractingText] = useState(false);
+  const [isExtractingLinkedIn, setIsExtractingLinkedIn] = useState(false);
   const { toast } = useToast();
 
   const mutation = useMutation<GapAnalysisResponse, Error, GapAnalysisRequest>({
@@ -146,6 +153,89 @@ export function GapAnalysis() {
     });
   };
 
+  const handleLinkedInImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    console.log('[GapAnalysis] handleLinkedInImageUpload - file:', file?.name, file?.type, file?.size);
+    
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      console.error('[GapAnalysis] Invalid file type:', file.type);
+      toast({
+        title: "Arquivo Inválido",
+        description: "Por favor, selecione apenas arquivos de imagem (JPG, PNG, etc).",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      console.error('[GapAnalysis] File too large:', file.size);
+      toast({
+        title: "Arquivo Muito Grande",
+        description: "O tamanho máximo é 10MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLinkedinImage(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setLinkedinPreview(reader.result as string);
+      console.log('[GapAnalysis] LinkedIn preview set');
+    };
+    reader.readAsDataURL(file);
+
+    setIsExtractingLinkedIn(true);
+    console.log('[GapAnalysis] Starting LinkedIn OCR extraction...');
+    
+    try {
+      const base64 = await fileToBase64(file);
+      console.log('[GapAnalysis] LinkedIn Base64 conversion done, length:', base64.length);
+      
+      const response = await apiRequest("POST", "/api/extract-linkedin-profile", { 
+        imageData: base64,
+        mimeType: file.type
+      });
+      
+      const data = await response.json();
+      console.log('[GapAnalysis] LinkedIn data extracted:', data);
+      
+      if (data.linkedinData) {
+        setLinkedinData(data.linkedinData);
+        toast({
+          title: "Dados do LinkedIn Extraídos!",
+          description: "Os dados do seu perfil do LinkedIn foram extraídos com sucesso.",
+        });
+      } else if (data.error) {
+        console.error('[GapAnalysis] Server returned error:', data.error);
+        toast({
+          title: "Erro na Extração",
+          description: data.error,
+          variant: "destructive",
+        });
+      }
+    } catch (error: any) {
+      console.error('[GapAnalysis] LinkedIn extraction error:', error);
+      if (handle401Error(error, toast)) return;
+      
+      toast({
+        title: "Erro na Extração do LinkedIn",
+        description: error.message || "Não foi possível extrair os dados do LinkedIn.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsExtractingLinkedIn(false);
+    }
+  };
+
+  const removeLinkedInImage = () => {
+    setLinkedinImage(null);
+    setLinkedinPreview(null);
+    setLinkedinData(null);
+  };
+
   const handleAnalyze = () => {
     if (cvText.length < 50) {
       toast({
@@ -163,7 +253,12 @@ export function GapAnalysis() {
       });
       return;
     }
-    mutation.mutate({ cvText, targetRole });
+    mutation.mutate({ 
+      cvText, 
+      targetRole,
+      linkedinUrl: linkedinUrl || undefined,
+      linkedinData: linkedinData || undefined,
+    });
   };
 
   return (
@@ -267,11 +362,122 @@ export function GapAnalysis() {
               />
             </div>
 
+            {/* LinkedIn Section */}
+            <div className="space-y-4 pt-4 border-t border-border">
+              <div className="flex items-center gap-2">
+                <LinkIcon className="w-5 h-5 text-primary" />
+                <Label className="text-base font-semibold">Dados do LinkedIn (Opcional)</Label>
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <Info className="w-4 h-4 text-muted-foreground" />
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-xs">
+                      <p className="text-sm">
+                        Adicione dados do seu LinkedIn para uma análise mais precisa.
+                        Use screenshot ou cole a URL do seu perfil.
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </div>
+
+              <Alert className="bg-primary/5 border-primary/20">
+                <Info className="h-4 w-4 text-primary" />
+                <AlertDescription className="text-sm text-muted-foreground">
+                  <strong>Sobre a integração com LinkedIn:</strong> A API gratuita do LinkedIn permite apenas login básico.
+                  Para análise completa, faça upload de um screenshot do seu perfil ou cole a URL.
+                </AlertDescription>
+              </Alert>
+
+              {/* LinkedIn URL Input */}
+              <div className="space-y-2">
+                <Label htmlFor="linkedin-url">URL do Perfil do LinkedIn</Label>
+                <Input
+                  id="linkedin-url"
+                  placeholder="https://www.linkedin.com/in/seu-perfil"
+                  value={linkedinUrl}
+                  onChange={(e) => setLinkedinUrl(e.target.value)}
+                  data-testid="input-linkedin-url"
+                />
+              </div>
+
+              {/* LinkedIn Screenshot Upload */}
+              <div className="space-y-3">
+                <Label>Upload de Screenshot do LinkedIn</Label>
+                <div className="flex flex-col gap-4">
+                  {!linkedinPreview ? (
+                    <div className="relative">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleLinkedInImageUpload}
+                        className="hidden"
+                        id="linkedin-image-upload"
+                        data-testid="input-linkedin-image"
+                        disabled={isExtractingLinkedIn}
+                      />
+                      <label
+                        htmlFor="linkedin-image-upload"
+                        className="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed rounded-md border-primary/30 hover:border-primary/50 cursor-pointer transition-colors bg-card/50 hover-elevate"
+                      >
+                        <ImageIcon className="w-7 h-7 text-primary mb-2" />
+                        <p className="text-sm font-medium text-foreground">
+                          Clique para fazer upload do screenshot do LinkedIn
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          JPG, PNG, WEBP (máx. 10MB)
+                        </p>
+                      </label>
+                    </div>
+                  ) : (
+                    <div className="relative border-2 border-primary/30 rounded-md overflow-hidden">
+                      <img
+                        src={linkedinPreview}
+                        alt="Preview do LinkedIn"
+                        className="w-full h-40 object-contain bg-muted"
+                      />
+                      <Button
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-2 right-2"
+                        onClick={removeLinkedInImage}
+                        data-testid="button-remove-linkedin-image"
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  )}
+                  {isExtractingLinkedIn && (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Sparkles className="w-4 h-4 animate-spin" />
+                      <span>Extraindo dados do LinkedIn...</span>
+                    </div>
+                  )}
+                  {linkedinData && (
+                    <div className="bg-primary/5 border border-primary/20 rounded-md p-3">
+                      <p className="text-sm font-medium text-primary mb-2">Dados Extraídos:</p>
+                      <div className="space-y-1 text-xs text-muted-foreground">
+                        {linkedinData.headline && <p>Headline: {linkedinData.headline}</p>}
+                        {linkedinData.skills && linkedinData.skills.length > 0 && (
+                          <p>Skills: {linkedinData.skills.slice(0, 5).join(", ")}...</p>
+                        )}
+                        {linkedinData.experience && linkedinData.experience.length > 0 && (
+                          <p>Experiências: {linkedinData.experience.length} registros</p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
             <Button
               onClick={handleAnalyze}
               disabled={
                 mutation.isPending || 
                 isExtractingText || 
+                isExtractingLinkedIn ||
                 cvText.length < 50 || 
                 !targetRole.trim()
               }
