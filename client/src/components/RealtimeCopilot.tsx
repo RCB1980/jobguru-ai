@@ -31,6 +31,7 @@ export function RealtimeCopilot() {
   const lastTranscriptRef = useRef<string>("");
   const isListeningRef = useRef<boolean>(false);
   const restartTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isRestartingRef = useRef<boolean>(false);
   
   const { toast } = useToast();
 
@@ -75,40 +76,54 @@ export function RealtimeCopilot() {
 
   // Centralized restart logic to prevent race conditions
   const scheduleRestart = () => {
-    // Clear any pending restart
+    // Don't schedule if already restarting
+    if (isRestartingRef.current) {
+      console.log('[Copilot] Restart already in progress, skipping');
+      return;
+    }
+
+    // Clear any pending restart to prevent duplicates
     if (restartTimeoutRef.current) {
       clearTimeout(restartTimeoutRef.current);
       restartTimeoutRef.current = null;
     }
 
-    // Schedule a single restart
+    // Mark as restarting
+    isRestartingRef.current = true;
+
+    // Schedule restart after a delay
     restartTimeoutRef.current = setTimeout(() => {
+      restartTimeoutRef.current = null;
+      
       if (!isListeningRef.current || !recognitionRef.current) {
+        isRestartingRef.current = false;
         return;
       }
 
       try {
-        // Abort any existing recognition to ensure clean state
-        try {
-          recognitionRef.current.abort();
-        } catch (e) {
-          // Ignore abort errors
-        }
-        
-        // Small delay after abort before starting
-        setTimeout(() => {
-          if (isListeningRef.current && recognitionRef.current) {
-            try {
-              recognitionRef.current.start();
-              console.log('[Copilot] Recognition restarted successfully');
-            } catch (startError) {
-              console.error('[Copilot] Error starting recognition:', startError);
-            }
-          }
-        }, 50);
-      } catch (error) {
-        console.error('[Copilot] Error in restart sequence:', error);
+        // Stop current recognition (don't use abort to avoid triggering onend)
+        recognitionRef.current.stop();
+        console.log('[Copilot] Recognition stopped, will restart');
+      } catch (stopError) {
+        // Ignore stop errors
       }
+
+      // Wait for stop to complete before starting
+      setTimeout(() => {
+        if (!isListeningRef.current || !recognitionRef.current) {
+          isRestartingRef.current = false;
+          return;
+        }
+
+        try {
+          recognitionRef.current.start();
+          console.log('[Copilot] Recognition restarted successfully');
+        } catch (startError) {
+          console.error('[Copilot] Error starting recognition:', startError);
+        } finally {
+          isRestartingRef.current = false;
+        }
+      }, 300);
     }, 100);
   };
 
@@ -158,16 +173,17 @@ export function RealtimeCopilot() {
     };
 
     recognition.onerror = (event: any) => {
-      console.error('[Copilot] Speech recognition error:', event.error);
-      if (event.error === 'no-speech') {
-        // Use centralized restart logic
-        scheduleRestart();
+      console.log('[Copilot] Speech recognition error:', event.error);
+      // Don't restart on 'no-speech' - it's normal when there's silence
+      // The continuous flag handles this automatically
+      if (event.error !== 'no-speech') {
+        console.error('[Copilot] Unexpected recognition error:', event.error);
       }
     };
 
     recognition.onend = () => {
       console.log('[Copilot] Recognition ended, isListening:', isListeningRef.current);
-      // Use centralized restart logic
+      // Only restart if we're supposed to be listening
       if (isListeningRef.current) {
         scheduleRestart();
       }
