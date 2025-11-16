@@ -139,3 +139,12 @@ Preferred communication style: Simple, everyday language.
     - Uses stop() instead of abort() for cleaner state transitions
     - 300ms delay between stop and start for proper cleanup
   - **Result:** Eliminated all "recognition has already started" errors, stable continuous speech recognition
+- ✅ **Real-time Copilot Performance Optimization (November 2025):**
+  - **Objective:** Faster, more objective responses during live interviews
+  - **Changes Implemented:**
+    - Reduced response word limit from 150 to 80 words for faster generation
+    - Streamlined prompt (removed redundant instructions, ultra-compact format)
+    - Added `maxOutputTokens: 200` to limit response size and increase speed
+    - Added `temperature: 0.7` for balanced quality and speed
+    - Simplified instructions while maintaining STAR methodology for behavioral questions
+  - **Result:** Significantly faster copilot suggestions optimized for real-time interview assistance

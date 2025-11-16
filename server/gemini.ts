@@ -406,22 +406,15 @@ Retorne apenas o texto extraído, sem comentários adicionais.`;
 }
 
 export async function generateCopilotSuggestion(question: string, targetRole: string): Promise<string> {
-  const prompt = `Você é um coach de carreira experiente ajudando um candidato durante uma entrevista REAL para a vaga de "${targetRole}".
-
-O entrevistador acabou de fazer a seguinte pergunta:
+  const prompt = `Coach de carreira para "${targetRole}". Pergunta do entrevistador:
 "${question}"
 
-TAREFA: Forneça uma sugestão de resposta CONCISA e DIRETA (máximo 150 palavras) que o candidato pode usar como base para responder.
+Forneça sugestão CONCISA (máximo 80 palavras):
+- Se técnica: conceitos-chave a mencionar
+- Se comportamental: exemplo STAR (Situação, Tarefa, Ação, Resultado)
+- Tom profissional e objetivo
 
-DIRETRIZES:
-- Seja específico e prático
-- Use a metodologia STAR quando aplicável (Situação, Tarefa, Ação, Resultado)
-- Destaque competências relevantes para o cargo
-- Mantenha tom profissional e confiante
-- Se a pergunta for técnica, sugira conceitos-chave a mencionar
-- Se for comportamental, sugira exemplo de situação relevante
-
-IMPORTANTE: A resposta deve ser uma SUGESTÃO que o candidato adapte com sua própria experiência. Retorne APENAS a sugestão, sem introduções ou explicações adicionais.`;
+Retorne APENAS a sugestão direta, sem introduções.`;
 
   console.log(`[Gemini] Generating copilot suggestion for role: ${targetRole}`);
   const startTime = Date.now();
@@ -430,6 +423,10 @@ IMPORTANTE: A resposta deve ser uma SUGESTÃO que o candidato adapte com sua pr�
     const response = await ai.models.generateContent({
       model: "gemini-2.5-pro",
       contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        maxOutputTokens: 200,
+        temperature: 0.7,
+      }
     });
 
     const suggestion = response.text || "";
