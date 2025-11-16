@@ -71,8 +71,8 @@ export function GapAnalysis() {
     if (!file.type.startsWith('image/')) {
       console.error('[GapAnalysis] Invalid file type:', file.type);
       toast({
-        title: "Arquivo Inválido",
-        description: "Por favor, selecione apenas arquivos de imagem (JPG, PNG, etc).",
+        title: t('gapAnalysis.invalidFileTitle'),
+        description: t('gapAnalysis.invalidFileDesc'),
         variant: "destructive",
       });
       return;
@@ -81,8 +81,8 @@ export function GapAnalysis() {
     if (file.size > 10 * 1024 * 1024) {
       console.error('[GapAnalysis] File too large:', file.size);
       toast({
-        title: "Arquivo Muito Grande",
-        description: "O tamanho máximo é 10MB.",
+        title: t('gapAnalysis.fileTooLargeTitle'),
+        description: t('gapAnalysis.fileTooLargeDesc'),
         variant: "destructive",
       });
       return;
@@ -116,13 +116,13 @@ export function GapAnalysis() {
         setCvText(data.text);
         console.log('[GapAnalysis] Text extracted successfully, length:', data.text.length);
         toast({
-          title: "Texto Extraído!",
-          description: "O texto foi extraído da imagem com sucesso. Você pode editá-lo se necessário.",
+          title: t('gapAnalysis.textExtracted'),
+          description: t('gapAnalysis.extractionError'),
         });
       } else if (data.error) {
         console.error('[GapAnalysis] Server returned error:', data.error);
         toast({
-          title: "Erro na Extração",
+          title: t('gapAnalysis.analysisErrorTitle'),
           description: data.error,
           variant: "destructive",
         });
@@ -132,8 +132,8 @@ export function GapAnalysis() {
       if (handle401Error(error, toast)) return;
       
       toast({
-        title: "Erro na Extração",
-        description: error.message || "Não foi possível extrair o texto. Você pode digitar manualmente.",
+        title: t('gapAnalysis.analysisErrorTitle'),
+        description: error.message || t('gapAnalysis.extractionError'),
         variant: "destructive",
       });
     } finally {
@@ -169,8 +169,8 @@ export function GapAnalysis() {
     if (!file.type.startsWith('image/')) {
       console.error('[GapAnalysis] Invalid file type:', file.type);
       toast({
-        title: "Arquivo Inválido",
-        description: "Por favor, selecione apenas arquivos de imagem (JPG, PNG, etc).",
+        title: t('gapAnalysis.invalidFileTitle'),
+        description: t('gapAnalysis.invalidFileDesc'),
         variant: "destructive",
       });
       return;
@@ -179,8 +179,8 @@ export function GapAnalysis() {
     if (file.size > 10 * 1024 * 1024) {
       console.error('[GapAnalysis] File too large:', file.size);
       toast({
-        title: "Arquivo Muito Grande",
-        description: "O tamanho máximo é 10MB.",
+        title: t('gapAnalysis.fileTooLargeTitle'),
+        description: t('gapAnalysis.fileTooLargeDesc'),
         variant: "destructive",
       });
       return;
@@ -212,13 +212,13 @@ export function GapAnalysis() {
       if (data.linkedinData) {
         setLinkedinData(data.linkedinData);
         toast({
-          title: "Dados do LinkedIn Extraídos!",
-          description: "Os dados do seu perfil do LinkedIn foram extraídos com sucesso.",
+          title: t('gapAnalysis.textExtracted'),
+          description: t('gapAnalysis.analysisCompleteDesc'),
         });
       } else if (data.error) {
         console.error('[GapAnalysis] Server returned error:', data.error);
         toast({
-          title: "Erro na Extração",
+          title: t('gapAnalysis.analysisErrorTitle'),
           description: data.error,
           variant: "destructive",
         });
@@ -228,8 +228,8 @@ export function GapAnalysis() {
       if (handle401Error(error, toast)) return;
       
       toast({
-        title: "Erro na Extração do LinkedIn",
-        description: error.message || "Não foi possível extrair os dados do LinkedIn.",
+        title: t('gapAnalysis.analysisErrorTitle'),
+        description: error.message || t('gapAnalysis.extractionError'),
         variant: "destructive",
       });
     } finally {
@@ -246,16 +246,16 @@ export function GapAnalysis() {
   const handleAnalyze = () => {
     if (cvText.length < 50) {
       toast({
-        title: "CV Muito Curto",
-        description: "Por favor, insira pelo menos 50 caracteres do seu CV ou faça upload de uma imagem.",
+        title: t('gapAnalysis.invalidFileTitle'),
+        description: t('gapAnalysis.extractionError'),
         variant: "destructive",
       });
       return;
     }
     if (!targetRole) {
       toast({
-        title: "Cargo Obrigatório",
-        description: "Por favor, insira o cargo alvo.",
+        title: t('gapAnalysis.analysisErrorTitle'),
+        description: t('gapAnalysis.targetRolePlaceholder'),
         variant: "destructive",
       });
       return;
@@ -276,16 +276,16 @@ export function GapAnalysis() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Upload className="w-5 h-5 text-primary" />
-              Análise de Lacunas de Habilidades
+              {t('gapAnalysis.title')}
             </CardTitle>
             <CardDescription>
-              Cole seu CV e o cargo desejado para uma análise detalhada
+              {t('gapAnalysis.subtitle')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Image Upload Section */}
             <div className="space-y-3">
-              <Label>Upload do CV (Imagem)</Label>
+              <Label>{t('gapAnalysis.uploadTitle')}</Label>
               <div className="flex flex-col gap-4">
                 {!imagePreview ? (
                   <div className="relative">
@@ -304,10 +304,10 @@ export function GapAnalysis() {
                     >
                       <ImageIcon className="w-8 h-8 text-primary mb-2" />
                       <p className="text-sm font-medium text-foreground">
-                        Clique para fazer upload da imagem do CV
+                        {t('gapAnalysis.uploadClick')}
                       </p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        JPG, PNG, WEBP (máx. 10MB)
+                        {t('gapAnalysis.uploadSizeLimit')}
                       </p>
                     </label>
                   </div>
@@ -332,7 +332,7 @@ export function GapAnalysis() {
                 {isExtractingText && (
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Sparkles className="w-4 h-4 animate-spin" />
-                    <span>Extraindo texto da imagem...</span>
+                    <span>{t('gapAnalysis.extractingText')}</span>
                   </div>
                 )}
               </div>
@@ -342,11 +342,11 @@ export function GapAnalysis() {
             <div className="space-y-2">
               <Label htmlFor="cv-text" className="flex items-center gap-2">
                 <FileText className="w-4 h-4" />
-                Texto do CV
+                {t('gapAnalysis.cvTextLabel')}
               </Label>
               <Textarea
                 id="cv-text"
-                placeholder="Cole o texto do seu CV aqui ou faça upload de uma imagem acima..."
+                placeholder={t('gapAnalysis.cvPlaceholder')}
                 value={cvText}
                 onChange={(e) => setCvText(e.target.value)}
                 className="min-h-48 resize-none"
@@ -354,15 +354,15 @@ export function GapAnalysis() {
                 disabled={isExtractingText}
               />
               <p className="text-sm text-muted-foreground">
-                {cvText.length} caracteres (mínimo 50)
+                {t('gapAnalysis.characterCount', { count: cvText.length })}
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="target-role">Cargo Alvo</Label>
+              <Label htmlFor="target-role">{t('gapAnalysis.targetRoleLabel')}</Label>
               <Input
                 id="target-role"
-                placeholder="Ex: Gestor de Produto em IA"
+                placeholder={t('gapAnalysis.targetRolePlaceholder')}
                 value={targetRole}
                 onChange={(e) => setTargetRole(e.target.value)}
                 data-testid="input-target-role"
@@ -373,7 +373,7 @@ export function GapAnalysis() {
             <div className="space-y-4 pt-4 border-t border-border">
               <div className="flex items-center gap-2">
                 <LinkIcon className="w-5 h-5 text-primary" />
-                <Label className="text-base font-semibold">Dados do LinkedIn (Opcional)</Label>
+                <Label className="text-base font-semibold">{t('gapAnalysis.linkedInSection')}</Label>
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger>
@@ -381,8 +381,7 @@ export function GapAnalysis() {
                     </TooltipTrigger>
                     <TooltipContent className="max-w-xs">
                       <p className="text-sm">
-                        Adicione dados do seu LinkedIn para uma análise mais precisa.
-                        Use screenshot ou cole a URL do seu perfil.
+                        {t('gapAnalysis.linkedInDescription')}
                       </p>
                     </TooltipContent>
                   </Tooltip>
@@ -392,17 +391,16 @@ export function GapAnalysis() {
               <Alert className="bg-primary/5 border-primary/20">
                 <Info className="h-4 w-4 text-primary" />
                 <AlertDescription className="text-sm text-muted-foreground">
-                  <strong>Sobre a integração com LinkedIn:</strong> A API gratuita do LinkedIn permite apenas login básico.
-                  Para análise completa, faça upload de um screenshot do seu perfil ou cole a URL.
+                  {t('gapAnalysis.linkedInAlert')}
                 </AlertDescription>
               </Alert>
 
               {/* LinkedIn URL Input */}
               <div className="space-y-2">
-                <Label htmlFor="linkedin-url">URL do Perfil do LinkedIn</Label>
+                <Label htmlFor="linkedin-url">{t('gapAnalysis.linkedInUrlLabel')}</Label>
                 <Input
                   id="linkedin-url"
-                  placeholder="https://www.linkedin.com/in/seu-perfil"
+                  placeholder={t('gapAnalysis.linkedInUrlPlaceholder')}
                   value={linkedinUrl}
                   onChange={(e) => setLinkedinUrl(e.target.value)}
                   data-testid="input-linkedin-url"
@@ -411,7 +409,7 @@ export function GapAnalysis() {
 
               {/* LinkedIn Screenshot Upload */}
               <div className="space-y-3">
-                <Label>Upload de Screenshot do LinkedIn</Label>
+                <Label>{t('gapAnalysis.linkedInScreenshotLabel')}</Label>
                 <div className="flex flex-col gap-4">
                   {!linkedinPreview ? (
                     <div className="relative">
@@ -430,10 +428,10 @@ export function GapAnalysis() {
                       >
                         <ImageIcon className="w-7 h-7 text-primary mb-2" />
                         <p className="text-sm font-medium text-foreground">
-                          Clique para fazer upload do screenshot do LinkedIn
+                          {t('gapAnalysis.linkedInScreenshotClick')}
                         </p>
                         <p className="text-xs text-muted-foreground mt-1">
-                          JPG, PNG, WEBP (máx. 10MB)
+                          {t('gapAnalysis.uploadSizeLimit')}
                         </p>
                       </label>
                     </div>
@@ -458,19 +456,19 @@ export function GapAnalysis() {
                   {isExtractingLinkedIn && (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Sparkles className="w-4 h-4 animate-spin" />
-                      <span>Extraindo dados do LinkedIn...</span>
+                      <span>{t('gapAnalysis.extractingText')}</span>
                     </div>
                   )}
                   {linkedinData && (
                     <div className="bg-primary/5 border border-primary/20 rounded-md p-3">
-                      <p className="text-sm font-medium text-primary mb-2">Dados Extraídos:</p>
+                      <p className="text-sm font-medium text-primary mb-2">{t('gapAnalysis.extractedDataLabel')}</p>
                       <div className="space-y-1 text-xs text-muted-foreground">
-                        {linkedinData.headline && <p>Headline: {linkedinData.headline}</p>}
+                        {linkedinData.headline && <p>{t('gapAnalysis.headlineLabel')}{linkedinData.headline}</p>}
                         {linkedinData.skills && linkedinData.skills.length > 0 && (
-                          <p>Skills: {linkedinData.skills.slice(0, 5).join(", ")}...</p>
+                          <p>{t('gapAnalysis.skillsLabel')}{linkedinData.skills.slice(0, 5).join(", ")}...</p>
                         )}
                         {linkedinData.experience && linkedinData.experience.length > 0 && (
-                          <p>Experiências: {linkedinData.experience.length} registros</p>
+                          <p>{t('gapAnalysis.experiencesLabel')}{linkedinData.experience.length} registros</p>
                         )}
                       </div>
                     </div>
@@ -495,12 +493,12 @@ export function GapAnalysis() {
               {mutation.isPending ? (
                 <>
                   <Sparkles className="w-5 h-5 mr-2 animate-spin" />
-                  Analisando com IA...
+                  {t('gapAnalysis.analyzing')}
                 </>
               ) : (
                 <>
                   <Target className="w-5 h-5 mr-2" />
-                  Analisar Lacunas
+                  {t('gapAnalysis.analyzeButton')}
                 </>
               )}
             </Button>
@@ -515,23 +513,23 @@ export function GapAnalysis() {
             <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="overview" data-testid="tab-overview">
                 <Target className="w-4 h-4 mr-2" />
-                Visão Geral
+                {t('gapAnalysis.tabs.overview')}
               </TabsTrigger>
               <TabsTrigger value="skills" data-testid="tab-skills">
                 <Sparkles className="w-4 h-4 mr-2" />
-                Habilidades
+                {t('gapAnalysis.tabs.skills')}
               </TabsTrigger>
               <TabsTrigger value="outlook" data-testid="tab-outlook">
                 <TrendingUp className="w-4 h-4 mr-2" />
-                Futuro
+                {t('gapAnalysis.tabs.career')}
               </TabsTrigger>
               <TabsTrigger value="roadmap" data-testid="tab-roadmap">
                 <Calendar className="w-4 h-4 mr-2" />
-                Roadmap
+                {t('gapAnalysis.tabs.roadmap')}
               </TabsTrigger>
               <TabsTrigger value="courses" data-testid="tab-courses">
                 <BookOpen className="w-4 h-4 mr-2" />
-                Cursos
+                {t('gapAnalysis.tabs.courses')}
               </TabsTrigger>
             </TabsList>
 
@@ -540,12 +538,12 @@ export function GapAnalysis() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <TrendingUp className="w-5 h-5 text-primary" />
-                    Resumo da Análise
+                    {t('gapAnalysis.overview.summaryTitle')}
                   </CardTitle>
-                  <CardDescription>Cargo: {mutation.data?.targetRole || "Não especificado"}</CardDescription>
+                  <CardDescription>{t('gapAnalysis.overview.roleLabel')}{mutation.data?.targetRole || t('gapAnalysis.overview.analyzing')}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-foreground/90 leading-relaxed">{mutation.data?.summary || "Análise em andamento..."}</p>
+                  <p className="text-foreground/90 leading-relaxed">{mutation.data?.summary || t('gapAnalysis.overview.analyzing')}</p>
                 </CardContent>
               </Card>
 
@@ -553,7 +551,7 @@ export function GapAnalysis() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Card>
                     <CardHeader className="pb-3">
-                      <CardDescription>Demanda de Mercado</CardDescription>
+                      <CardDescription>{t('gapAnalysis.overview.marketDemandLabel')}</CardDescription>
                     </CardHeader>
                     <CardContent>
                       <div className="flex items-center gap-2">
@@ -561,13 +559,13 @@ export function GapAnalysis() {
                         {mutation.data.careerOutlook.marketDemand === 'stable' && <Target className="w-5 h-5 text-yellow-500" />}
                         {mutation.data.careerOutlook.marketDemand === 'declining' && <TrendingDown className="w-5 h-5 text-red-500" />}
                         <span className="font-semibold capitalize">
-                          {mutation.data.careerOutlook.marketDemand === 'growing' ? 'Em Crescimento' : 
-                           mutation.data.careerOutlook.marketDemand === 'stable' ? 'Estável' : 'Em Declínio'}
+                          {mutation.data.careerOutlook.marketDemand === 'growing' ? t('gapAnalysis.overview.growingLabel') : 
+                           mutation.data.careerOutlook.marketDemand === 'stable' ? t('gapAnalysis.overview.stableLabel') : t('gapAnalysis.overview.decliningLabel')}
                         </span>
                       </div>
                       {mutation.data.careerOutlook.growthPercentage && (
                         <p className="text-sm text-muted-foreground mt-2">
-                          +{mutation.data.careerOutlook.growthPercentage}% em 2-3 anos
+                          {t('gapAnalysis.overview.growthRate', { rate: mutation.data.careerOutlook.growthPercentage })}
                         </p>
                       )}
                     </CardContent>
@@ -575,7 +573,7 @@ export function GapAnalysis() {
 
                   <Card>
                     <CardHeader className="pb-3">
-                      <CardDescription>Risco de Automação</CardDescription>
+                      <CardDescription>{t('gapAnalysis.overview.automationRiskLabel')}</CardDescription>
                     </CardHeader>
                     <CardContent>
                       <Badge 
@@ -583,21 +581,21 @@ export function GapAnalysis() {
                                 mutation.data.careerOutlook.automationRisk === 'medium' ? 'secondary' : 'destructive'}
                         className="text-sm"
                       >
-                        {mutation.data.careerOutlook.automationRisk === 'low' ? 'Baixo' : 
-                         mutation.data.careerOutlook.automationRisk === 'medium' ? 'Médio' : 'Alto'}
+                        {mutation.data.careerOutlook.automationRisk === 'low' ? t('gapAnalysis.overview.lowRisk') : 
+                         mutation.data.careerOutlook.automationRisk === 'medium' ? t('gapAnalysis.overview.mediumRisk') : t('gapAnalysis.overview.highRisk')}
                       </Badge>
                     </CardContent>
                   </Card>
 
                   <Card>
                     <CardHeader className="pb-3">
-                      <CardDescription>Tempo Estimado</CardDescription>
+                      <CardDescription>{t('gapAnalysis.overview.estimatedTimeLabel')}</CardDescription>
                     </CardHeader>
                     <CardContent>
                       <div className="flex items-center gap-2">
                         <Clock className="w-5 h-5 text-primary" />
                         <span className="font-semibold">
-                          {mutation.data?.skillRoadmap?.estimatedTimeframe || '6-12 meses'}
+                          {mutation.data?.skillRoadmap?.estimatedTimeframe || t('gapAnalysis.overview.timeRange')}
                         </span>
                       </div>
                     </CardContent>
@@ -611,7 +609,7 @@ export function GapAnalysis() {
                 <div className="space-y-4">
                   <h3 className="text-xl font-semibold flex items-center gap-2">
                     <div className="w-1 h-6 bg-gradient-to-b from-primary to-accent rounded-full" />
-                    Hard Skills
+                    {t('gapAnalysis.skills.hardSkillsTitle')}
                   </h3>
                   <div className="space-y-4">
                     {(mutation.data?.hardSkills || []).map((skill, index) => (
@@ -620,13 +618,13 @@ export function GapAnalysis() {
                           <div className="flex items-start justify-between gap-2">
                             <h4 className="font-semibold text-lg">{skill.skillName}</h4>
                             <Badge variant="outline" className="bg-primary/10">
-                              Nível {skill.gapLevel}
+                              {t('gapAnalysis.skills.levelLabel', { level: skill.gapLevel })}
                             </Badge>
                           </div>
                           <Progress value={skill.gapLevel * 20} className="h-2" />
                           <p className="text-sm text-muted-foreground">{skill.description}</p>
                           <div className="pt-2 border-t border-border">
-                            <p className="text-sm font-medium text-primary">Ação Recomendada:</p>
+                            <p className="text-sm font-medium text-primary">{t('gapAnalysis.skills.recommendedAction')}</p>
                             <p className="text-sm text-foreground/80 mt-1">{skill.recommendedAction}</p>
                           </div>
                         </CardContent>
@@ -638,7 +636,7 @@ export function GapAnalysis() {
                 <div className="space-y-4">
                   <h3 className="text-xl font-semibold flex items-center gap-2">
                     <div className="w-1 h-6 bg-gradient-to-b from-accent to-chart-3 rounded-full" />
-                    Soft Skills
+                    {t('gapAnalysis.skills.softSkillsTitle')}
                   </h3>
                   <div className="space-y-4">
                     {(mutation.data?.softSkills || []).map((skill, index) => (
@@ -647,13 +645,13 @@ export function GapAnalysis() {
                           <div className="flex items-start justify-between gap-2">
                             <h4 className="font-semibold text-lg">{skill.skillName}</h4>
                             <Badge variant="outline" className="bg-accent/10">
-                              Nível {skill.gapLevel}
+                              {t('gapAnalysis.skills.levelLabel', { level: skill.gapLevel })}
                             </Badge>
                           </div>
                           <Progress value={skill.gapLevel * 20} className="h-2" />
                           <p className="text-sm text-muted-foreground">{skill.description}</p>
                           <div className="pt-2 border-t border-border">
-                            <p className="text-sm font-medium text-accent">Ação Recomendada:</p>
+                            <p className="text-sm font-medium text-accent">{t('gapAnalysis.skills.recommendedAction')}</p>
                             <p className="text-sm text-foreground/80 mt-1">{skill.recommendedAction}</p>
                           </div>
                         </CardContent>
@@ -669,7 +667,7 @@ export function GapAnalysis() {
                 <>
                   <Card>
                     <CardHeader>
-                      <CardTitle>Posicionamento Estratégico</CardTitle>
+                      <CardTitle>{t('gapAnalysis.careerOutlook.strategicPositioningTitle')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <p className="text-foreground/90 leading-relaxed">
@@ -681,7 +679,7 @@ export function GapAnalysis() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Card>
                       <CardHeader>
-                        <CardTitle className="text-lg">Tecnologias Emergentes</CardTitle>
+                        <CardTitle className="text-lg">{t('gapAnalysis.careerOutlook.emergingTechTitle')}</CardTitle>
                       </CardHeader>
                       <CardContent>
                         <ul className="space-y-2">
@@ -697,7 +695,7 @@ export function GapAnalysis() {
 
                     <Card>
                       <CardHeader>
-                        <CardTitle className="text-lg">Tendências da Indústria</CardTitle>
+                        <CardTitle className="text-lg">{t('gapAnalysis.careerOutlook.industryTrendsTitle')}</CardTitle>
                       </CardHeader>
                       <CardContent>
                         <ul className="space-y-2">
@@ -713,7 +711,7 @@ export function GapAnalysis() {
 
                     <Card>
                       <CardHeader>
-                        <CardTitle className="text-lg">Oportunidades</CardTitle>
+                        <CardTitle className="text-lg">{t('gapAnalysis.careerOutlook.opportunitiesTitle')}</CardTitle>
                       </CardHeader>
                       <CardContent>
                         <ul className="space-y-2">
@@ -729,7 +727,7 @@ export function GapAnalysis() {
 
                     <Card>
                       <CardHeader>
-                        <CardTitle className="text-lg">Desafios</CardTitle>
+                        <CardTitle className="text-lg">{t('gapAnalysis.careerOutlook.challengesTitle')}</CardTitle>
                       </CardHeader>
                       <CardContent>
                         <ul className="space-y-2">
@@ -748,7 +746,7 @@ export function GapAnalysis() {
                 <Alert>
                   <Info className="w-4 h-4" />
                   <AlertDescription>
-                    Previsão de futuro da profissão não disponível para esta análise.
+                    {t('gapAnalysis.careerOutlook.notAvailable')}
                   </AlertDescription>
                 </Alert>
               )}
@@ -760,8 +758,8 @@ export function GapAnalysis() {
                   {mutation.data.skillRoadmap.prioritySkills.length > 0 && (
                     <Card className="bg-gradient-to-br from-primary/10 to-accent/10">
                       <CardHeader>
-                        <CardTitle className="text-lg">Habilidades Prioritárias</CardTitle>
-                        <CardDescription>Foque nestas habilidades primeiro</CardDescription>
+                        <CardTitle className="text-lg">{t('gapAnalysis.roadmap.prioritySkillsTitle')}</CardTitle>
+                        <CardDescription>{t('gapAnalysis.roadmap.prioritySkillsSubtitle')}</CardDescription>
                       </CardHeader>
                       <CardContent>
                         <div className="flex flex-wrap gap-2">
@@ -786,7 +784,7 @@ export function GapAnalysis() {
                         </CardHeader>
                         <CardContent className="space-y-4">
                           <div>
-                            <h4 className="font-semibold text-sm text-muted-foreground mb-2">Habilidades:</h4>
+                            <h4 className="font-semibold text-sm text-muted-foreground mb-2">{t('gapAnalysis.roadmap.skillsLabel')}</h4>
                             <div className="flex flex-wrap gap-2">
                               {milestone.skills.map((skill, j) => (
                                 <Badge key={j} variant="outline">{skill}</Badge>
@@ -795,7 +793,7 @@ export function GapAnalysis() {
                           </div>
 
                           <div>
-                            <h4 className="font-semibold text-sm text-muted-foreground mb-2">Ações:</h4>
+                            <h4 className="font-semibold text-sm text-muted-foreground mb-2">{t('gapAnalysis.roadmap.actionsLabel')}</h4>
                             <ul className="space-y-1">
                               {milestone.actions.map((action, j) => (
                                 <li key={j} className="text-sm flex items-start gap-2">
@@ -807,7 +805,7 @@ export function GapAnalysis() {
                           </div>
 
                           <div className="pt-2 border-t border-border">
-                            <h4 className="font-semibold text-sm text-muted-foreground mb-1">Resultado Esperado:</h4>
+                            <h4 className="font-semibold text-sm text-muted-foreground mb-1">{t('gapAnalysis.roadmap.expectedResultLabel')}</h4>
                             <p className="text-sm text-foreground/80">{milestone.expectedOutcome}</p>
                           </div>
                         </CardContent>
@@ -831,9 +829,7 @@ export function GapAnalysis() {
                   <Alert className="bg-primary/5 border-primary/20">
                     <Info className="w-4 h-4 text-primary" />
                     <AlertDescription>
-                      Os links levam direto às páginas de busca das plataformas com o termo relevante. 
-                      Plataformas incluem: Coursera, edX, Udemy, Alura, Udacity, Pluralsight, LinkedIn Learning, 
-                      DataCamp, Khan Academy, FreeCodeCamp, MIT OpenCourseWare e YouTube.
+                      {t('gapAnalysis.courses.platformsAlert')}
                     </AlertDescription>
                   </Alert>
 
@@ -843,17 +839,17 @@ export function GapAnalysis() {
                     </CardHeader>
                     <CardContent className="flex flex-col md:flex-row gap-4">
                       <div>
-                        <p className="text-sm text-muted-foreground">Total de Cursos</p>
+                        <p className="text-sm text-muted-foreground">{t('gapAnalysis.courses.totalCoursesLabel')}</p>
                         <p className="text-2xl font-bold">{mutation.data.learningPlan.courses.length}</p>
                       </div>
                       {mutation.data.learningPlan.totalEstimatedHours && (
                         <div>
-                          <p className="text-sm text-muted-foreground">Horas Estimadas</p>
+                          <p className="text-sm text-muted-foreground">{t('gapAnalysis.courses.estimatedHoursLabel')}</p>
                           <p className="text-2xl font-bold">{mutation.data.learningPlan.totalEstimatedHours}h</p>
                         </div>
                       )}
                       <div>
-                        <p className="text-sm text-muted-foreground">Plataformas</p>
+                        <p className="text-sm text-muted-foreground">{t('gapAnalysis.courses.platformsLabel')}</p>
                         <p className="text-2xl font-bold">
                           {new Set(mutation.data.learningPlan.courses.map(c => c.provider)).size}
                         </p>
@@ -877,15 +873,15 @@ export function GapAnalysis() {
                         <CardContent className="space-y-3">
                           <div className="flex flex-wrap gap-2">
                             <Badge variant="secondary" className="text-xs">
-                              {course.level === 'beginner' ? 'Iniciante' : 
-                               course.level === 'intermediate' ? 'Intermediário' : 'Avançado'}
+                              {course.level === 'beginner' ? t('gapAnalysis.courses.beginnerLevel') : 
+                               course.level === 'intermediate' ? t('gapAnalysis.courses.intermediateLevel') : t('gapAnalysis.courses.advancedLevel')}
                             </Badge>
                             <Badge 
                               variant={course.cost === 'free' ? 'default' : 'secondary'} 
                               className="text-xs"
                             >
-                              {course.cost === 'free' ? 'Gratuito' : 
-                               course.cost === 'paid' ? 'Pago' : 'Assinatura'}
+                              {course.cost === 'free' ? t('gapAnalysis.courses.pricingFree') : 
+                               course.cost === 'paid' ? t('gapAnalysis.courses.pricingPaid') : t('gapAnalysis.courses.pricingSubscription')}
                             </Badge>
                             {course.estimatedHours && (
                               <Badge variant="secondary" className="text-xs">
@@ -894,16 +890,16 @@ export function GapAnalysis() {
                             )}
                             {course.format && (
                               <Badge variant="outline" className="text-xs">
-                                {course.format === 'video' ? 'Vídeo' :
-                                 course.format === 'interactive' ? 'Interativo' :
-                                 course.format === 'text' ? 'Texto' : 'Misto'}
+                                {course.format === 'video' ? t('gapAnalysis.courses.formatVideo') :
+                                 course.format === 'interactive' ? t('gapAnalysis.courses.formatInteractive') :
+                                 course.format === 'text' ? t('gapAnalysis.courses.formatText') : t('gapAnalysis.courses.formatMixed')}
                               </Badge>
                             )}
                           </div>
                           <Button variant="outline" size="sm" className="w-full" asChild>
                             <a href={course.url} target="_blank" rel="noopener noreferrer" data-testid={`link-course-${i}`}>
                               <ExternalLink className="w-4 h-4 mr-2" />
-                              Buscar em {course.provider}
+                              {t('gapAnalysis.courses.searchPrefix')}{course.provider}
                             </a>
                           </Button>
                         </CardContent>
@@ -915,7 +911,7 @@ export function GapAnalysis() {
                 <Alert>
                   <Info className="w-4 h-4" />
                   <AlertDescription>
-                    Plano de cursos não disponível para esta análise.
+                    {t('gapAnalysis.courses.notAvailable')}
                   </AlertDescription>
                 </Alert>
               )}
@@ -938,7 +934,7 @@ export function GapAnalysis() {
               }}
               data-testid="button-new-analysis"
             >
-              Nova Análise
+              {t('gapAnalysis.courses.newAnalysisButton')}
             </Button>
           </div>
         </div>

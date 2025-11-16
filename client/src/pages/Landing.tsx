@@ -23,7 +23,7 @@ export default function Landing() {
           <div className="max-w-4xl mx-auto text-center space-y-8">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-4">
               <Sparkles className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium text-primary">Powered by AI</span>
+              <span className="text-sm font-medium text-primary">{t('landing.poweredByAI')}</span>
             </div>
             
             <h1 className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-primary via-accent to-chart-3 bg-clip-text text-transparent leading-tight">
@@ -56,7 +56,7 @@ export default function Landing() {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
-              Login com LinkedIn disponível - dados limitados pela API gratuita
+              {t('landing.linkedInDisclaimer')}
             </p>
           </div>
         </div>
