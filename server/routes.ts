@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
-import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion, extractLinkedInProfile } from "./gemini";
+import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion, extractLinkedInProfile, generateCareerOutlook, generateSkillRoadmap } from "./gemini";
+import { searchCourses, generateSuggestedOrder } from "./courseService";
 import {
   gapAnalysisRequestSchema,
   simulateInterviewRequestSchema,
@@ -109,20 +110,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Gap Analysis Endpoint (now saves to database with LinkedIn data)
+  // Gap Analysis Endpoint (comprehensive career insights)
   app.post("/api/gap-analysis", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const validatedData = gapAnalysisRequestSchema.parse(req.body);
       
-      // Generate analysis with Gemini (including LinkedIn data if available)
+      console.log('[API] Starting comprehensive gap analysis for:', validatedData.targetRole);
+      
+      // Step 1: Generate core skill gap analysis (required)
       const result = await analyzeGap(
         validatedData.cvText, 
         validatedData.targetRole,
         validatedData.linkedinData
       );
       
-      // Save to database
+      // Step 2: Generate additional insights in parallel (with error handling)
+      const [careerOutlookResult, skillRoadmapResult, coursesResult] = await Promise.allSettled([
+        // Career outlook - market trends and future predictions
+        generateCareerOutlook(
+          validatedData.cvText,
+          validatedData.targetRole,
+          validatedData.linkedinData
+        ),
+        
+        // Skill roadmap - timeline-based development plan
+        generateSkillRoadmap(
+          validatedData.cvText,
+          validatedData.targetRole,
+          result.hardSkills,
+          result.softSkills,
+          validatedData.linkedinData
+        ),
+        
+        // Course recommendations - based on skill gaps
+        (async () => {
+          const allSkills = [
+            ...result.hardSkills.map(s => s.skillName),
+            ...result.softSkills.map(s => s.skillName)
+          ];
+          const courses = await searchCourses(allSkills, validatedData.targetRole);
+          return {
+            courses,
+            totalEstimatedHours: courses.reduce((sum, c) => sum + (c.estimatedHours || 15), 0),
+            suggestedOrder: generateSuggestedOrder(courses)
+          };
+        })()
+      ]);
+      
+      // Extract results or handle errors gracefully
+      const careerOutlook = careerOutlookResult.status === 'fulfilled' ? careerOutlookResult.value : undefined;
+      const skillRoadmap = skillRoadmapResult.status === 'fulfilled' ? skillRoadmapResult.value : undefined;
+      const learningPlan = coursesResult.status === 'fulfilled' ? coursesResult.value : undefined;
+      
+      // Log any failures
+      if (careerOutlookResult.status === 'rejected') {
+        console.error('[API] Career outlook generation failed:', careerOutlookResult.reason);
+      }
+      if (skillRoadmapResult.status === 'rejected') {
+        console.error('[API] Skill roadmap generation failed:', skillRoadmapResult.reason);
+      }
+      if (coursesResult.status === 'rejected') {
+        console.error('[API] Course search failed:', coursesResult.reason);
+      }
+      
+      console.log('[API] Analysis complete - Career outlook:', !!careerOutlook, 'Roadmap:', !!skillRoadmap, 'Courses:', learningPlan?.courses.length || 0);
+      
+      // Save to database with all insights
       const savedAnalysis = await storage.createGapAnalysis({
         userId,
         cvText: validatedData.cvText,
@@ -132,15 +186,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         summary: result.summary,
         hardSkills: result.hardSkills as any,
         softSkills: result.softSkills as any,
+        careerOutlook: careerOutlook as any,
+        skillRoadmap: skillRoadmap as any,
+        learningPlan: learningPlan as any,
       });
       
-      // Return with ID and timestamp
+      // Return comprehensive response
       const response: GapAnalysisResponse = {
         id: savedAnalysis.id,
         hardSkills: result.hardSkills,
         softSkills: result.softSkills,
         summary: result.summary,
         targetRole: result.targetRole,
+        careerOutlook,
+        skillRoadmap,
+        learningPlan,
         createdAt: savedAnalysis.createdAt!,
       };
       
@@ -154,19 +214,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get gap analysis history
+  // Get gap analysis history (with comprehensive insights)
   app.get("/api/gap-analyses", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const analyses = await storage.getGapAnalysesByUser(userId);
       
-      // Transform to API response format
+      // Transform to API response format with all fields
       const response = analyses.map(a => ({
         id: a.id,
         targetRole: a.targetRole,
         summary: a.summary,
         hardSkills: a.hardSkills,
         softSkills: a.softSkills,
+        careerOutlook: a.careerOutlook,
+        skillRoadmap: a.skillRoadmap,
+        learningPlan: a.learningPlan,
         createdAt: a.createdAt,
       }));
       
