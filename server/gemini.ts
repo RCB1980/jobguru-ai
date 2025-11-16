@@ -411,17 +411,16 @@ export async function generateCopilotSuggestion(question: string, targetRole: st
 O entrevistador acabou de fazer a seguinte pergunta:
 "${question}"
 
-TAREFA: Forneça uma sugestão de resposta CONCISA e DIRETA (máximo 150 palavras) que o candidato pode usar como base para responder.
+TAREFA: Forneça uma sugestão de resposta CONCISA (máximo 80 palavras) que o candidato pode usar como base.
 
 DIRETRIZES:
-- Seja específico e prático
-- Use a metodologia STAR quando aplicável (Situação, Tarefa, Ação, Resultado)
-- Destaque competências relevantes para o cargo
-- Mantenha tom profissional e confiante
-- Se a pergunta for técnica, sugira conceitos-chave a mencionar
-- Se for comportamental, sugira exemplo de situação relevante
+- Use STAR compacto quando comportamental (1-2 frases por elemento: Situação/Tarefa, Ação, Resultado)
+- Se técnica: mencione 2-3 conceitos-chave específicos do cargo
+- Destaque 1-2 competências relevantes para "${targetRole}"
+- Seja específico e prático, não genérico
+- Tom profissional e confiante
 
-IMPORTANTE: A resposta deve ser uma SUGESTÃO que o candidato adapte com sua própria experiência. Retorne APENAS a sugestão, sem introduções ou explicações adicionais.`;
+IMPORTANTE: Retorne APENAS a sugestão prática, sem introduções. Máxima brevidade mantendo qualidade e especificidade.`;
 
   console.log(`[Gemini] Generating copilot suggestion for role: ${targetRole}`);
   const startTime = Date.now();
