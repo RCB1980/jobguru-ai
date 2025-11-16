@@ -30,6 +30,7 @@ export function RealtimeCopilot() {
   const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastTranscriptRef = useRef<string>("");
   const isListeningRef = useRef<boolean>(false);
+  const restartTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
   const { toast } = useToast();
 
@@ -71,6 +72,45 @@ export function RealtimeCopilot() {
       console.error('[Copilot] Error getting suggestion:', error);
     },
   });
+
+  // Centralized restart logic to prevent race conditions
+  const scheduleRestart = () => {
+    // Clear any pending restart
+    if (restartTimeoutRef.current) {
+      clearTimeout(restartTimeoutRef.current);
+      restartTimeoutRef.current = null;
+    }
+
+    // Schedule a single restart
+    restartTimeoutRef.current = setTimeout(() => {
+      if (!isListeningRef.current || !recognitionRef.current) {
+        return;
+      }
+
+      try {
+        // Abort any existing recognition to ensure clean state
+        try {
+          recognitionRef.current.abort();
+        } catch (e) {
+          // Ignore abort errors
+        }
+        
+        // Small delay after abort before starting
+        setTimeout(() => {
+          if (isListeningRef.current && recognitionRef.current) {
+            try {
+              recognitionRef.current.start();
+              console.log('[Copilot] Recognition restarted successfully');
+            } catch (startError) {
+              console.error('[Copilot] Error starting recognition:', startError);
+            }
+          }
+        }, 50);
+      } catch (error) {
+        console.error('[Copilot] Error in restart sequence:', error);
+      }
+    }, 100);
+  };
 
   // Initialize speech recognition
   const initializeSpeechRecognition = () => {
@@ -120,21 +160,16 @@ export function RealtimeCopilot() {
     recognition.onerror = (event: any) => {
       console.error('[Copilot] Speech recognition error:', event.error);
       if (event.error === 'no-speech') {
-        // Restart recognition if no speech detected
-        if (isListeningRef.current) {
-          recognition.start();
-        }
+        // Use centralized restart logic
+        scheduleRestart();
       }
     };
 
     recognition.onend = () => {
-      // Restart if still supposed to be listening
+      console.log('[Copilot] Recognition ended, isListening:', isListeningRef.current);
+      // Use centralized restart logic
       if (isListeningRef.current) {
-        try {
-          recognition.start();
-        } catch (error) {
-          console.error('[Copilot] Error restarting recognition:', error);
-        }
+        scheduleRestart();
       }
     };
 
@@ -199,6 +234,9 @@ export function RealtimeCopilot() {
     if (silenceTimerRef.current) {
       clearTimeout(silenceTimerRef.current);
     }
+    if (restartTimeoutRef.current) {
+      clearTimeout(restartTimeoutRef.current);
+    }
     
     toast({
       title: "Copiloto Pausado",
@@ -216,6 +254,9 @@ export function RealtimeCopilot() {
     
     if (silenceTimerRef.current) {
       clearTimeout(silenceTimerRef.current);
+    }
+    if (restartTimeoutRef.current) {
+      clearTimeout(restartTimeoutRef.current);
     }
     
     toast({
@@ -237,6 +278,9 @@ export function RealtimeCopilot() {
       recognitionRef.current?.stop();
       if (silenceTimerRef.current) {
         clearTimeout(silenceTimerRef.current);
+      }
+      if (restartTimeoutRef.current) {
+        clearTimeout(restartTimeoutRef.current);
       }
     };
   }, []);
