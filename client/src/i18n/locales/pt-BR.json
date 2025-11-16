@@ -36,7 +36,7 @@
   },
   "home": {
     "title": "Bem-vindo ao AI Skill Accelerator",
-    "subtitle": "Acelere sua carreira profissional com o poder da IA",
+    "subtitle": "Acelere sua carreira com análise de CV inteligente, simulações de entrevista e feedback em tempo real",
     "features": {
       "gapAnalysis": {
         "title": "Análise de CV",
@@ -51,7 +51,13 @@
         "description": "Receba assistência de IA durante entrevistas ao vivo"
       }
     },
-    "getStarted": "Começar"
+    "getStarted": "Começar Agora",
+    "learnMore": "Saber Mais",
+    "stats": {
+      "aiAccuracy": "Precisão de IA",
+      "available": "Disponível",
+      "response": "Resposta"
+    }
   },
   "gapAnalysis": {
     "title": "Análise de Gaps do CV",

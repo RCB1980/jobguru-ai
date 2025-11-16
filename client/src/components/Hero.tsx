@@ -1,7 +1,11 @@
+import "@/i18n/config";
 import { Button } from "@/components/ui/button";
 import { Sparkles, TrendingUp, Brain } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
+  const { t } = useTranslation();
+  
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
       {/* Animated Gradient Background */}
@@ -28,23 +32,22 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
           </h1>
           
           <p className="text-xl sm:text-2xl text-muted-foreground max-w-3xl mx-auto font-light">
-            Acelere sua carreira com análise de CV inteligente, simulações de entrevista 
-            e feedback em tempo real
+            {t('home.subtitle')}
           </p>
 
           {/* Feature Highlights */}
           <div className="flex flex-wrap justify-center gap-6 pt-4">
             <div className="flex items-center gap-2 text-sm">
               <div className="w-2 h-2 rounded-full bg-primary" />
-              <span className="text-foreground/80">Análise de Lacunas</span>
+              <span className="text-foreground/80">{t('navigation.gapAnalysis')}</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               <div className="w-2 h-2 rounded-full bg-accent" />
-              <span className="text-foreground/80">Simulação de Entrevista</span>
+              <span className="text-foreground/80">{t('navigation.interviewSimulation')}</span>
             </div>
             <div className="flex items-center gap-2 text-sm">
               <div className="w-2 h-2 rounded-full bg-chart-3" />
-              <span className="text-foreground/80">Copiloto em Tempo Real</span>
+              <span className="text-foreground/80">{t('navigation.realtimeCopilot')}</span>
             </div>
           </div>
 
@@ -57,7 +60,7 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
               className="bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity text-lg px-8 py-6 h-auto"
             >
               <TrendingUp className="w-5 h-5 mr-2" />
-              Começar Agora
+              {t('home.getStarted')}
             </Button>
             <Button
               size="lg"
@@ -66,7 +69,7 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
               className="backdrop-blur-sm bg-card/50 hover-elevate text-lg px-8 py-6 h-auto"
             >
               <Brain className="w-5 h-5 mr-2" />
-              Saber Mais
+              {t('home.learnMore')}
             </Button>
           </div>
 
@@ -76,19 +79,19 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
               <div className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                 95%
               </div>
-              <div className="text-sm text-muted-foreground">Precisão de IA</div>
+              <div className="text-sm text-muted-foreground">{t('home.stats.aiAccuracy')}</div>
             </div>
             <div className="space-y-1">
               <div className="text-3xl font-bold bg-gradient-to-r from-accent to-chart-3 bg-clip-text text-transparent">
                 24/7
               </div>
-              <div className="text-sm text-muted-foreground">Disponível</div>
+              <div className="text-sm text-muted-foreground">{t('home.stats.available')}</div>
             </div>
             <div className="space-y-1">
               <div className="text-3xl font-bold bg-gradient-to-r from-chart-3 to-primary bg-clip-text text-transparent">
                 &lt;5s
               </div>
-              <div className="text-sm text-muted-foreground">Resposta</div>
+              <div className="text-sm text-muted-foreground">{t('home.stats.response')}</div>
             </div>
           </div>
         </div>

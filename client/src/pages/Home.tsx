@@ -1,3 +1,4 @@
+import "@/i18n/config";
 import { useState } from "react";
 import { Hero } from "@/components/Hero";
 import { GapAnalysis } from "@/components/GapAnalysis";

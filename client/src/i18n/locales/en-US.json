@@ -36,7 +36,7 @@
   },
   "home": {
     "title": "Welcome to AI Skill Accelerator",
-    "subtitle": "Accelerate your professional career with the power of AI",
+    "subtitle": "Accelerate your career with intelligent CV analysis, interview simulations and real-time feedback",
     "features": {
       "gapAnalysis": {
         "title": "CV Analysis",
@@ -51,7 +51,13 @@
         "description": "Receive AI assistance during live interviews"
       }
     },
-    "getStarted": "Get Started"
+    "getStarted": "Get Started Now",
+    "learnMore": "Learn More",
+    "stats": {
+      "aiAccuracy": "AI Accuracy",
+      "available": "Available",
+      "response": "Response"
+    }
   },
   "gapAnalysis": {
     "title": "CV Gap Analysis",
