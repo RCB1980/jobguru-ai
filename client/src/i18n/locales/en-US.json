@@ -66,7 +66,9 @@
     "analyzeButton": "Analyze CV",
     "analyzing": "Analyzing CV...",
     "analysisComplete": "Analysis complete!",
+    "analysisCompleteDesc": "Your gap analysis was processed successfully.",
     "analysisError": "Analysis failed. Please try again.",
+    "analysisErrorTitle": "Analysis Error",
     "tabs": {
       "overview": "Overview",
       "skills": "Skills",

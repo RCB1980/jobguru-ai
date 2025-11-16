@@ -18,7 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export function GapAnalysis() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const [cvText, setCvText] = useState("");
   const [targetRole, setTargetRole] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
@@ -42,21 +42,21 @@ export function GapAnalysis() {
         const json = await response.json();
         return json;
       } catch (error: any) {
-        throw new Error(error.message || "Erro ao processar análise. Tente novamente.");
+        throw new Error(error.message || t('gapAnalysis.analysisError'));
       }
     },
     onSuccess: () => {
       toast({
-        title: "Análise Concluída!",
-        description: "Sua análise de lacunas foi processada com sucesso.",
+        title: t('gapAnalysis.analysisComplete'),
+        description: t('gapAnalysis.analysisCompleteDesc'),
       });
     },
     onError: (error) => {
       if (handle401Error(error, toast)) return;
       
       toast({
-        title: "Erro na Análise",
-        description: error.message || "Ocorreu um erro ao processar sua solicitação.",
+        title: t('gapAnalysis.analysisErrorTitle'),
+        description: error.message || t('gapAnalysis.analysisError'),
         variant: "destructive",
       });
     },

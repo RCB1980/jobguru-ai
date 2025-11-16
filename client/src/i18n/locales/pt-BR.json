@@ -66,7 +66,9 @@
     "analyzeButton": "Analisar CV",
     "analyzing": "Analisando CV...",
     "analysisComplete": "Análise completa!",
+    "analysisCompleteDesc": "Sua análise de lacunas foi processada com sucesso.",
     "analysisError": "Falha na análise. Por favor, tente novamente.",
+    "analysisErrorTitle": "Erro na Análise",
     "tabs": {
       "overview": "Visão Geral",
       "skills": "Habilidades",
