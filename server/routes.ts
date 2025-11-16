@@ -2,12 +2,13 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
-import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion, extractLinkedInProfile, generateCareerOutlook, generateSkillRoadmap } from "./gemini";
+import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion, extractLinkedInProfile, generateCareerOutlook, generateSkillRoadmap, generateAnswerSuggestion } from "./gemini";
 import { searchCourses, generateSuggestedOrder } from "./courseService";
 import {
   gapAnalysisRequestSchema,
   simulateInterviewRequestSchema,
   realtimeFeedbackRequestSchema,
+  answerSuggestionRequestSchema,
   type GapAnalysisResponse,
   type InterviewHistoryItem,
 } from "@shared/schema";
@@ -360,6 +361,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("[API] Copilot suggestion error:", error);
       res.status(500).json({ 
+        error: "Erro ao gerar sugestão", 
+        message: error.message || "Erro desconhecido" 
+      });
+    }
+  });
+
+  // Answer Suggestion Endpoint (interview practice - educational STAR method)
+  app.post("/api/interview/suggest-answer", isAuthenticated, async (req: any, res) => {
+    console.log('[API] /api/interview/suggest-answer - Request received');
+    try {
+      const validatedData = answerSuggestionRequestSchema.parse(req.body);
+      console.log('[API] Question:', validatedData.question.substring(0, 50), 'Role:', validatedData.role);
+      
+      console.log('[API] Generating educational answer suggestion...');
+      const suggestion = await generateAnswerSuggestion(
+        validatedData.question,
+        validatedData.role,
+        validatedData.language
+      );
+      console.log('[API] Suggestion generated successfully');
+      
+      res.json({ suggestion });
+    } catch (error: any) {
+      console.error("[API] Answer suggestion error:", error);
+      res.status(400).json({ 
         error: "Erro ao gerar sugestão", 
         message: error.message || "Erro desconhecido" 
       });
