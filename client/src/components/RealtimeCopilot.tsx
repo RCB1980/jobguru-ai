@@ -30,6 +30,8 @@ export function RealtimeCopilot() {
   const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastTranscriptRef = useRef<string>("");
   const isListeningRef = useRef<boolean>(false);
+  const restartTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isRestartingRef = useRef<boolean>(false);
   
   const { toast } = useToast();
 
@@ -71,6 +73,59 @@ export function RealtimeCopilot() {
       console.error('[Copilot] Error getting suggestion:', error);
     },
   });
+
+  // Centralized restart logic to prevent race conditions
+  const scheduleRestart = () => {
+    // Don't schedule if already restarting
+    if (isRestartingRef.current) {
+      console.log('[Copilot] Restart already in progress, skipping');
+      return;
+    }
+
+    // Clear any pending restart to prevent duplicates
+    if (restartTimeoutRef.current) {
+      clearTimeout(restartTimeoutRef.current);
+      restartTimeoutRef.current = null;
+    }
+
+    // Mark as restarting
+    isRestartingRef.current = true;
+
+    // Schedule restart after a delay
+    restartTimeoutRef.current = setTimeout(() => {
+      restartTimeoutRef.current = null;
+      
+      if (!isListeningRef.current || !recognitionRef.current) {
+        isRestartingRef.current = false;
+        return;
+      }
+
+      try {
+        // Stop current recognition (don't use abort to avoid triggering onend)
+        recognitionRef.current.stop();
+        console.log('[Copilot] Recognition stopped, will restart');
+      } catch (stopError) {
+        // Ignore stop errors
+      }
+
+      // Wait for stop to complete before starting
+      setTimeout(() => {
+        if (!isListeningRef.current || !recognitionRef.current) {
+          isRestartingRef.current = false;
+          return;
+        }
+
+        try {
+          recognitionRef.current.start();
+          console.log('[Copilot] Recognition restarted successfully');
+        } catch (startError) {
+          console.error('[Copilot] Error starting recognition:', startError);
+        } finally {
+          isRestartingRef.current = false;
+        }
+      }, 300);
+    }, 100);
+  };
 
   // Initialize speech recognition
   const initializeSpeechRecognition = () => {
@@ -118,23 +173,19 @@ export function RealtimeCopilot() {
     };
 
     recognition.onerror = (event: any) => {
-      console.error('[Copilot] Speech recognition error:', event.error);
-      if (event.error === 'no-speech') {
-        // Restart recognition if no speech detected
-        if (isListeningRef.current) {
-          recognition.start();
-        }
+      console.log('[Copilot] Speech recognition error:', event.error);
+      // Don't restart on 'no-speech' - it's normal when there's silence
+      // The continuous flag handles this automatically
+      if (event.error !== 'no-speech') {
+        console.error('[Copilot] Unexpected recognition error:', event.error);
       }
     };
 
     recognition.onend = () => {
-      // Restart if still supposed to be listening
+      console.log('[Copilot] Recognition ended, isListening:', isListeningRef.current);
+      // Only restart if we're supposed to be listening
       if (isListeningRef.current) {
-        try {
-          recognition.start();
-        } catch (error) {
-          console.error('[Copilot] Error restarting recognition:', error);
-        }
+        scheduleRestart();
       }
     };
 
@@ -199,6 +250,9 @@ export function RealtimeCopilot() {
     if (silenceTimerRef.current) {
       clearTimeout(silenceTimerRef.current);
     }
+    if (restartTimeoutRef.current) {
+      clearTimeout(restartTimeoutRef.current);
+    }
     
     toast({
       title: "Copiloto Pausado",
@@ -216,6 +270,9 @@ export function RealtimeCopilot() {
     
     if (silenceTimerRef.current) {
       clearTimeout(silenceTimerRef.current);
+    }
+    if (restartTimeoutRef.current) {
+      clearTimeout(restartTimeoutRef.current);
     }
     
     toast({
@@ -237,6 +294,9 @@ export function RealtimeCopilot() {
       recognitionRef.current?.stop();
       if (silenceTimerRef.current) {
         clearTimeout(silenceTimerRef.current);
+      }
+      if (restartTimeoutRef.current) {
+        clearTimeout(restartTimeoutRef.current);
       }
     };
   }, []);
