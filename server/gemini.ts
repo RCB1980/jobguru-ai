@@ -299,6 +299,42 @@ Seja direto e objetivo. Apenas a dica ou "OK".`;
   };
 }
 
+export async function generateAnswerSuggestion(
+  question: string,
+  role: string,
+  language?: string
+): Promise<string> {
+  const languageInstruction = getLanguageInstruction(language);
+  
+  const prompt = `${languageInstruction}
+
+Coach de Entrevistas: Você é um mentor experiente ajudando um candidato a melhorar suas respostas de entrevista para o cargo de "${role}".
+
+Pergunta da Entrevista: ${question}
+
+INSTRUÇÕES:
+1. Crie uma resposta EXEMPLO usando o método STAR (Situação, Tarefa, Ação, Resultado)
+2. A resposta deve ser educativa e demonstrar como estruturar uma boa resposta
+3. Seja específico, concreto e profissional
+4. Use aproximadamente 100-150 palavras
+5. Destaque pontos-chave que tornam a resposta eficaz
+
+FORMATO:
+- Comece identificando a estrutura STAR brevemente
+- Forneça a resposta exemplo
+- Termine com 1-2 dicas rápidas do que torna essa resposta forte
+
+Seja prático e inspirador. O objetivo é ensinar, não apenas dar uma resposta pronta.`;
+
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-pro",
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+  });
+
+  const text = response.text || "";
+  return text.trim() || "Estruture sua resposta usando o método STAR: Situação, Tarefa, Ação e Resultado. Seja específico e demonstre o impacto das suas ações.";
+}
+
 export async function extractTextFromImage(imageBase64: string, mimeType: string): Promise<string> {
   const prompt = `Você é um especialista em extração de texto de imagens de currículos (CV/Resume). 
   

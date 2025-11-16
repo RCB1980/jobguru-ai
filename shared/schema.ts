@@ -222,3 +222,17 @@ export type SimulateInterviewResponse = z.infer<typeof simulateInterviewResponse
 
 export type RealtimeFeedbackRequest = z.infer<typeof realtimeFeedbackRequestSchema>;
 export type RealtimeFeedbackResponse = z.infer<typeof realtimeFeedbackResponseSchema>;
+
+// Answer Suggestion Schemas
+export const answerSuggestionRequestSchema = z.object({
+  question: z.string().min(10, "Pergunta muito curta"),
+  role: z.string().min(3, "Cargo é obrigatório"),
+  language: z.string().optional(), // User's preferred language for AI responses
+});
+
+export const answerSuggestionResponseSchema = z.object({
+  suggestion: z.string(),
+});
+
+export type AnswerSuggestionRequest = z.infer<typeof answerSuggestionRequestSchema>;
+export type AnswerSuggestionResponse = z.infer<typeof answerSuggestionResponseSchema>;
