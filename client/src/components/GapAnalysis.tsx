@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { handle401Error } from "@/lib/unauthorizedHandler";
-import { Upload, Sparkles, TrendingUp, Target, ImageIcon, X, FileText, Link as LinkIcon, Info } from "lucide-react";
+import { Upload, Sparkles, TrendingUp, Target, ImageIcon, X, FileText, Link as LinkIcon, Info, Calendar, BookOpen, ExternalLink, AlertCircle, TrendingDown, Clock } from "lucide-react";
 import type { GapAnalysisRequest, GapAnalysisResponse, LinkedInProfileData } from "@shared/schema";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -504,80 +505,389 @@ export function GapAnalysis() {
       {/* Results */}
       {mutation.data && (
         <div className="space-y-6 animate-in fade-in duration-500">
-          {/* Summary Card */}
-          <Card className="border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-accent/10">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-primary" />
-                Resumo da Análise
-              </CardTitle>
-              <CardDescription>Cargo: {mutation.data?.targetRole || "Não especificado"}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-foreground/90 leading-relaxed">{mutation.data?.summary || "Análise em andamento..."}</p>
-            </CardContent>
-          </Card>
+          <Tabs defaultValue="overview" className="w-full">
+            <TabsList className="grid w-full grid-cols-5">
+              <TabsTrigger value="overview" data-testid="tab-overview">
+                <Target className="w-4 h-4 mr-2" />
+                Visão Geral
+              </TabsTrigger>
+              <TabsTrigger value="skills" data-testid="tab-skills">
+                <Sparkles className="w-4 h-4 mr-2" />
+                Habilidades
+              </TabsTrigger>
+              <TabsTrigger value="outlook" data-testid="tab-outlook">
+                <TrendingUp className="w-4 h-4 mr-2" />
+                Futuro
+              </TabsTrigger>
+              <TabsTrigger value="roadmap" data-testid="tab-roadmap">
+                <Calendar className="w-4 h-4 mr-2" />
+                Roadmap
+              </TabsTrigger>
+              <TabsTrigger value="courses" data-testid="tab-courses">
+                <BookOpen className="w-4 h-4 mr-2" />
+                Cursos
+              </TabsTrigger>
+            </TabsList>
 
-          {/* Skills Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Hard Skills */}
-            <div className="space-y-4">
-              <h3 className="text-xl font-semibold flex items-center gap-2">
-                <div className="w-1 h-6 bg-gradient-to-b from-primary to-accent rounded-full" />
-                Hard Skills
-              </h3>
-              <div className="space-y-4">
-                {(mutation.data?.hardSkills || []).map((skill, index) => (
-                  <Card key={index} className="overflow-hidden hover-elevate transition-transform">
-                    <CardContent className="p-6 space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-semibold text-lg">{skill.skillName}</h4>
-                        <Badge variant="outline" className="bg-primary/10">
-                          Nível {skill.gapLevel}
-                        </Badge>
+            <TabsContent value="overview" className="mt-6 space-y-4">
+              <Card className="border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-accent/10">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5 text-primary" />
+                    Resumo da Análise
+                  </CardTitle>
+                  <CardDescription>Cargo: {mutation.data?.targetRole || "Não especificado"}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-foreground/90 leading-relaxed">{mutation.data?.summary || "Análise em andamento..."}</p>
+                </CardContent>
+              </Card>
+
+              {mutation.data?.careerOutlook && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardDescription>Demanda de Mercado</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex items-center gap-2">
+                        {mutation.data.careerOutlook.marketDemand === 'growing' && <TrendingUp className="w-5 h-5 text-green-500" />}
+                        {mutation.data.careerOutlook.marketDemand === 'stable' && <Target className="w-5 h-5 text-yellow-500" />}
+                        {mutation.data.careerOutlook.marketDemand === 'declining' && <TrendingDown className="w-5 h-5 text-red-500" />}
+                        <span className="font-semibold capitalize">
+                          {mutation.data.careerOutlook.marketDemand === 'growing' ? 'Em Crescimento' : 
+                           mutation.data.careerOutlook.marketDemand === 'stable' ? 'Estável' : 'Em Declínio'}
+                        </span>
                       </div>
-                      <Progress value={skill.gapLevel * 20} className="h-2" />
-                      <p className="text-sm text-muted-foreground">{skill.description}</p>
-                      <div className="pt-2 border-t border-border">
-                        <p className="text-sm font-medium text-primary">Ação Recomendada:</p>
-                        <p className="text-sm text-foreground/80 mt-1">{skill.recommendedAction}</p>
+                      {mutation.data.careerOutlook.growthPercentage && (
+                        <p className="text-sm text-muted-foreground mt-2">
+                          +{mutation.data.careerOutlook.growthPercentage}% em 2-3 anos
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardDescription>Risco de Automação</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <Badge 
+                        variant={mutation.data.careerOutlook.automationRisk === 'low' ? 'default' : 
+                                mutation.data.careerOutlook.automationRisk === 'medium' ? 'secondary' : 'destructive'}
+                        className="text-sm"
+                      >
+                        {mutation.data.careerOutlook.automationRisk === 'low' ? 'Baixo' : 
+                         mutation.data.careerOutlook.automationRisk === 'medium' ? 'Médio' : 'Alto'}
+                      </Badge>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardDescription>Tempo Estimado</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-5 h-5 text-primary" />
+                        <span className="font-semibold">
+                          {mutation.data?.skillRoadmap?.estimatedTimeframe || '6-12 meses'}
+                        </span>
                       </div>
                     </CardContent>
                   </Card>
-                ))}
-              </div>
-            </div>
+                </div>
+              )}
+            </TabsContent>
 
-            {/* Soft Skills */}
-            <div className="space-y-4">
-              <h3 className="text-xl font-semibold flex items-center gap-2">
-                <div className="w-1 h-6 bg-gradient-to-b from-accent to-chart-3 rounded-full" />
-                Soft Skills
-              </h3>
-              <div className="space-y-4">
-                {(mutation.data?.softSkills || []).map((skill, index) => (
-                  <Card key={index} className="overflow-hidden hover-elevate transition-transform">
-                    <CardContent className="p-6 space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-semibold text-lg">{skill.skillName}</h4>
-                        <Badge variant="outline" className="bg-accent/10">
-                          Nível {skill.gapLevel}
-                        </Badge>
-                      </div>
-                      <Progress value={skill.gapLevel * 20} className="h-2" />
-                      <p className="text-sm text-muted-foreground">{skill.description}</p>
-                      <div className="pt-2 border-t border-border">
-                        <p className="text-sm font-medium text-accent">Ação Recomendada:</p>
-                        <p className="text-sm text-foreground/80 mt-1">{skill.recommendedAction}</p>
-                      </div>
+            <TabsContent value="skills" className="mt-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <h3 className="text-xl font-semibold flex items-center gap-2">
+                    <div className="w-1 h-6 bg-gradient-to-b from-primary to-accent rounded-full" />
+                    Hard Skills
+                  </h3>
+                  <div className="space-y-4">
+                    {(mutation.data?.hardSkills || []).map((skill, index) => (
+                      <Card key={index} className="overflow-hidden hover-elevate transition-transform">
+                        <CardContent className="p-6 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <h4 className="font-semibold text-lg">{skill.skillName}</h4>
+                            <Badge variant="outline" className="bg-primary/10">
+                              Nível {skill.gapLevel}
+                            </Badge>
+                          </div>
+                          <Progress value={skill.gapLevel * 20} className="h-2" />
+                          <p className="text-sm text-muted-foreground">{skill.description}</p>
+                          <div className="pt-2 border-t border-border">
+                            <p className="text-sm font-medium text-primary">Ação Recomendada:</p>
+                            <p className="text-sm text-foreground/80 mt-1">{skill.recommendedAction}</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="text-xl font-semibold flex items-center gap-2">
+                    <div className="w-1 h-6 bg-gradient-to-b from-accent to-chart-3 rounded-full" />
+                    Soft Skills
+                  </h3>
+                  <div className="space-y-4">
+                    {(mutation.data?.softSkills || []).map((skill, index) => (
+                      <Card key={index} className="overflow-hidden hover-elevate transition-transform">
+                        <CardContent className="p-6 space-y-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <h4 className="font-semibold text-lg">{skill.skillName}</h4>
+                            <Badge variant="outline" className="bg-accent/10">
+                              Nível {skill.gapLevel}
+                            </Badge>
+                          </div>
+                          <Progress value={skill.gapLevel * 20} className="h-2" />
+                          <p className="text-sm text-muted-foreground">{skill.description}</p>
+                          <div className="pt-2 border-t border-border">
+                            <p className="text-sm font-medium text-accent">Ação Recomendada:</p>
+                            <p className="text-sm text-foreground/80 mt-1">{skill.recommendedAction}</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="outlook" className="mt-6 space-y-4">
+              {mutation.data?.careerOutlook ? (
+                <>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Posicionamento Estratégico</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-foreground/90 leading-relaxed">
+                        {mutation.data.careerOutlook.recommendedPositioning}
+                      </p>
                     </CardContent>
                   </Card>
-                ))}
-              </div>
-            </div>
-          </div>
 
-          {/* Reset Button */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Tecnologias Emergentes</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <ul className="space-y-2">
+                          {mutation.data.careerOutlook.emergingTechnologies.map((tech, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <Sparkles className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                              <span className="text-sm">{tech}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Tendências da Indústria</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <ul className="space-y-2">
+                          {mutation.data.careerOutlook.industryTrends.map((trend, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <TrendingUp className="w-4 h-4 text-accent mt-0.5 flex-shrink-0" />
+                              <span className="text-sm">{trend}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Oportunidades</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <ul className="space-y-2">
+                          {mutation.data.careerOutlook.opportunities.map((opp, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <Target className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                              <span className="text-sm">{opp}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Desafios</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <ul className="space-y-2">
+                          {mutation.data.careerOutlook.challenges.map((challenge, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <AlertCircle className="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
+                              <span className="text-sm">{challenge}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </>
+              ) : (
+                <Alert>
+                  <Info className="w-4 h-4" />
+                  <AlertDescription>
+                    Previsão de futuro da profissão não disponível para esta análise.
+                  </AlertDescription>
+                </Alert>
+              )}
+            </TabsContent>
+
+            <TabsContent value="roadmap" className="mt-6 space-y-4">
+              {mutation.data?.skillRoadmap ? (
+                <>
+                  {mutation.data.skillRoadmap.prioritySkills.length > 0 && (
+                    <Card className="bg-gradient-to-br from-primary/10 to-accent/10">
+                      <CardHeader>
+                        <CardTitle className="text-lg">Habilidades Prioritárias</CardTitle>
+                        <CardDescription>Foque nestas habilidades primeiro</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="flex flex-wrap gap-2">
+                          {mutation.data.skillRoadmap.prioritySkills.map((skill, i) => (
+                            <Badge key={i} variant="default" className="px-3 py-1">
+                              {skill}
+                            </Badge>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  <div className="space-y-4">
+                    {mutation.data.skillRoadmap.milestones.map((milestone, i) => (
+                      <Card key={i}>
+                        <CardHeader>
+                          <div className="flex items-center gap-2">
+                            <Calendar className="w-5 h-5 text-primary" />
+                            <CardTitle className="text-lg">{milestone.quarter}</CardTitle>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <div>
+                            <h4 className="font-semibold text-sm text-muted-foreground mb-2">Habilidades:</h4>
+                            <div className="flex flex-wrap gap-2">
+                              {milestone.skills.map((skill, j) => (
+                                <Badge key={j} variant="outline">{skill}</Badge>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <h4 className="font-semibold text-sm text-muted-foreground mb-2">Ações:</h4>
+                            <ul className="space-y-1">
+                              {milestone.actions.map((action, j) => (
+                                <li key={j} className="text-sm flex items-start gap-2">
+                                  <span className="text-primary">•</span>
+                                  <span>{action}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <div className="pt-2 border-t border-border">
+                            <h4 className="font-semibold text-sm text-muted-foreground mb-1">Resultado Esperado:</h4>
+                            <p className="text-sm text-foreground/80">{milestone.expectedOutcome}</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <Alert>
+                  <Info className="w-4 h-4" />
+                  <AlertDescription>
+                    Roadmap de desenvolvimento não disponível para esta análise.
+                  </AlertDescription>
+                </Alert>
+              )}
+            </TabsContent>
+
+            <TabsContent value="courses" className="mt-6 space-y-4">
+              {mutation.data?.learningPlan && mutation.data.learningPlan.courses.length > 0 ? (
+                <>
+                  <Card className="bg-gradient-to-br from-accent/10 to-chart-3/10">
+                    <CardHeader>
+                      <CardTitle>Resumo do Plano</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-col md:flex-row gap-4">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Total de Cursos</p>
+                        <p className="text-2xl font-bold">{mutation.data.learningPlan.courses.length}</p>
+                      </div>
+                      {mutation.data.learningPlan.totalEstimatedHours && (
+                        <div>
+                          <p className="text-sm text-muted-foreground">Horas Estimadas</p>
+                          <p className="text-2xl font-bold">{mutation.data.learningPlan.totalEstimatedHours}h</p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {mutation.data.learningPlan.courses.map((course, i) => (
+                      <Card key={i} className="hover-elevate">
+                        <CardHeader>
+                          <div className="flex items-start justify-between gap-2">
+                            <CardTitle className="text-lg">{course.title}</CardTitle>
+                            <Badge variant="outline">{course.provider}</Badge>
+                          </div>
+                          <CardDescription>{course.skillTarget}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <div className="flex flex-wrap gap-2">
+                            <Badge variant="secondary" className="text-xs">
+                              {course.level === 'beginner' ? 'Iniciante' : 
+                               course.level === 'intermediate' ? 'Intermediário' : 'Avançado'}
+                            </Badge>
+                            <Badge variant="secondary" className="text-xs">
+                              {course.cost === 'free' ? 'Gratuito' : 
+                               course.cost === 'paid' ? 'Pago' : 'Assinatura'}
+                            </Badge>
+                            {course.estimatedHours && (
+                              <Badge variant="secondary" className="text-xs">
+                                {course.estimatedHours}h
+                              </Badge>
+                            )}
+                          </div>
+                          <Button variant="outline" size="sm" className="w-full" asChild>
+                            <a href={course.url} target="_blank" rel="noopener noreferrer" data-testid={`link-course-${i}`}>
+                              <ExternalLink className="w-4 h-4 mr-2" />
+                              Acessar Curso
+                            </a>
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <Alert>
+                  <Info className="w-4 h-4" />
+                  <AlertDescription>
+                    Plano de cursos não disponível para esta análise.
+                  </AlertDescription>
+                </Alert>
+              )}
+            </TabsContent>
+          </Tabs>
+
           <div className="flex justify-center pt-4">
             <Button
               variant="outline"
@@ -585,8 +895,12 @@ export function GapAnalysis() {
                 mutation.reset();
                 setCvText("");
                 setTargetRole("");
+                setLinkedinUrl("");
+                setLinkedinData(null);
                 setCvImage(null);
                 setImagePreview(null);
+                setLinkedinImage(null);
+                setLinkedinPreview(null);
               }}
               data-testid="button-new-analysis"
             >
