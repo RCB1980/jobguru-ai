@@ -16,8 +16,11 @@ const languages = [
 export function LanguageSwitcher() {
   const { i18n } = useTranslation();
 
-  const changeLanguage = (lng: string) => {
-    i18n.changeLanguage(lng);
+  const changeLanguage = async (lng: string) => {
+    console.log('[LanguageSwitcher] Changing language from', i18n.language, 'to', lng);
+    await i18n.changeLanguage(lng);
+    console.log('[LanguageSwitcher] Language changed to', i18n.language);
+    console.log('[LanguageSwitcher] localStorage i18nextLng:', localStorage.getItem('i18nextLng'));
   };
 
   const currentLanguage = languages.find(

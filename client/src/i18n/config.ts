@@ -14,8 +14,10 @@ const resources = {
 
 i18n
   .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
+  .use(initReactI18next);
+
+if (!i18n.isInitialized) {
+  i18n.init({
     resources,
     fallbackLng: 'en-US',
     supportedLngs: ['en-US', 'en', 'pt-BR', 'pt'],
@@ -27,6 +29,10 @@ i18n
     interpolation: {
       escapeValue: false,
     },
+    react: {
+      useSuspense: false,
+    },
   });
+}
 
 export default i18n;

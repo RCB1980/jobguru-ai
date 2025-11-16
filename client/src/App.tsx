@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import Home from "@/pages/Home";
 import Landing from "@/pages/Landing";
 import NotFound from "@/pages/not-found";
-import "./i18n/config";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
