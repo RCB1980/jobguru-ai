@@ -236,3 +236,45 @@ export const answerSuggestionResponseSchema = z.object({
 
 export type AnswerSuggestionRequest = z.infer<typeof answerSuggestionRequestSchema>;
 export type AnswerSuggestionResponse = z.infer<typeof answerSuggestionResponseSchema>;
+
+// Job Suggestions Schemas
+export const jobSuggestionSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  company: z.string(),
+  location: z.string(),
+  description: z.string(),
+  salary: z.object({
+    min: z.number().optional(),
+    max: z.number().optional(),
+    currency: z.string().optional(),
+  }).optional(),
+  url: z.string().url(),
+  createdAt: z.string(),
+  matchScore: z.number().min(0).max(100).optional(), // AI-calculated match percentage
+});
+
+export const jobSuggestionsRequestSchema = z.object({
+  cvText: z.string().optional(), // Optional if we already have a gap analysis
+  gapAnalysisId: z.string().optional(), // Use existing gap analysis
+  targetRole: z.string().min(3, "Cargo alvo é obrigatório"),
+  country: z.string().min(2).max(2), // ISO 3166-1 country code (e.g., "br", "us", "gb")
+  location: z.string().optional(), // City/State/Region (e.g., "São Paulo", "California")
+  remote: z.boolean().default(false), // Filter for remote jobs
+  resultsPerPage: z.number().min(1).max(50).default(20),
+  page: z.number().min(1).default(1),
+});
+
+export const jobSuggestionsResponseSchema = z.object({
+  jobs: z.array(jobSuggestionSchema),
+  totalResults: z.number(),
+  page: z.number(),
+  resultsPerPage: z.number(),
+  targetRole: z.string(),
+  location: z.string().optional(),
+  country: z.string(),
+});
+
+export type JobSuggestion = z.infer<typeof jobSuggestionSchema>;
+export type JobSuggestionsRequest = z.infer<typeof jobSuggestionsRequestSchema>;
+export type JobSuggestionsResponse = z.infer<typeof jobSuggestionsResponseSchema>;
