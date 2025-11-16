@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Sparkles, TrendingUp, MessageSquare, Lightbulb } from "lucide-react";
+import { SiLinkedin } from "react-icons/si";
 
 export default function Landing() {
   return (
@@ -34,7 +35,20 @@ export default function Landing() {
                 <Sparkles className="w-5 h-5 mr-2" />
                 Começar Agora
               </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="text-lg px-8 py-6 border-2"
+                onClick={() => window.location.href = '/api/auth/linkedin'}
+                data-testid="button-login-linkedin"
+              >
+                <SiLinkedin className="w-5 h-5 mr-2 text-[#0A66C2]" />
+                Entrar com LinkedIn
+              </Button>
             </div>
+            <p className="text-xs text-muted-foreground mt-2">
+              Login com LinkedIn disponível - dados limitados pela API gratuita
+            </p>
           </div>
         </div>
       </div>
