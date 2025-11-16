@@ -455,3 +455,199 @@ Retorne APENAS o JSON, sem comentários adicionais.`;
     throw new Error("Erro ao extrair dados do LinkedIn. Por favor, tente uma imagem mais clara ou digite as informações manualmente.");
   }
 }
+
+interface CareerOutlook {
+  marketDemand: "growing" | "stable" | "declining";
+  growthPercentage?: number;
+  automationRisk: "low" | "medium" | "high";
+  emergingTechnologies: string[];
+  industryTrends: string[];
+  opportunities: string[];
+  challenges: string[];
+  recommendedPositioning: string;
+}
+
+export async function generateCareerOutlook(cvText: string, targetRole: string, linkedinData?: any): Promise<CareerOutlook> {
+  let context = `CV: ${cvText}`;
+  
+  if (linkedinData) {
+    context += `\n\nDados do LinkedIn: ${linkedinData.headline || ""} - ${linkedinData.about || ""}`;
+  }
+
+  const prompt = `Análise de Futuro Profissional: Você é um analista de mercado de trabalho e tendências de carreira com expertise em previsões baseadas em dados.
+
+${context}
+
+Cargo Alvo: "${targetRole}"
+
+TAREFA: Analise o futuro desta profissão nos próximos 2-3 anos considerando:
+1. Demanda de mercado (growing/stable/declining) e percentual de crescimento estimado
+2. Risco de automação (low/medium/high) - considere impacto de IA e tecnologia
+3. Tecnologias emergentes relevantes para este cargo (mínimo 3)
+4. Tendências da indústria que impactam esta função (mínimo 3)
+5. Oportunidades de crescimento e especialização (mínimo 3)
+6. Desafios que profissionais enfrentarão (mínimo 2)
+7. Posicionamento recomendado para se destacar no mercado (1 parágrafo estratégico)
+
+IMPORTANTE: Base suas previsões em tendências reais de mercado, dados de emprego e evolução tecnológica.`;
+
+  console.log(`[Gemini] Generating career outlook for: ${targetRole}`);
+  const startTime = Date.now();
+
+  const result = await retryWithBackoff(async () => {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-pro",
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            marketDemand: { type: Type.STRING },
+            growthPercentage: { type: Type.NUMBER },
+            automationRisk: { type: Type.STRING },
+            emergingTechnologies: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING }
+            },
+            industryTrends: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING }
+            },
+            opportunities: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING }
+            },
+            challenges: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING }
+            },
+            recommendedPositioning: { type: Type.STRING }
+          },
+          required: ["marketDemand", "automationRisk", "emergingTechnologies", "industryTrends", "opportunities", "challenges", "recommendedPositioning"]
+        }
+      }
+    });
+
+    const text = response.text;
+    if (!text || text.trim() === "" || text === "{}") {
+      throw new GeminiEmptyResponseError("Gemini returned empty response for career outlook");
+    }
+
+    const parsed: CareerOutlook = JSON.parse(text);
+    return parsed;
+  });
+
+  const duration = Date.now() - startTime;
+  console.log(`[Gemini] Career outlook generated in ${duration}ms`);
+  
+  return result;
+}
+
+interface RoadmapMilestone {
+  quarter: string;
+  skills: string[];
+  actions: string[];
+  expectedOutcome: string;
+}
+
+interface SkillRoadmap {
+  milestones: RoadmapMilestone[];
+  prioritySkills: string[];
+  estimatedTimeframe: string;
+}
+
+export async function generateSkillRoadmap(
+  cvText: string,
+  targetRole: string,
+  hardSkills: any[],
+  softSkills: any[],
+  linkedinData?: any
+): Promise<SkillRoadmap> {
+  let context = `CV: ${cvText}`;
+  
+  if (linkedinData) {
+    context += `\n\nDados do LinkedIn: ${linkedinData.headline || ""}`;
+  }
+
+  const skillGaps = [
+    ...hardSkills.map(s => `${s.skillName} (Hard Skill, nível ${s.gapLevel}/5)`),
+    ...softSkills.map(s => `${s.skillName} (Soft Skill, nível ${s.gapLevel}/5)`)
+  ].join(", ");
+
+  const prompt = `Planejador de Desenvolvimento de Carreira: Crie um roadmap temporal detalhado para desenvolver as habilidades necessárias.
+
+${context}
+
+Cargo Alvo: "${targetRole}"
+Lacunas Identificadas: ${skillGaps}
+
+TAREFA: Crie um roadmap de desenvolvimento dividido em trimestres (quarters) para os próximos 6-12 meses:
+
+1. Para cada trimestre (Q1 2025, Q2 2025, etc):
+   - Liste 2-3 habilidades específicas a desenvolver
+   - Defina 3-4 ações práticas concretas (cursos, projetos, certificações)
+   - Descreva o resultado esperado ao final do trimestre
+
+2. Identifique as top 3-5 habilidades prioritárias para focar primeiro
+
+3. Estime o tempo total necessário para atingir nível competitivo
+
+IMPORTANTE: Seja específico, prático e realista. Priorize habilidades com maior impacto na carreira.`;
+
+  console.log(`[Gemini] Generating skill roadmap for: ${targetRole}`);
+  const startTime = Date.now();
+
+  const result = await retryWithBackoff(async () => {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-pro",
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            milestones: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  quarter: { type: Type.STRING },
+                  skills: {
+                    type: Type.ARRAY,
+                    items: { type: Type.STRING }
+                  },
+                  actions: {
+                    type: Type.ARRAY,
+                    items: { type: Type.STRING }
+                  },
+                  expectedOutcome: { type: Type.STRING }
+                },
+                required: ["quarter", "skills", "actions", "expectedOutcome"]
+              }
+            },
+            prioritySkills: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING }
+            },
+            estimatedTimeframe: { type: Type.STRING }
+          },
+          required: ["milestones", "prioritySkills", "estimatedTimeframe"]
+        }
+      }
+    });
+
+    const text = response.text;
+    if (!text || text.trim() === "" || text === "{}") {
+      throw new GeminiEmptyResponseError("Gemini returned empty response for skill roadmap");
+    }
+
+    const parsed: SkillRoadmap = JSON.parse(text);
+    return parsed;
+  });
+
+  const duration = Date.now() - startTime;
+  console.log(`[Gemini] Skill roadmap generated in ${duration}ms with ${result.milestones.length} milestones`);
+  
+  return result;
+}
