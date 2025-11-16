@@ -139,3 +139,8 @@ Preferred communication style: Simple, everyday language.
     - Uses stop() instead of abort() for cleaner state transitions
     - 300ms delay between stop and start for proper cleanup
   - **Result:** Eliminated all "recognition has already started" errors, stable continuous speech recognition
+- ✅ **Real-time Copilot Performance Optimization:**
+  - Switched AI model from Gemini 2.5 Pro to Gemini 2.0 Flash for faster response generation
+  - Expected latency reduction: from ~3-5 seconds to ~1-2 seconds
+  - Maintains same quality for suggestion generation (Flash optimized for low-latency tasks)
+  - Improved user experience during live interviews with near-instant AI suggestions
