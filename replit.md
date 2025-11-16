@@ -121,3 +121,11 @@ Preferred communication style: Simple, everyday language.
     - All components use useTranslation() hook for reactive updates
     - Bi-directional language switching (PT ↔ EN) tested and working
     - E2E tests passing for complete translation flow
+- ✅ **Interview Simulator AI Answer Suggestions:**
+  - Added educational "SUGESTÃO" button to help users learn better interview techniques
+  - Endpoint: `POST /api/interview/suggest-answer` generates STAR-method examples
+  - Bilingual support with clean, plain-text formatting (no asterisks or markdown)
+  - Two-layer protection: explicit Gemini prompt instructions + automatic text cleaning
+  - 4-paragraph structure: STAR explanation, Situation/Task example, Action/Result, tips
+  - Consistent paragraph spacing with blank lines between sections
+  - Educational approach: teaches HOW to answer rather than providing ready-made answers
