@@ -12,12 +12,10 @@ const resources = {
   'pt': { translation: ptBR },
 };
 
-i18n
+export const i18nInit = i18n
   .use(LanguageDetector)
-  .use(initReactI18next);
-
-if (!i18n.isInitialized) {
-  i18n.init({
+  .use(initReactI18next)
+  .init({
     resources,
     fallbackLng: 'en-US',
     supportedLngs: ['en-US', 'en', 'pt-BR', 'pt'],
@@ -33,6 +31,5 @@ if (!i18n.isInitialized) {
       useSuspense: false,
     },
   });
-}
 
 export default i18n;

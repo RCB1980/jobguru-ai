@@ -5,7 +5,12 @@ import { SiLinkedin } from "react-icons/si";
 import { useTranslation } from "react-i18next";
 
 export default function Landing() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  console.log('[Landing.tsx] Current language:', i18n.language);
+  console.log('[Landing.tsx] t("home.getStarted"):', t('home.getStarted'));
+  console.log('[Landing.tsx] t("home.subtitle"):', t('home.subtitle'));
+  console.log('[Landing.tsx] i18n resources:', Object.keys(i18n.store.data));
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
