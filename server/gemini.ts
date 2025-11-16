@@ -319,10 +319,15 @@ INSTRUÇÕES:
 4. Use aproximadamente 100-150 palavras
 5. Destaque pontos-chave que tornam a resposta eficaz
 
-FORMATO:
+FORMATO OBRIGATÓRIO:
+- Escreva em texto puro, SEM asteriscos (*), SEM negrito, SEM itálico, SEM markdown
+- Use APENAS texto simples sem formatação especial
+- Separe cada parágrafo com UMA linha em branco (espaçamento duplo consistente)
 - Comece identificando a estrutura STAR brevemente
-- Forneça a resposta exemplo
+- Forneça a resposta exemplo em parágrafos bem espaçados
 - Termine com 1-2 dicas rápidas do que torna essa resposta forte
+
+IMPORTANTE: NÃO use asteriscos, marcadores, listas numeradas ou qualquer formatação markdown. Apenas texto puro com parágrafos separados por linha em branco.
 
 Seja prático e inspirador. O objetivo é ensinar, não apenas dar uma resposta pronta.`;
 
