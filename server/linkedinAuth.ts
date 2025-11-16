@@ -23,7 +23,7 @@ export async function setupLinkedInAuth(app: Express) {
     clientID: linkedinClientId,
     clientSecret: linkedinClientSecret,
     callbackURL: `${baseUrl}/api/auth/linkedin/callback`,
-    scope: ['openid', 'profile', 'email']
+    scope: ['r_liteprofile', 'r_emailaddress']
   },
   async (accessToken: string, refreshToken: string, profile: any, done: any) => {
     try {
@@ -62,9 +62,7 @@ export async function setupLinkedInAuth(app: Express) {
   }));
 
   app.get('/api/auth/linkedin', 
-    passport.authenticate('linkedin', { 
-      state: 'RANDOM_STATE_STRING'
-    })
+    passport.authenticate('linkedin')
   );
 
   app.get('/api/auth/linkedin/callback',

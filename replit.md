@@ -133,10 +133,23 @@ interviewQuestions: {
 
 ### Authentication & Authorization
 
-**Implementation - Replit OIDC Auth**
-- Full authentication system using Replit's OIDC provider
-- Passport.js with custom strategy for session management
+**Implementation - Dual Authentication Options**
+- Primary: Replit OIDC Auth for seamless Replit user authentication
+- Secondary: LinkedIn OAuth 2.0 for professional profile integration
+- Passport.js with multiple strategies for session management
 - PostgreSQL-backed session store using `connect-pg-simple`
+
+**LinkedIn OAuth Configuration**
+To enable LinkedIn authentication:
+1. Create a LinkedIn Developer App at https://www.linkedin.com/developers/apps
+2. Add authorized redirect URLs:
+   - Development: `http://localhost:5000/api/auth/linkedin/callback`
+   - Production: `https://[your-repl-url]/api/auth/linkedin/callback`
+3. Set environment variables in Replit Secrets:
+   - `LINKEDIN_CLIENT_ID`: Your LinkedIn app client ID
+   - `LINKEDIN_CLIENT_SECRET`: Your LinkedIn app client secret
+4. LinkedIn OAuth scopes used: `r_liteprofile`, `r_emailaddress`
+5. Note: Free LinkedIn API only provides basic authentication data (name, email, profile photo)
 
 **Authentication Architecture**
 - `setupAuth()` initialized once in `server/index.ts` (not per-request)
@@ -230,3 +243,6 @@ interviewQuestions: {
 - ✅ **Built Real-time Interview Copilot with live audio capture and AI suggestions**
 - ✅ Fixed speech recognition auto-restart bug using ref pattern
 - ✅ Removed all emojis from UI (design guidelines compliance)
+- ✅ **Implemented LinkedIn OAuth 2.0 authentication as alternative login method**
+- ✅ Added LinkedIn login button with disclaimers about API limitations
+- ✅ Fixed OAuth scopes and CSRF protection issues in LinkedIn strategy
