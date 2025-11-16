@@ -66,13 +66,27 @@ interface GapAnalysisResult {
   targetRole: string;
 }
 
-export async function analyzeGap(cvText: string, targetRole: string): Promise<GapAnalysisResult> {
+export async function analyzeGap(cvText: string, targetRole: string, linkedinData?: any): Promise<GapAnalysisResult> {
+  let linkedinContext = "";
+  
+  if (linkedinData) {
+    linkedinContext = `
+
+DADOS ADICIONAIS DO LINKEDIN:
+${linkedinData.headline ? `Headline atual: ${linkedinData.headline}` : ""}
+${linkedinData.about ? `\nSobre: ${linkedinData.about}` : ""}
+${linkedinData.skills?.length ? `\nHabilidades no LinkedIn: ${linkedinData.skills.join(", ")}` : ""}
+${linkedinData.experience?.length ? `\nÚltimas experiências: ${linkedinData.experience.slice(0, 3).map((exp: any) => `${exp.title} na ${exp.company}`).join(", ")}` : ""}
+
+NOTA: Use estes dados do LinkedIn para enriquecer sua análise e fornecer recomendações mais precisas.`;
+  }
+  
   const prompt = `Análise de Headhunter: Você é um especialista de RH com acesso a milhões de perfis de sucesso. O usuário com o seguinte CV busca a função de "${targetRole}".
 
 CV:
-${cvText}
+${cvText}${linkedinContext}
 
-TAREFA IMPORTANTE: Compare o CV com o perfil ideal para "${targetRole}" e identifique EXATAMENTE:
+TAREFA IMPORTANTE: Compare o CV${linkedinData ? " e os dados do LinkedIn" : ""} com o perfil ideal para "${targetRole}" e identifique EXATAMENTE:
 - 2 Hard Skills (habilidades técnicas) que faltam ou precisam ser desenvolvidas
 - 3 Soft Skills (habilidades comportamentais) que faltam ou precisam ser desenvolvidas
 
@@ -359,5 +373,85 @@ IMPORTANTE: A resposta deve ser uma SUGESTÃO que o candidato adapte com sua pr�
   } catch (error: any) {
     console.error(`[Gemini] Copilot suggestion failed:`, error);
     throw new Error("Erro ao gerar sugestão. Por favor, tente novamente.");
+  }
+}
+
+export async function extractLinkedInProfile(imageBase64: string, mimeType: string): Promise<any> {
+  const prompt = `Você é um especialista em extração de dados de perfis do LinkedIn. 
+
+Analise este screenshot do perfil do LinkedIn e extraia os dados estruturados em formato JSON.
+
+INSTRUÇÕES IMPORTANTES:
+- Extraia o nome, headline (título profissional atual)
+- Extraia a seção "Sobre" ou "About" (resumo profissional)
+- Extraia todas as experiências profissionais visíveis (título do cargo, empresa, duração, descrição)
+- Extraia informações de educação (instituição, curso/grau, área de estudo)
+- Extraia habilidades (skills) listadas no perfil
+- Se alguma informação não estiver visível ou legível, omita do JSON
+- Corrija erros evidentes de OCR
+
+FORMATO DE SAÍDA (JSON):
+{
+  "headline": "Título profissional atual",
+  "about": "Resumo profissional completo",
+  "experience": [
+    {
+      "title": "Cargo",
+      "company": "Nome da empresa",
+      "duration": "Jan 2020 - Presente",
+      "description": "Descrição do que fez nesta posição"
+    }
+  ],
+  "education": [
+    {
+      "school": "Nome da instituição",
+      "degree": "Bacharelado/Mestrado/etc",
+      "field": "Área de estudo"
+    }
+  ],
+  "skills": ["Skill 1", "Skill 2", "Skill 3"]
+}
+
+Retorne APENAS o JSON, sem comentários adicionais.`;
+
+  console.log(`[Gemini] Extracting LinkedIn profile data from image (${mimeType})`);
+  const startTime = Date.now();
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-pro",
+      contents: [{
+        role: "user",
+        parts: [
+          { text: prompt },
+          { 
+            inlineData: {
+              mimeType: mimeType,
+              data: imageBase64
+            }
+          }
+        ]
+      }],
+      config: {
+        responseMimeType: "application/json",
+      }
+    });
+
+    const text = response.text || "";
+    const duration = Date.now() - startTime;
+    
+    if (!text || text.length < 10) {
+      console.error(`[Gemini] Extracted LinkedIn data too short or empty (${text.length} chars) in ${duration}ms`);
+      throw new Error("Não foi possível extrair dados do perfil do LinkedIn. Verifique se a imagem está legível.");
+    }
+
+    const linkedinData = JSON.parse(text);
+    linkedinData.extractedFrom = "screenshot";
+
+    console.log(`[Gemini] Successfully extracted LinkedIn profile in ${duration}ms`);
+    return linkedinData;
+  } catch (error: any) {
+    console.error(`[Gemini] LinkedIn extraction failed:`, error);
+    throw new Error("Erro ao extrair dados do LinkedIn. Por favor, tente uma imagem mais clara ou digite as informações manualmente.");
   }
 }
