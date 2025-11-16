@@ -4,13 +4,17 @@ import { storage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
 import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion, extractLinkedInProfile, generateCareerOutlook, generateSkillRoadmap, generateAnswerSuggestion } from "./gemini";
 import { searchCourses, generateSuggestedOrder } from "./courseService";
+import { searchJobs, calculateMatchScore, transformAdzunaJob } from "./adzuna";
 import {
   gapAnalysisRequestSchema,
   simulateInterviewRequestSchema,
   realtimeFeedbackRequestSchema,
   answerSuggestionRequestSchema,
+  jobSuggestionsRequestSchema,
   type GapAnalysisResponse,
   type InterviewHistoryItem,
+  type JobSuggestion,
+  type SkillGap,
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -387,6 +391,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("[API] Answer suggestion error:", error);
       res.status(400).json({ 
         error: "Erro ao gerar sugestão", 
+        message: error.message || "Erro desconhecido" 
+      });
+    }
+  });
+
+  // Job Suggestions Endpoint (AI-matched job search based on CV)
+  app.post("/api/job-suggestions", isAuthenticated, async (req: any, res) => {
+    console.log('[API] /api/job-suggestions - Request received');
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = jobSuggestionsRequestSchema.parse(req.body);
+      
+      console.log('[API] Job search params:', {
+        targetRole: validatedData.targetRole,
+        country: validatedData.country,
+        location: validatedData.location,
+        remote: validatedData.remote,
+        page: validatedData.page,
+      });
+
+      // Extract user skills from gap analysis or CV
+      let userSkills: string[] = [];
+      let cvText = validatedData.cvText || "";
+
+      // If gapAnalysisId provided, fetch existing gap analysis
+      if (validatedData.gapAnalysisId) {
+        console.log('[API] Fetching gap analysis:', validatedData.gapAnalysisId);
+        const gapAnalyses = await storage.getGapAnalyses(userId);
+        const gapAnalysis = gapAnalyses.find(ga => ga.id === validatedData.gapAnalysisId);
+        
+        if (gapAnalysis) {
+          cvText = gapAnalysis.cvText;
+          // Extract skill names from gap analysis
+          const hardSkills = (gapAnalysis.hardSkills as SkillGap[]) || [];
+          const softSkills = (gapAnalysis.softSkills as SkillGap[]) || [];
+          userSkills = [
+            ...hardSkills.map(s => s.skillName),
+            ...softSkills.map(s => s.skillName),
+          ];
+          console.log('[API] Extracted', userSkills.length, 'skills from gap analysis');
+        }
+      }
+
+      // If no skills from gap analysis, extract basic keywords from CV text
+      if (userSkills.length === 0 && cvText) {
+        // Simple keyword extraction (can be enhanced with NLP later)
+        const commonSkills = [
+          'javascript', 'typescript', 'react', 'node', 'python', 'java', 'sql',
+          'aws', 'docker', 'kubernetes', 'git', 'agile', 'scrum', 'leadership',
+          'communication', 'teamwork', 'problem solving', 'design', 'ui', 'ux',
+        ];
+        userSkills = commonSkills.filter(skill => 
+          cvText.toLowerCase().includes(skill.toLowerCase())
+        );
+        console.log('[API] Extracted', userSkills.length, 'skills from CV text');
+      }
+
+      // Search jobs using Adzuna API
+      console.log('[API] Calling Adzuna API...');
+      const adzunaResponse = await searchJobs({
+        country: validatedData.country,
+        what: validatedData.targetRole,
+        where: validatedData.location,
+        remote: validatedData.remote,
+        page: validatedData.page,
+        resultsPerPage: validatedData.resultsPerPage,
+      });
+
+      // Transform and score job results
+      const jobs: JobSuggestion[] = adzunaResponse.results.map(job => {
+        const matchScore = calculateMatchScore(job, userSkills, validatedData.targetRole);
+        return transformAdzunaJob(job, matchScore);
+      });
+
+      // Sort by match score (descending)
+      jobs.sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
+
+      console.log('[API] Returning', jobs.length, 'jobs with match scores');
+
+      res.json({
+        jobs,
+        totalResults: adzunaResponse.count,
+        page: validatedData.page,
+        resultsPerPage: validatedData.resultsPerPage,
+        targetRole: validatedData.targetRole,
+        location: validatedData.location,
+        country: validatedData.country,
+      });
+    } catch (error: any) {
+      console.error("[API] Job suggestions error:", error);
+      
+      // Check if it's an Adzuna credentials error
+      if (error.message?.includes("credentials not configured")) {
+        return res.status(503).json({ 
+          error: "Serviço de vagas não configurado", 
+          message: "As credenciais da API de vagas ainda não foram configuradas. Entre em contato com o administrador.",
+        });
+      }
+      
+      res.status(500).json({ 
+        error: "Erro ao buscar vagas", 
         message: error.message || "Erro desconhecido" 
       });
     }
