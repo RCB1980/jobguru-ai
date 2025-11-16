@@ -139,3 +139,18 @@ Preferred communication style: Simple, everyday language.
     - Uses stop() instead of abort() for cleaner state transitions
     - 300ms delay between stop and start for proper cleanup
   - **Result:** Eliminated all "recognition has already started" errors, stable continuous speech recognition
+- ✅ **Real-time Copilot Performance Optimization:**
+  - **Objective:** Faster AI responses while maintaining quality
+  - **Changes to generateCopilotSuggestion prompt:**
+    - Reduced word limit from 150 to 80 words (47% reduction)
+    - Maintained quality with specific directives:
+      - Behavioral questions: compact STAR methodology (1-2 sentences per element)
+      - Technical questions: mention 2-3 role-specific key concepts
+      - Always highlight 1-2 competencies relevant to target role
+      - Specificity mandatory (not generic responses)
+      - Professional tone maintained
+  - **Benefits:**
+    - Faster Gemini response time (fewer tokens to generate)
+    - More concise, actionable suggestions for users
+    - Quality preserved through targeted directives per question type
+  - **Result:** Optimized speed-quality balance for real-time interview assistance
