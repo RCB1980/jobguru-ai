@@ -319,17 +319,27 @@ INSTRUÇÕES:
 4. Use aproximadamente 100-150 palavras
 5. Destaque pontos-chave que tornam a resposta eficaz
 
-FORMATO OBRIGATÓRIO:
-- Escreva em texto puro, SEM asteriscos (*), SEM negrito, SEM itálico, SEM markdown
-- Use APENAS texto simples sem formatação especial
-- Separe cada parágrafo com UMA linha em branco (espaçamento duplo consistente)
-- Comece identificando a estrutura STAR brevemente
-- Forneça a resposta exemplo em parágrafos bem espaçados
-- Termine com 1-2 dicas rápidas do que torna essa resposta forte
+REGRAS ABSOLUTAS DE FORMATAÇÃO:
+- NUNCA use símbolos de asterisco (*) em NENHUM lugar do texto
+- NUNCA use dois asteriscos (**) para negrito
+- NUNCA use underline (_) ou hífen (-) para formatação
+- NUNCA use marcadores de lista (•, -, *, 1., 2.)
+- NUNCA use hashtags (#) para títulos
+- Escreva como se estivesse falando naturalmente em um documento de texto simples
+- Separe ideias diferentes em parágrafos distintos
+- Deixe UMA linha em branco entre cada parágrafo (espaçamento duplo)
+- Use apenas palavras e pontuação normal (. , : ; ! ?)
 
-IMPORTANTE: NÃO use asteriscos, marcadores, listas numeradas ou qualquer formatação markdown. Apenas texto puro com parágrafos separados por linha em branco.
+ESTRUTURA:
+Parágrafo 1: Explique brevemente o método STAR e sua importância
 
-Seja prático e inspirador. O objetivo é ensinar, não apenas dar uma resposta pronta.`;
+Parágrafo 2: Apresente um exemplo de resposta estruturada (Situação e Tarefa)
+
+Parágrafo 3: Continue o exemplo (Ação e Resultado)
+
+Parágrafo 4: Dê 1-2 dicas do que torna essa resposta forte
+
+Lembre-se: Texto puro, sem qualquer formatação especial. Apenas parágrafos bem espaçados.`;
 
   const response = await ai.models.generateContent({
     model: "gemini-2.5-pro",
@@ -337,7 +347,11 @@ Seja prático e inspirador. O objetivo é ensinar, não apenas dar uma resposta 
   });
 
   const text = response.text || "";
-  return text.trim() || "Estruture sua resposta usando o método STAR: Situação, Tarefa, Ação e Resultado. Seja específico e demonstre o impacto das suas ações.";
+  
+  // Remove any asterisks that might still appear
+  const cleanText = text.replace(/\*\*/g, '').replace(/\*/g, '').trim();
+  
+  return cleanText || "Estruture sua resposta usando o método STAR: Situação, Tarefa, Ação e Resultado. Seja específico e demonstre o impacto das suas ações.";
 }
 
 export async function extractTextFromImage(imageBase64: string, mimeType: string): Promise<string> {
