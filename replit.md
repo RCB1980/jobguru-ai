@@ -2,7 +2,7 @@
 
 ## Overview
 
-AI Skill Accelerator is a professional career development platform that leverages Google's Gemini 2.5 Pro AI model to help users identify skill gaps, practice interview scenarios, and receive real-time interview assistance. The application provides three core features: (1) CV gap analysis with OCR support for image uploads comparing resumes against target roles, (2) interactive interview simulation with contextual questions, and (3) **Real-time Interview Copilot** that uses speech recognition to listen to live online interviews and provides instant AI-powered response suggestions visible only to the candidate. Built as a modern full-stack TypeScript application, it combines a React frontend with shadcn/ui components and an Express backend, using AI to deliver personalized career advancement insights.
+AI Skill Accelerator is a professional career development platform that leverages Google's Gemini 2.5 Pro AI model to help users identify skill gaps, practice interview scenarios, and receive real-time interview assistance. The application provides three core features: (1) **Comprehensive CV gap analysis** with OCR support, career outlook predictions (2-3 year market trends), quarterly skill roadmaps, and personalized course recommendations from Coursera/Udemy/Alura, (2) interactive interview simulation with contextual questions, and (3) **Real-time Interview Copilot** that uses speech recognition to listen to live online interviews and provides instant AI-powered response suggestions visible only to the candidate. Built as a modern full-stack TypeScript application, it combines a React frontend with shadcn/ui components and an Express backend, using AI to deliver personalized career advancement insights.
 
 ## User Preferences
 
@@ -48,7 +48,12 @@ All endpoints require authentication except `/api/login` and health checks:
 
 **AI-Powered Features:**
 1. `POST /api/extract-cv-text` - Extracts text from CV images using Gemini Vision OCR (JPG/PNG/WEBP, 10MB max)
-2. `POST /api/gap-analysis` - Analyzes CV text against target role, persists to database
+2. `POST /api/gap-analysis` - **Comprehensive career analysis** with:
+   - Core skill gap assessment (hard skills + soft skills with 1-5 gap levels)
+   - Career outlook (market demand, automation risk, emerging technologies, industry trends)
+   - Skill roadmap (quarterly milestones with prioritized learning path)
+   - Learning plan (course recommendations from Coursera, Udemy, Alura with direct links)
+   - Uses Promise.allSettled for parallel AI execution with graceful degradation
 3. `POST /api/interview/start` - Starts new interview simulation for target role
 4. `POST /api/interview/question` - Submits answer and generates next question
 5. `POST /api/realtime-feedback` - Provides immediate improvement suggestions (20 word limit)
@@ -103,9 +108,14 @@ gapAnalyses: {
   userId: integer (references users, not null)
   cvContent: text (not null)
   targetRole: text (not null)
+  linkedinUrl: text (optional)
+  linkedinData: jsonb (optional - profile data from LinkedIn)
   hardSkills: json (array)
   softSkills: json (array)
   summary: text
+  careerOutlook: jsonb (optional - market predictions and trends)
+  skillRoadmap: jsonb (optional - quarterly development milestones)
+  learningPlan: jsonb (optional - course recommendations with links)
   createdAt: timestamp (default now())
 }
 
@@ -176,13 +186,20 @@ To enable LinkedIn authentication:
 **AI Services**
 - **Google Gemini 2.5 Pro**: Primary LLM for all intelligent features via Replit's AI Integrations proxy
   - Gap analysis with headhunter-style expertise
+  - **Career outlook prediction** with market trends and automation risk assessment
+  - **Skill roadmap generation** with quarterly milestones and priority ranking
   - Interview question generation with conversational context
   - Real-time feedback with STAR methodology awareness
+- **Web Search Integration**: Course recommendation service using web search
+  - Searches Coursera, Udemy, and Alura for relevant courses
+  - Generates structured learning plans with URLs, estimated hours, and cost information
+  - Prioritizes courses based on skill gaps and career goals
 - Structured JSON output with type-safe schemas
 - Environment variables: `AI_INTEGRATIONS_GEMINI_API_KEY`, `AI_INTEGRATIONS_GEMINI_BASE_URL`
 - **Resilience Features**:
   - Exponential backoff retry logic (3 attempts: 1s, 2s, 4s delays)
   - Empty response detection (known Gemini 2.5 Pro intermittent bug)
+  - Promise.allSettled for parallel AI execution with graceful degradation
   - Structured logging for diagnostics and monitoring
   - Fallback data generation ensures minimum 2 hard skills + 3 soft skills
 
@@ -246,3 +263,12 @@ To enable LinkedIn authentication:
 - ✅ **Implemented LinkedIn OAuth 2.0 authentication as alternative login method**
 - ✅ Added LinkedIn login button with disclaimers about API limitations
 - ✅ Fixed OAuth scopes and CSRF protection issues in LinkedIn strategy
+- ✅ **Expanded gap analysis to comprehensive career development platform:**
+  - Added career outlook predictions (market demand, automation risk, 2-3 year trends)
+  - Implemented quarterly skill roadmap with prioritized milestones
+  - Integrated course recommendation service with Coursera/Udemy/Alura
+  - Extended database schema with careerOutlook, skillRoadmap, learningPlan JSONB fields
+  - Redesigned UI with 5 tabs: Overview, Skills, Career Outlook, Roadmap, Courses
+  - Parallel AI execution using Promise.allSettled for optimal performance
+  - Graceful degradation when individual AI services fail
+  - E2E tests passing for complete enriched analysis flow
