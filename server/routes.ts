@@ -418,8 +418,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // If gapAnalysisId provided, fetch existing gap analysis
       if (validatedData.gapAnalysisId) {
         console.log('[API] Fetching gap analysis:', validatedData.gapAnalysisId);
-        const gapAnalyses = await storage.getGapAnalyses(userId);
-        const gapAnalysis = gapAnalyses.find(ga => ga.id === validatedData.gapAnalysisId);
+        const gapAnalyses = await storage.getGapAnalysesByUser(userId);
+        const gapAnalysis = gapAnalyses.find((ga: any) => ga.id === validatedData.gapAnalysisId);
         
         if (gapAnalysis) {
           cvText = gapAnalysis.cvText;

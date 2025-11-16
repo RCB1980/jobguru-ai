@@ -26,6 +26,7 @@
   "navigation": {
     "home": "Home",
     "gapAnalysis": "Gap Analysis",
+    "jobs": "Jobs",
     "interviewSimulation": "Interview Simulation",
     "realtimeCopilot": "Realtime Copilot",
     "history": "History"
@@ -264,5 +265,26 @@
     "noSuggestions": "No suggestions yet. Start the session to receive AI assistance.",
     "sessionHistory": "Session History",
     "clearHistory": "Clear History"
+  },
+  "jobs": {
+    "searchTitle": "Search Job Opportunities",
+    "searchDescription": "Find opportunities that match your professional profile worldwide",
+    "targetRole": "Target Role",
+    "targetRolePlaceholder": "e.g., Full Stack Developer, Project Manager",
+    "country": "Country",
+    "location": "City/State (Optional)",
+    "locationPlaceholder": "e.g., San Francisco, California",
+    "remote": "Remote",
+    "searchButton": "Search Jobs",
+    "searching": "Searching...",
+    "resultsFound": "{{count}} jobs found for {{role}} in {{country}}",
+    "noResults": "No jobs found. Try adjusting your search filters.",
+    "initialMessage": "Enter the role you're looking for and select a country to find jobs that match your profile.",
+    "errorGeneric": "Error searching for jobs. Please try again.",
+    "applyButton": "Apply",
+    "postedAt": "Posted on {{date}}",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "pageInfo": "Page {{page}} of {{total}}"
   }
 }

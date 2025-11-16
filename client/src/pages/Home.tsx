@@ -5,18 +5,25 @@ import { GapAnalysis } from "@/components/GapAnalysis";
 import { InterviewSimulator } from "@/components/InterviewSimulator";
 import { RealtimeCopilot } from "@/components/RealtimeCopilot";
 import { HistoryView } from "@/components/HistoryView";
+import JobSuggestions from "@/components/JobSuggestions";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Brain, MessageSquare, Lightbulb, LogOut, History } from "lucide-react";
+import { ArrowLeft, Brain, MessageSquare, Lightbulb, LogOut, History, Briefcase } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
+import type { GapAnalysisResponse } from "@shared/schema";
 
 export default function Home() {
   const [showDashboard, setShowDashboard] = useState(false);
+  const [lastGapAnalysis, setLastGapAnalysis] = useState<GapAnalysisResponse | null>(null);
   const { user } = useAuth();
   const { t } = useTranslation();
+
+  const handleGapAnalysisComplete = (result: GapAnalysisResponse) => {
+    setLastGapAnalysis(result);
+  };
 
   if (!showDashboard) {
     return (
@@ -72,7 +79,7 @@ export default function Home() {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
         <Tabs defaultValue="gap-analysis" className="space-y-8">
-          <TabsList className="grid w-full max-w-4xl mx-auto grid-cols-4 h-auto p-1 bg-muted/50 backdrop-blur">
+          <TabsList className="grid w-full max-w-5xl mx-auto grid-cols-2 sm:grid-cols-3 md:grid-cols-5 h-auto p-1 bg-muted/50 backdrop-blur">
             <TabsTrigger 
               value="gap-analysis" 
               className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-accent/10"
@@ -80,6 +87,14 @@ export default function Home() {
             >
               <Brain className="w-5 h-5" />
               <span className="text-xs sm:text-sm">{t('navigation.gapAnalysis')}</span>
+            </TabsTrigger>
+            <TabsTrigger 
+              value="jobs" 
+              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-primary/10"
+              data-testid="tab-jobs"
+            >
+              <Briefcase className="w-5 h-5" />
+              <span className="text-xs sm:text-sm">{t('navigation.jobs')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="interview" 
@@ -108,7 +123,14 @@ export default function Home() {
           </TabsList>
 
           <TabsContent value="gap-analysis" className="mt-8">
-            <GapAnalysis />
+            <GapAnalysis onAnalysisComplete={handleGapAnalysisComplete} />
+          </TabsContent>
+
+          <TabsContent value="jobs" className="mt-8">
+            <JobSuggestions 
+              gapAnalysisId={lastGapAnalysis?.id}
+              initialTargetRole={lastGapAnalysis?.targetRole}
+            />
           </TabsContent>
 
           <TabsContent value="interview" className="mt-8">

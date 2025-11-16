@@ -26,6 +26,7 @@
   "navigation": {
     "home": "Início",
     "gapAnalysis": "Análise de Gaps",
+    "jobs": "Vagas",
     "interviewSimulation": "Simulação de Entrevista",
     "realtimeCopilot": "Copiloto em Tempo Real",
     "history": "Histórico"
@@ -264,5 +265,26 @@
     "noSuggestions": "Nenhuma sugestão ainda. Inicie a sessão para receber assistência da IA.",
     "sessionHistory": "Histórico da Sessão",
     "clearHistory": "Limpar Histórico"
+  },
+  "jobs": {
+    "searchTitle": "Buscar Vagas de Emprego",
+    "searchDescription": "Encontre oportunidades que combinam com seu perfil profissional em todo o mundo",
+    "targetRole": "Cargo Desejado",
+    "targetRolePlaceholder": "Ex: Desenvolvedor Full Stack, Gerente de Projetos",
+    "country": "País",
+    "location": "Cidade/Estado (Opcional)",
+    "locationPlaceholder": "Ex: São Paulo, Rio de Janeiro",
+    "remote": "Remoto",
+    "searchButton": "Buscar Vagas",
+    "searching": "Buscando...",
+    "resultsFound": "{{count}} vagas encontradas para {{role}} em {{country}}",
+    "noResults": "Nenhuma vaga encontrada. Tente ajustar seus filtros de busca.",
+    "initialMessage": "Digite o cargo que você procura e selecione o país para encontrar vagas que combinam com seu perfil.",
+    "errorGeneric": "Erro ao buscar vagas. Tente novamente.",
+    "applyButton": "Candidatar-se",
+    "postedAt": "Publicada em {{date}}",
+    "previousPage": "Anterior",
+    "nextPage": "Próxima",
+    "pageInfo": "Página {{page}} de {{total}}"
   }
 }
