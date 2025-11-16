@@ -53,6 +53,9 @@ export const gapAnalyses = pgTable("gap_analyses", {
   summary: text("summary").notNull(),
   hardSkills: jsonb("hard_skills").notNull(), // Array of SkillGap
   softSkills: jsonb("soft_skills").notNull(), // Array of SkillGap
+  careerOutlook: jsonb("career_outlook"), // Career trends, automation risk, growth predictions
+  skillRoadmap: jsonb("skill_roadmap"), // Timeline-based skill development plan
+  learningPlan: jsonb("learning_plan"), // Recommended courses with links and metadata
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -114,12 +117,59 @@ export const skillGapSchema = z.object({
   description: z.string(),
 });
 
+// Career Outlook Schema - Future trends and predictions
+export const careerOutlookSchema = z.object({
+  marketDemand: z.enum(["growing", "stable", "declining"]),
+  growthPercentage: z.number().optional(), // Expected growth % in 2-3 years
+  automationRisk: z.enum(["low", "medium", "high"]),
+  emergingTechnologies: z.array(z.string()),
+  industryTrends: z.array(z.string()),
+  opportunities: z.array(z.string()),
+  challenges: z.array(z.string()),
+  recommendedPositioning: z.string(),
+});
+
+// Skill Roadmap Schema - Timeline-based development plan
+export const roadmapMilestoneSchema = z.object({
+  quarter: z.string(), // e.g., "Q1 2025"
+  skills: z.array(z.string()),
+  actions: z.array(z.string()),
+  expectedOutcome: z.string(),
+});
+
+export const skillRoadmapSchema = z.object({
+  milestones: z.array(roadmapMilestoneSchema),
+  prioritySkills: z.array(z.string()), // Top 3-5 skills to focus on first
+  estimatedTimeframe: z.string(), // e.g., "6-12 months"
+});
+
+// Learning Plan Schema - Course recommendations
+export const recommendedCourseSchema = z.object({
+  title: z.string(),
+  provider: z.string(), // Coursera, Udemy, Alura, etc.
+  url: z.string().url(),
+  skillTarget: z.string(), // Which skill this course addresses
+  level: z.enum(["beginner", "intermediate", "advanced"]),
+  estimatedHours: z.number().optional(),
+  cost: z.enum(["free", "paid", "subscription"]),
+  format: z.enum(["video", "interactive", "text", "mixed"]).optional(),
+});
+
+export const learningPlanSchema = z.object({
+  courses: z.array(recommendedCourseSchema),
+  totalEstimatedHours: z.number().optional(),
+  suggestedOrder: z.array(z.string()), // Course titles in suggested order
+});
+
 export const gapAnalysisResponseSchema = z.object({
   id: z.string().optional(),
   hardSkills: z.array(skillGapSchema),
   softSkills: z.array(skillGapSchema),
   summary: z.string(),
   targetRole: z.string(),
+  careerOutlook: careerOutlookSchema.optional(),
+  skillRoadmap: skillRoadmapSchema.optional(),
+  learningPlan: learningPlanSchema.optional(),
   createdAt: z.date().optional(),
 });
 
@@ -158,6 +208,11 @@ export const realtimeFeedbackResponseSchema = z.object({
 export type LinkedInProfileData = z.infer<typeof linkedinProfileDataSchema>;
 export type GapAnalysisRequest = z.infer<typeof gapAnalysisRequestSchema>;
 export type SkillGap = z.infer<typeof skillGapSchema>;
+export type CareerOutlook = z.infer<typeof careerOutlookSchema>;
+export type RoadmapMilestone = z.infer<typeof roadmapMilestoneSchema>;
+export type SkillRoadmap = z.infer<typeof skillRoadmapSchema>;
+export type RecommendedCourse = z.infer<typeof recommendedCourseSchema>;
+export type LearningPlan = z.infer<typeof learningPlanSchema>;
 export type GapAnalysisResponse = z.infer<typeof gapAnalysisResponseSchema>;
 
 export type InterviewHistoryItem = z.infer<typeof interviewHistoryItemSchema>;
