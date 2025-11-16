@@ -116,13 +116,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const validatedData = gapAnalysisRequestSchema.parse(req.body);
       
-      console.log('[API] Starting comprehensive gap analysis for:', validatedData.targetRole);
+      console.log('[API] Starting comprehensive gap analysis for:', validatedData.targetRole, 'Language:', validatedData.language || 'auto');
       
       // Step 1: Generate core skill gap analysis (required)
       const result = await analyzeGap(
         validatedData.cvText, 
         validatedData.targetRole,
-        validatedData.linkedinData
+        validatedData.linkedinData,
+        validatedData.language
       );
       
       // Step 2: Generate additional insights in parallel (with error handling)
@@ -131,7 +132,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         generateCareerOutlook(
           validatedData.cvText,
           validatedData.targetRole,
-          validatedData.linkedinData
+          validatedData.linkedinData,
+          validatedData.language
         ),
         
         // Skill roadmap - timeline-based development plan
@@ -140,7 +142,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           validatedData.targetRole,
           result.hardSkills,
           result.softSkills,
-          validatedData.linkedinData
+          validatedData.linkedinData,
+          validatedData.language
         ),
         
         // Course recommendations - based on skill gaps

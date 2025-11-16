@@ -17,6 +17,20 @@ class GeminiEmptyResponseError extends Error {
   }
 }
 
+// Language mapping helper
+function getLanguageInstruction(language?: string): string {
+  if (!language) return "";
+  
+  const languageMap: Record<string, string> = {
+    "pt-BR": "IDIOMA: Responda SEMPRE em Português do Brasil (pt-BR).",
+    "pt": "IDIOMA: Responda SEMPRE em Português do Brasil (pt-BR).",
+    "en-US": "LANGUAGE: Respond ALWAYS in English (en-US).",
+    "en": "LANGUAGE: Respond ALWAYS in English (en-US).",
+  };
+  
+  return languageMap[language] || languageMap["en-US"];
+}
+
 // Retry helper with exponential backoff
 async function retryWithBackoff<T>(
   fn: () => Promise<T>,
@@ -66,7 +80,8 @@ interface GapAnalysisResult {
   targetRole: string;
 }
 
-export async function analyzeGap(cvText: string, targetRole: string, linkedinData?: any): Promise<GapAnalysisResult> {
+export async function analyzeGap(cvText: string, targetRole: string, linkedinData?: any, language?: string): Promise<GapAnalysisResult> {
+  const langInstruction = getLanguageInstruction(language);
   let linkedinContext = "";
   
   if (linkedinData) {
@@ -81,7 +96,9 @@ ${linkedinData.experience?.length ? `\nÚltimas experiências: ${linkedinData.ex
 NOTA: Use estes dados do LinkedIn para enriquecer sua análise e fornecer recomendações mais precisas.`;
   }
   
-  const prompt = `Análise de Headhunter: Você é um especialista de RH com acesso a milhões de perfis de sucesso. O usuário com o seguinte CV busca a função de "${targetRole}".
+  const prompt = `${langInstruction}
+
+Análise de Headhunter: Você é um especialista de RH com acesso a milhões de perfis de sucesso. O usuário com o seguinte CV busca a função de "${targetRole}".
 
 CV:
 ${cvText}${linkedinContext}
@@ -467,14 +484,17 @@ interface CareerOutlook {
   recommendedPositioning: string;
 }
 
-export async function generateCareerOutlook(cvText: string, targetRole: string, linkedinData?: any): Promise<CareerOutlook> {
+export async function generateCareerOutlook(cvText: string, targetRole: string, linkedinData?: any, language?: string): Promise<CareerOutlook> {
+  const langInstruction = getLanguageInstruction(language);
   let context = `CV: ${cvText}`;
   
   if (linkedinData) {
     context += `\n\nDados do LinkedIn: ${linkedinData.headline || ""} - ${linkedinData.about || ""}`;
   }
 
-  const prompt = `Análise de Futuro Profissional: Você é um analista de mercado de trabalho e tendências de carreira com expertise em previsões baseadas em dados.
+  const prompt = `${langInstruction}
+
+Análise de Futuro Profissional: Você é um analista de mercado de trabalho e tendências de carreira com expertise em previsões baseadas em dados.
 
 ${context}
 
@@ -562,8 +582,10 @@ export async function generateSkillRoadmap(
   targetRole: string,
   hardSkills: any[],
   softSkills: any[],
-  linkedinData?: any
+  linkedinData?: any,
+  language?: string
 ): Promise<SkillRoadmap> {
+  const langInstruction = getLanguageInstruction(language);
   let context = `CV: ${cvText}`;
   
   if (linkedinData) {
@@ -575,7 +597,9 @@ export async function generateSkillRoadmap(
     ...softSkills.map(s => `${s.skillName} (Soft Skill, nível ${s.gapLevel}/5)`)
   ].join(", ");
 
-  const prompt = `Planejador de Desenvolvimento de Carreira: Crie um roadmap temporal detalhado para desenvolver as habilidades necessárias.
+  const prompt = `${langInstruction}
+
+Planejador de Desenvolvimento de Carreira: Crie um roadmap temporal detalhado para desenvolver as habilidades necessárias.
 
 ${context}
 

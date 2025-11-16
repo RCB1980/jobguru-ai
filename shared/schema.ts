@@ -107,6 +107,7 @@ export const gapAnalysisRequestSchema = z.object({
   targetRole: z.string().min(3, "Cargo alvo é obrigatório"),
   linkedinUrl: z.string().url("URL do LinkedIn inválida").optional().or(z.literal("")),
   linkedinData: linkedinProfileDataSchema.optional(),
+  language: z.string().optional(), // User's preferred language for AI responses
 });
 
 export const skillGapSchema = z.object({

@@ -1,10 +1,19 @@
 import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Sparkles, TrendingUp, MessageSquare, Lightbulb } from "lucide-react";
 import { SiLinkedin } from "react-icons/si";
+import { useTranslation } from "react-i18next";
 
 export default function Landing() {
+  const { t } = useTranslation();
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+      {/* Language Switcher */}
+      <div className="fixed top-4 right-4 z-50">
+        <LanguageSwitcher />
+      </div>
+
       {/* Hero Section */}
       <div className="relative overflow-hidden">
         {/* Gradient Background */}
@@ -18,11 +27,11 @@ export default function Landing() {
             </div>
             
             <h1 className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-primary via-accent to-chart-3 bg-clip-text text-transparent leading-tight">
-              AI Skill Accelerator
+              {t('auth.loginTitle')}
             </h1>
             
             <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto">
-              Acelere sua carreira com análise inteligente de habilidades, simulações de entrevista e feedback em tempo real
+              {t('home.subtitle')}
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
@@ -33,7 +42,7 @@ export default function Landing() {
                 data-testid="button-login"
               >
                 <Sparkles className="w-5 h-5 mr-2" />
-                Começar Agora
+                {t('home.getStarted')}
               </Button>
               <Button
                 size="lg"
@@ -43,7 +52,7 @@ export default function Landing() {
                 data-testid="button-login-linkedin"
               >
                 <SiLinkedin className="w-5 h-5 mr-2 text-[#0A66C2]" />
-                Entrar com LinkedIn
+                {t('auth.loginWithLinkedIn')}
               </Button>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
@@ -60,9 +69,9 @@ export default function Landing() {
             <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center mb-4">
               <TrendingUp className="w-6 h-6 text-primary" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">Análise de Lacunas</h3>
+            <h3 className="text-xl font-semibold mb-2">{t('home.features.gapAnalysis.title')}</h3>
             <p className="text-muted-foreground">
-              Identifique exatamente quais habilidades faltam para alcançar seu cargo dos sonhos
+              {t('home.features.gapAnalysis.description')}
             </p>
           </div>
 
@@ -70,9 +79,9 @@ export default function Landing() {
             <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-accent/20 to-accent/10 flex items-center justify-center mb-4">
               <MessageSquare className="w-6 h-6 text-accent" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">Simulador de Entrevista</h3>
+            <h3 className="text-xl font-semibold mb-2">{t('home.features.interviewSimulation.title')}</h3>
             <p className="text-muted-foreground">
-              Pratique com perguntas contextuais geradas por IA e melhore suas respostas
+              {t('home.features.interviewSimulation.description')}
             </p>
           </div>
 
@@ -80,9 +89,9 @@ export default function Landing() {
             <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-chart-3/20 to-chart-3/10 flex items-center justify-center mb-4">
               <Lightbulb className="w-6 h-6 text-chart-3" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">Copiloto em Tempo Real</h3>
+            <h3 className="text-xl font-semibold mb-2">{t('home.features.realtimeCopilot.title')}</h3>
             <p className="text-muted-foreground">
-              Receba feedback instantâneo para melhorar suas respostas durante a prática
+              {t('home.features.realtimeCopilot.description')}
             </p>
           </div>
         </div>

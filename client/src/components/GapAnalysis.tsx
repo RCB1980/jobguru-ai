@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,6 +18,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export function GapAnalysis() {
+  const { i18n } = useTranslation();
   const [cvText, setCvText] = useState("");
   const [targetRole, setTargetRole] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
@@ -32,7 +34,11 @@ export function GapAnalysis() {
   const mutation = useMutation<GapAnalysisResponse, Error, GapAnalysisRequest>({
     mutationFn: async (data) => {
       try {
-        const response = await apiRequest("POST", "/api/gap-analysis", data);
+        const dataWithLanguage = {
+          ...data,
+          language: i18n.language,
+        };
+        const response = await apiRequest("POST", "/api/gap-analysis", dataWithLanguage);
         const json = await response.json();
         return json;
       } catch (error: any) {

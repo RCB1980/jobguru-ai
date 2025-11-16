@@ -5,19 +5,23 @@ import { InterviewSimulator } from "@/components/InterviewSimulator";
 import { RealtimeCopilot } from "@/components/RealtimeCopilot";
 import { HistoryView } from "@/components/HistoryView";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Brain, MessageSquare, Lightbulb, LogOut, History } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useTranslation } from "react-i18next";
 
 export default function Home() {
   const [showDashboard, setShowDashboard] = useState(false);
   const { user } = useAuth();
+  const { t } = useTranslation();
 
   if (!showDashboard) {
     return (
       <>
-        <div className="fixed top-4 right-4 z-50">
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
+          <LanguageSwitcher />
           <ThemeToggle />
         </div>
         <Hero onGetStarted={() => setShowDashboard(true)} />
@@ -40,7 +44,7 @@ export default function Home() {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <h1 className="text-xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              AI Skill Accelerator
+              {t('auth.loginTitle')}
             </h1>
           </div>
           <div className="flex items-center gap-3">
@@ -49,6 +53,7 @@ export default function Home() {
                 {user.firstName || user.email}
               </span>
             )}
+            <LanguageSwitcher />
             <ThemeToggle />
             <Button
               variant="outline"
@@ -57,7 +62,7 @@ export default function Home() {
               data-testid="button-logout"
             >
               <LogOut className="h-4 w-4 sm:mr-2" />
-              <span className="hidden sm:inline">Sair</span>
+              <span className="hidden sm:inline">{t('common.logout')}</span>
             </Button>
           </div>
         </div>
@@ -73,7 +78,7 @@ export default function Home() {
               data-testid="tab-gap-analysis"
             >
               <Brain className="w-5 h-5" />
-              <span className="text-xs sm:text-sm">Análise de Lacunas</span>
+              <span className="text-xs sm:text-sm">{t('navigation.gapAnalysis')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="interview" 
@@ -81,7 +86,7 @@ export default function Home() {
               data-testid="tab-interview"
             >
               <MessageSquare className="w-5 h-5" />
-              <span className="text-xs sm:text-sm">Simulador</span>
+              <span className="text-xs sm:text-sm">{t('navigation.interviewSimulation')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="copilot" 
@@ -89,7 +94,7 @@ export default function Home() {
               data-testid="tab-copilot"
             >
               <Lightbulb className="w-5 h-5" />
-              <span className="text-xs sm:text-sm">Copiloto</span>
+              <span className="text-xs sm:text-sm">{t('navigation.realtimeCopilot')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="history" 
@@ -97,7 +102,7 @@ export default function Home() {
               data-testid="tab-history"
             >
               <History className="w-5 h-5" />
-              <span className="text-xs sm:text-sm">Histórico</span>
+              <span className="text-xs sm:text-sm">{t('navigation.history')}</span>
             </TabsTrigger>
           </TabsList>
 
