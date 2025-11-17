@@ -19,7 +19,7 @@ The frontend uses React 18+ with TypeScript, built with Vite. Styling is managed
 - **Authentication & Authorization:** Supports Replit OIDC Auth and LinkedIn OAuth 2.0 (Passport.js). Session management is PostgreSQL-backed using `connect-pg-simple`, with `isAuthenticated` middleware for API route protection.
 - **Real-time Interview Copilot:** Utilizes Web Speech API for live audio capture and continuous speech recognition. Gemini 2.5 Pro provides instant response suggestions, with optimized prompt design for concise, actionable feedback.
 - **Job Search Integration:** Integrates with the Adzuna API for global job searches across 16 countries, matching jobs based on CV profiles and location filtering, and providing relevance scores.
-- **AI-Powered CV Creator:** Generates professional CVs in editable Markdown format using Gemini 2.5 Pro, offering structured sections, professional formatting, and bilingual support.
+- **AI-Powered CV Creator:** Generates professional CVs in clean text format (.txt) using Gemini 2.5 Pro. Features include zero markdown symbols, proper capitalization, professional spacing, structured sections, and bilingual support. Advanced post-processing removes all markdown artifacts (#, *, **, _, --, >, [], etc.). Placeholders use parentheses (A PREENCHER) to maintain clean text format.
 
 ### System Design Choices
 The system is designed for high performance through parallel AI execution and optimized prompts. It features comprehensive error handling, robust authentication mechanisms, and a multilingual interface with automatic language detection and manual switching. The modular architecture facilitates scalability and maintainability.
