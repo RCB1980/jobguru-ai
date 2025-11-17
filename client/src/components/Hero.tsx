@@ -1,7 +1,8 @@
 import "@/i18n/config";
 import { Button } from "@/components/ui/button";
-import { Sparkles, TrendingUp, Brain } from "lucide-react";
+import { Sparkles, TrendingUp, Brain, FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { Link } from "wouter";
 
 export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
   const { t } = useTranslation();
@@ -62,6 +63,17 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
               <TrendingUp className="w-5 h-5 mr-2" />
               {t('home.getStarted')}
             </Button>
+            <Link href="/create-cv">
+              <Button
+                size="lg"
+                variant="outline"
+                data-testid="button-create-cv"
+                className="backdrop-blur-sm bg-card/50 hover-elevate text-lg px-8 py-6 h-auto"
+              >
+                <FileText className="w-5 h-5 mr-2" />
+                {t('home.createCV')}
+              </Button>
+            </Link>
             <Button
               size="lg"
               variant="outline"

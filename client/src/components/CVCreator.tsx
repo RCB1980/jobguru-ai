@@ -22,12 +22,13 @@ export function CVCreator() {
 
   const createCVMutation = useMutation({
     mutationFn: async (data: { userData: string; photoBase64?: string }) => {
-      return await apiRequest<CreateCVResponse>("/api/create-cv", {
+      const response = await apiRequest("/api/create-cv", {
         method: "POST",
         body: JSON.stringify(data),
       });
+      return response.json() as Promise<CreateCVResponse>;
     },
-    onSuccess: (result) => {
+    onSuccess: (result: CreateCVResponse) => {
       setGeneratedCV(result);
       toast({
         title: t('cvCreator.success'),
