@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,6 +34,29 @@ export function GapAnalysis({ onAnalysisComplete }: GapAnalysisProps = {}) {
   const [isExtractingText, setIsExtractingText] = useState(false);
   const [isExtractingLinkedIn, setIsExtractingLinkedIn] = useState(false);
   const { toast } = useToast();
+  const hasAutoAnalyzed = useRef(false);
+
+  // Check for CV from CV Creator on mount
+  useEffect(() => {
+    const cvFromCreator = sessionStorage.getItem('cvForAnalysis');
+    const shouldAnalyze = sessionStorage.getItem('shouldAnalyzeCV');
+    
+    if (cvFromCreator && shouldAnalyze === 'true' && !hasAutoAnalyzed.current) {
+      hasAutoAnalyzed.current = true;
+      setCvText(cvFromCreator);
+      
+      // Clean up sessionStorage flags
+      sessionStorage.removeItem('shouldAnalyzeCV');
+      
+      // Show notification after a short delay to ensure state is updated
+      setTimeout(() => {
+        toast({
+          title: t('gapAnalysis.title'),
+          description: t('gapAnalysis.cvLoadedMessage'),
+        });
+      }, 500);
+    }
+  }, [t, toast, targetRole]);
 
   const mutation = useMutation<GapAnalysisResponse, Error, GapAnalysisRequest>({
     mutationFn: async (data) => {

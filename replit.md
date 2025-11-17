@@ -24,10 +24,15 @@ The frontend uses React 18+ with TypeScript, built with Vite. Styling is managed
   - Resizable panel layout using ResizablePanelGroup (vertical direction)
     - Top panel (default 70%, min 30%): CV preview in ScrollArea with formatted text
     - Draggable ResizableHandle: Visual separator allowing user to adjust panel sizes
-    - Bottom panel (default 30%, min 20%): Action buttons area
+    - Bottom panel (default 30%, min 20%): Fixed action buttons area (no scrollbar)
+  - Instant visual feedback: Generate button shows loading spinner immediately when clicked (before async operations)
   - Intelligent text formatting: mixed-case name detection, section headers (ALL CAPS:), subsections with dates, field labels (Key: Value)
   - Download button: Shows "Generating..." state while .docx is being created, then enables download when ready
-  - "Evaluate Resume" button: Always enabled when preview exists, stores CV in sessionStorage and redirects to home for gap analysis
+  - "Evaluate Resume" button: Seamless workflow integration
+    - Stores CV in sessionStorage and redirects to home
+    - Dashboard opens automatically
+    - CV auto-populates in gap analysis textarea
+    - User-friendly toast notification guides next step
   - Photo validation and embedding (120x120 dimensions) with graceful error handling
   - Advanced markdown removal and post-processing for clean professional formatting
   - Memory management: blob URL revocation after download to prevent memory leaks

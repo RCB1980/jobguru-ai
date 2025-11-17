@@ -64,6 +64,7 @@
   "gapAnalysis": {
     "title": "CV Gap Analysis",
     "subtitle": "Paste your CV and desired position for detailed analysis",
+    "cvLoadedMessage": "Your resume has been loaded! Enter your target role and click 'Analyze' to begin.",
     "uploadTitle": "Upload CV (Image)",
     "uploadSubtitle": "Upload an image of your CV for automatic text extraction",
     "uploadButton": "Choose Image",

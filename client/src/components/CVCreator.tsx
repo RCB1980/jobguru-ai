@@ -22,6 +22,7 @@ export function CVCreator() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [generatedCV, setGeneratedCV] = useState<string>("");
   const [currentBlobUrl, setCurrentBlobUrl] = useState<string | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const createCVMutation = useMutation({
     mutationFn: async (data: { userData: string; photoBase64?: string }) => {
@@ -58,12 +59,14 @@ export function CVCreator() {
       return { fileName, blobUrl: url };
     },
     onSuccess: (result) => {
+      setIsGenerating(false);
       toast({
         title: t('cvCreator.success'),
         description: t('cvCreator.generatedSuccess'),
       });
     },
     onError: (error: any) => {
+      setIsGenerating(false);
       toast({
         title: t('cvCreator.error'),
         description: error.message || t('cvCreator.errorDesc'),
@@ -117,6 +120,9 @@ export function CVCreator() {
       return;
     }
 
+    // Set loading state immediately for instant feedback
+    setIsGenerating(true);
+
     let photoBase64: string | undefined;
     if (photoFile) {
       const reader = new FileReader();
@@ -146,6 +152,7 @@ export function CVCreator() {
       } else {
         // Clear preview on error
         setGeneratedCV("");
+        setIsGenerating(false);
         const error = await response.json();
         toast({
           title: t('cvCreator.error'),
@@ -156,6 +163,7 @@ export function CVCreator() {
       }
     } catch (error: any) {
       setGeneratedCV("");
+      setIsGenerating(false);
       toast({
         title: t('cvCreator.error'),
         description: error.message || t('cvCreator.errorDesc'),
@@ -196,6 +204,7 @@ export function CVCreator() {
     if (generatedCV) {
       // Store CV in sessionStorage to pass to gap analysis
       sessionStorage.setItem('cvForAnalysis', generatedCV);
+      sessionStorage.setItem('shouldAnalyzeCV', 'true');
       setLocation('/');
     }
   };
@@ -285,11 +294,11 @@ export function CVCreator() {
               {/* Generate Button */}
               <Button
                 onClick={handleGenerate}
-                disabled={createCVMutation.isPending || userData.length < 50}
+                disabled={isGenerating || userData.length < 50}
                 className="w-full"
                 data-testid="button-generate-cv"
               >
-                {createCVMutation.isPending ? (
+                {isGenerating ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     {t('cvCreator.generating')}
@@ -339,7 +348,7 @@ export function CVCreator() {
 
                 {/* Action Buttons Panel */}
                 <ResizablePanel defaultSize={30} minSize={20}>
-                  <div className="h-full px-6 py-4 overflow-auto">
+                  <div className="h-full px-6 py-4 flex flex-col justify-center">
                     {generatedCV ? (
                       <div className="space-y-3">
                         <Button

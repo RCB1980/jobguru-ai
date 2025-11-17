@@ -64,6 +64,7 @@
   "gapAnalysis": {
     "title": "Análise de Gaps do CV",
     "subtitle": "Cole seu CV e o cargo desejado para uma análise detalhada",
+    "cvLoadedMessage": "Seu currículo foi carregado! Digite o cargo desejado e clique em 'Analisar' para começar.",
     "uploadTitle": "Upload do CV (Imagem)",
     "uploadSubtitle": "Envie uma imagem do seu CV para extração automática de texto",
     "uploadButton": "Escolher Imagem",

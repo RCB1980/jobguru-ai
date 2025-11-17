@@ -1,5 +1,5 @@
 import "@/i18n/config";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Hero } from "@/components/Hero";
 import { GapAnalysis } from "@/components/GapAnalysis";
 import { InterviewSimulator } from "@/components/InterviewSimulator";
@@ -20,6 +20,14 @@ export default function Home() {
   const [lastGapAnalysis, setLastGapAnalysis] = useState<GapAnalysisResponse | null>(null);
   const { user } = useAuth();
   const { t } = useTranslation();
+
+  // Check if coming from CV Creator
+  useEffect(() => {
+    const shouldAnalyze = sessionStorage.getItem('shouldAnalyzeCV');
+    if (shouldAnalyze === 'true') {
+      setShowDashboard(true);
+    }
+  }, []);
 
   const handleGapAnalysisComplete = (result: GapAnalysisResponse) => {
     setLastGapAnalysis(result);
