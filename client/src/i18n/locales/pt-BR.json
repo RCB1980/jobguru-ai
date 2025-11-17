@@ -315,6 +315,7 @@
     "error": "Erro ao Gerar Currículo",
     "errorDesc": "Ocorreu um erro ao gerar seu currículo. Tente novamente.",
     "downloaded": "Download Concluído",
-    "downloadedDesc": "Arquivo {{fileName}} foi baixado com sucesso!"
+    "downloadedDesc": "Arquivo {{fileName}} foi baixado com sucesso!",
+    "generateToSee": "Gere um currículo para ver as opções"
   }
 }

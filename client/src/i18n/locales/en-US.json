@@ -315,6 +315,7 @@
     "error": "Error Generating Resume",
     "errorDesc": "An error occurred while generating your resume. Please try again.",
     "downloaded": "Download Complete",
-    "downloadedDesc": "File {{fileName}} was downloaded successfully!"
+    "downloadedDesc": "File {{fileName}} was downloaded successfully!",
+    "generateToSee": "Generate a resume to see options"
   }
 }

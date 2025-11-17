@@ -19,16 +19,20 @@ The frontend uses React 18+ with TypeScript, built with Vite. Styling is managed
 - **Authentication & Authorization:** Supports Replit OIDC Auth and LinkedIn OAuth 2.0 (Passport.js). Session management is PostgreSQL-backed using `connect-pg-simple`, with `isAuthenticated` middleware for API route protection.
 - **Real-time Interview Copilot:** Utilizes Web Speech API for live audio capture and continuous speech recognition. Gemini 2.5 Pro provides instant response suggestions, with optimized prompt design for concise, actionable feedback.
 - **Job Search Integration:** Integrates with the Adzuna API for global job searches across 16 countries, matching jobs based on CV profiles and location filtering, and providing relevance scores.
-- **AI-Powered CV Creator:** Two-column interface with form inputs (left) and real-time preview (right). Generates professional CVs in Word (.docx) format using Gemini 2.5 Pro with automatic photo embedding. Features include:
+- **AI-Powered CV Creator:** Two-column interface with form inputs (left) and resizable preview panel (right). Generates professional CVs in Word (.docx) format using Gemini 2.5 Pro with automatic photo embedding. Features include:
   - Dual-endpoint architecture: `/api/generate-cv` for text preview, `/api/create-cv` for .docx generation
-  - Real-time preview in ScrollArea with formatted text display
+  - Resizable panel layout using ResizablePanelGroup (vertical direction)
+    - Top panel (default 70%, min 30%): CV preview in ScrollArea with formatted text
+    - Draggable ResizableHandle: Visual separator allowing user to adjust panel sizes
+    - Bottom panel (default 30%, min 20%): Action buttons area
   - Intelligent text formatting: mixed-case name detection, section headers (ALL CAPS:), subsections with dates, field labels (Key: Value)
-  - Download button for .docx file with automatic blob URL cleanup
-  - "Evaluate Resume" button that stores CV in sessionStorage and redirects to home for gap analysis
+  - Download button: Shows "Generating..." state while .docx is being created, then enables download when ready
+  - "Evaluate Resume" button: Always enabled when preview exists, stores CV in sessionStorage and redirects to home for gap analysis
   - Photo validation and embedding (120x120 dimensions) with graceful error handling
   - Advanced markdown removal and post-processing for clean professional formatting
-  - Memory management: blob URL revocation after download to prevent leaks
+  - Memory management: blob URL revocation after download to prevent memory leaks
   - Error handling: clear preview state and user notification on API failures
+  - Space-efficient design: Card height based on viewport (calc(100vh-12rem)), user can resize preview area to reduce screen space usage
 
 ### System Design Choices
 The system is designed for high performance through parallel AI execution and optimized prompts. It features comprehensive error handling, robust authentication mechanisms, and a multilingual interface with automatic language detection and manual switching. The modular architecture facilitates scalability and maintainability.
