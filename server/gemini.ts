@@ -900,47 +900,80 @@ export async function convertCVToDocx(
   const sections: Paragraph[] = [];
   const lines = cvText.split('\n');
   
-  // Add photo if provided
+  // Add photo if provided and valid
   if (photoBase64) {
     try {
       // Remove data URL prefix if present
       const base64Data = photoBase64.replace(/^data:image\/\w+;base64,/, '');
-      const imageBuffer = Buffer.from(base64Data, 'base64');
       
-      sections.push(
-        new Paragraph({
-          children: [
-            new ImageRun({
-              data: imageBuffer,
-              transformation: {
-                width: 120,
-                height: 120,
-              },
-            }),
-          ],
-          alignment: AlignmentType.CENTER,
-          spacing: { after: 200 },
-        })
-      );
+      // Validate base64 format
+      if (!base64Data || base64Data.length < 100) {
+        console.warn('[Gemini] Invalid or too small photo base64, skipping photo');
+      } else {
+        const imageBuffer = Buffer.from(base64Data, 'base64');
+        
+        // Verify buffer is valid (at least has some bytes)
+        if (imageBuffer.length > 100) {
+          sections.push(
+            new Paragraph({
+              children: [
+                new ImageRun({
+                  data: imageBuffer,
+                  transformation: {
+                    width: 120,
+                    height: 120,
+                  },
+                }),
+              ],
+              alignment: AlignmentType.CENTER,
+              spacing: { after: 200 },
+            })
+          );
+          console.log('[Gemini] Photo added to CV (', imageBuffer.length, 'bytes)');
+        } else {
+          console.warn('[Gemini] Photo buffer too small, skipping');
+        }
+      }
     } catch (error) {
-      console.error('[Gemini] Error adding photo to docx:', error);
+      console.error('[Gemini] Error adding photo to docx, continuing without photo:', error);
+      // Continue without photo rather than failing entirely
     }
   }
   
-  // Process lines and create paragraphs
+  // Process lines and create formatted paragraphs
+  let firstNonEmptyLine = true;
+  
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const line = lines[i].trim();
     
-    // Skip empty lines (they're handled with spacing)
-    if (line.trim() === '') {
+    // Skip completely empty lines
+    if (!line) {
       continue;
     }
     
-    // Detect section headers (all caps with colon)
+    // Detect section headers (all caps with colon, like "RESUMO PROFISSIONAL:")
     const isSectionHeader = /^[A-ZÀ-Ú\s]+:/.test(line);
     
-    // Detect name (first non-empty line, all caps)
-    const isName = i === 0 && /^[A-ZÀ-Ú\s]+$/.test(line);
+    // Detect name (first non-empty line only)
+    // Should be alphabetic characters and spaces, no colon at end, reasonable length
+    const isName = firstNonEmptyLine && 
+                   /^[A-ZÀ-Úa-zà-ú\s]+$/.test(line) && 
+                   !line.endsWith(':') &&
+                   line.length >= 3 && 
+                   line.length <= 60;
+    
+    // Reset flag after processing first non-empty line regardless of whether it's a name
+    const wasFirstLine = firstNonEmptyLine;
+    firstNonEmptyLine = false;
+    
+    // Detect subsection titles - job titles or education with dates
+    // Must have dates pattern like (2020-2022), (2020 - Atual), (Jan/2020 - Dez/2022)
+    const isSubsection = /^[A-ZÀ-Ú].+\(.*\d{4}.*(Atual|Presente|\d{4}).*\)/i.test(line);
+    
+    // Detect field labels - flexible for uppercase/lowercase/hyphenated
+    // E-mail:, E-MAIL:, Telefone:, TELEFONE:, LinkedIn:, etc.
+    const fieldLabelMatch = line.match(/^([A-ZÀ-Ú][A-ZÀ-Úa-zà-ú\s-]+?):\s*(.+)/);
+    const isFieldLabel = fieldLabelMatch !== null && fieldLabelMatch[1].length < 30; // Label shouldn't be too long
     
     if (isName) {
       // Name - large, bold, centered
@@ -958,7 +991,7 @@ export async function convertCVToDocx(
         })
       );
     } else if (isSectionHeader) {
-      // Section headers - bold, larger
+      // Section headers - bold, larger, extra spacing
       sections.push(
         new Paragraph({
           children: [
@@ -968,7 +1001,42 @@ export async function convertCVToDocx(
               size: 28, // 14pt
             }),
           ],
-          spacing: { before: 300, after: 100 },
+          spacing: { before: 300, after: 150 },
+        })
+      );
+    } else if (isSubsection) {
+      // Subsection titles (job titles, education) - bold, medium size
+      sections.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: line,
+              bold: true,
+              size: 24, // 12pt
+            }),
+          ],
+          spacing: { before: 200, after: 100 },
+        })
+      );
+    } else if (fieldLabelMatch) {
+      // Field labels - split into bold label + regular value using match groups
+      const label = fieldLabelMatch[1];
+      const value = fieldLabelMatch[2];
+      
+      sections.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: label + ': ',
+              bold: true,
+              size: 22, // 11pt
+            }),
+            new TextRun({
+              text: value,
+              size: 22,
+            }),
+          ],
+          spacing: { after: 80 },
         })
       );
     } else {
@@ -981,10 +1049,28 @@ export async function convertCVToDocx(
               size: 22, // 11pt
             }),
           ],
-          spacing: { after: 50 },
+          spacing: { after: 80 },
         })
       );
     }
+  }
+  
+  // CRITICAL: Ensure document always has at least one paragraph
+  // Handles edge cases: invalid photo + empty/whitespace CV text
+  if (sections.length === 0) {
+    console.warn('[Gemini] No content generated, adding placeholder message');
+    sections.push(
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: "Currículo vazio – nenhuma informação fornecida.",
+            size: 22,
+            italics: true,
+          }),
+        ],
+        alignment: AlignmentType.CENTER,
+      })
+    );
   }
   
   // Create document
