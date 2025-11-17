@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
-import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion, extractLinkedInProfile, generateCareerOutlook, generateSkillRoadmap, generateAnswerSuggestion, generateCVWithAI } from "./gemini";
+import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion, extractLinkedInProfile, generateCareerOutlook, generateSkillRoadmap, generateAnswerSuggestion, generateCVWithAI, convertCVToDocx } from "./gemini";
 import { searchCourses, generateSuggestedOrder } from "./courseService";
 import { searchJobs, calculateMatchScore, transformAdzunaJob } from "./adzuna";
 import {
@@ -510,19 +510,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('[API] User data length:', validatedData.userData.length);
       console.log('[API] Has photo:', !!validatedData.photoBase64);
 
-      // Generate CV using Gemini AI
-      const cvMarkdown = await generateCVWithAI(validatedData.userData, validatedData.photoBase64, userEmail);
+      // Generate CV text using Gemini AI
+      const cvText = await generateCVWithAI(validatedData.userData, validatedData.photoBase64, userEmail);
+      
+      console.log('[API] CV text generated, length:', cvText.length);
+      
+      // Convert to .docx format with embedded photo
+      const docxBuffer = await convertCVToDocx(cvText, validatedData.photoBase64);
       
       // Generate filename with timestamp
       const timestamp = new Date().toISOString().split('T')[0];
-      const fileName = `Curriculo_${timestamp}.txt`;
+      const fileName = `Curriculo_${timestamp}.docx`;
       
-      console.log('[API] CV generated successfully, length:', cvMarkdown.length);
+      console.log('[API] CV converted to .docx successfully, size:', docxBuffer.length, 'bytes');
 
-      res.json({
-        markdown: cvMarkdown,
-        fileName,
-      });
+      // Set headers for file download
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+      res.setHeader('Content-Length', docxBuffer.length);
+      
+      // Send binary file
+      res.send(docxBuffer);
     } catch (error: any) {
       console.error("[API] CV creation error:", error);
       res.status(500).json({ 
