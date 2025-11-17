@@ -1,4 +1,5 @@
 import { GoogleGenAI, Type } from "@google/genai";
+import { Document, Paragraph, TextRun, ImageRun, AlignmentType, HeadingLevel, Packer } from "docx";
 
 // This is using Replit's AI Integrations service, which provides Gemini-compatible API access without requiring your own Gemini API key.
 const ai = new GoogleGenAI({
@@ -885,4 +886,121 @@ Gere APENAS o conteúdo do currículo em texto limpo sem símbolos especiais.`;
   console.log(`[Gemini] CV generated in ${duration}ms, length: ${cvText.length} chars`);
   
   return cvText;
+}
+
+/**
+ * Convert CV text to .docx format with embedded photo
+ */
+export async function convertCVToDocx(
+  cvText: string,
+  photoBase64?: string
+): Promise<Buffer> {
+  console.log('[Gemini] Converting CV to .docx format...');
+  
+  const sections: Paragraph[] = [];
+  const lines = cvText.split('\n');
+  
+  // Add photo if provided
+  if (photoBase64) {
+    try {
+      // Remove data URL prefix if present
+      const base64Data = photoBase64.replace(/^data:image\/\w+;base64,/, '');
+      const imageBuffer = Buffer.from(base64Data, 'base64');
+      
+      sections.push(
+        new Paragraph({
+          children: [
+            new ImageRun({
+              data: imageBuffer,
+              transformation: {
+                width: 120,
+                height: 120,
+              },
+            }),
+          ],
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 200 },
+        })
+      );
+    } catch (error) {
+      console.error('[Gemini] Error adding photo to docx:', error);
+    }
+  }
+  
+  // Process lines and create paragraphs
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    
+    // Skip empty lines (they're handled with spacing)
+    if (line.trim() === '') {
+      continue;
+    }
+    
+    // Detect section headers (all caps with colon)
+    const isSectionHeader = /^[A-ZÀ-Ú\s]+:/.test(line);
+    
+    // Detect name (first non-empty line, all caps)
+    const isName = i === 0 && /^[A-ZÀ-Ú\s]+$/.test(line);
+    
+    if (isName) {
+      // Name - large, bold, centered
+      sections.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: line,
+              bold: true,
+              size: 32, // 16pt
+            }),
+          ],
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 100 },
+        })
+      );
+    } else if (isSectionHeader) {
+      // Section headers - bold, larger
+      sections.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: line,
+              bold: true,
+              size: 28, // 14pt
+            }),
+          ],
+          spacing: { before: 300, after: 100 },
+        })
+      );
+    } else {
+      // Regular text
+      sections.push(
+        new Paragraph({
+          children: [
+            new TextRun({
+              text: line,
+              size: 22, // 11pt
+            }),
+          ],
+          spacing: { after: 50 },
+        })
+      );
+    }
+  }
+  
+  // Create document
+  const doc = new Document({
+    sections: [
+      {
+        properties: {},
+        children: sections,
+      },
+    ],
+  });
+  
+  // Generate buffer
+  const buffer = await Packer.toBuffer(doc);
+  
+  console.log('[Gemini] CV converted to .docx, size:', buffer.length, 'bytes');
+  
+  return buffer;
 }
