@@ -731,7 +731,7 @@ IMPORTANTE: Seja específico, prático e realista. Priorize habilidades com maio
 }
 
 /**
- * Generate a professional CV in Markdown format using Gemini AI
+ * Generate a professional CV in clean text format using Gemini AI
  */
 export async function generateCVWithAI(
   userData: string,
@@ -741,73 +741,148 @@ export async function generateCVWithAI(
   console.log('[Gemini] Generating CV with AI...');
   const startTime = Date.now();
 
-  const prompt = `Você é um especialista em criação de currículos profissionais. Crie um currículo completo e profissional em formato Markdown baseado nas informações fornecidas pelo usuário.
+  const prompt = `Você é um especialista em criação de currículos profissionais. Crie um currículo completo e profissional em TEXTO LIMPO (SEM MARKDOWN) baseado nas informações fornecidas pelo usuário.
+
+IMPORTANTE: NÃO USE NENHUM SÍMBOLO DE MARKDOWN. Use apenas texto simples sem formatação especial.
 
 INFORMAÇÕES DO USUÁRIO:
 ${userData}
 
 ${userEmail ? `E-mail: ${userEmail}` : ''}
 
-INSTRUÇÕES:
-1. Crie um currículo profissional e bem estruturado em Markdown
-2. Use as seguintes seções (adapte conforme as informações disponíveis):
-   - Nome completo e informações de contato (e-mail, telefone, localização, LinkedIn, GitHub se fornecido)
-   - Resumo Profissional (2-3 frases sobre experiência e objetivos)
-   - Experiência Profissional (com datas, empresa, cargo, responsabilidades)
-   - Formação Acadêmica (com datas, instituição, curso)
-   - Habilidades Técnicas (categorize: linguagens, frameworks, ferramentas)
-   - Habilidades Interpessoais
-   - Certificações (se houver)
-   - Idiomas (se houver)
-   - Projetos Relevantes (se houver)
+${photoBase64 ? 'NOTA: O usuário forneceu uma foto profissional. Mencione no cabeçalho que foto está anexada.' : ''}
 
-3. Use formatação Markdown apropriada:
-   - Use # para o nome principal
-   - Use ## para seções principais
-   - Use ### para subseções
-   - Use **negrito** para títulos de cargos e empresas
-   - Use *itálico* para datas
-   - Use listas com - ou * para itens
-   - Use --- para separadores quando necessário
+INSTRUÇÕES DE FORMATAÇÃO:
 
-4. IMPORTANTE:
-   - Seja conciso e objetivo
+1. ESTRUTURA DO CURRÍCULO:
+   - Cabeçalho: Nome completo em LETRAS MAIÚSCULAS
+   - Informações de contato logo abaixo do nome
+   - Seções principais separadas por linhas em branco
+   - Use as seções: Resumo Profissional, Experiência Profissional, Formação Acadêmica, Habilidades Técnicas, Habilidades Interpessoais, Certificações (se houver), Idiomas (se houver), Projetos Relevantes (se houver)
+
+2. REGRAS DE FORMATAÇÃO OBRIGATÓRIAS (SIGA RIGOROSAMENTE):
+   - PROIBIDO usar símbolos: # * ** *** _ __ - + (backtick) > [ ] ( ) | ~
+   - PROIBIDO usar markdown de qualquer tipo
+   - PROIBIDO usar listas com símbolos (-, *, +, números seguidos de ponto)
+   - Use APENAS texto puro sem qualquer símbolo especial
+   - TÍTULOS DE SEÇÕES: Use LETRAS MAIÚSCULAS seguidas de dois pontos
+   - Subtítulos (cargos, empresas, cursos): Primeira letra maiúscula de cada palavra importante
+   - Todas as frases devem começar com letra MAIÚSCULA
+   - Separação visual: use APENAS linhas em branco (não símbolos)
+
+3. ESPAÇAMENTO E ORGANIZAÇÃO:
+   - 2 linhas em branco entre seções principais
+   - 1 linha em branco entre itens dentro da mesma seção
+   - Informações de contato em linhas separadas
+   - Datas entre parênteses após o título do cargo/curso
+
+4. EXEMPLO DE ESTRUTURA:
+
+NOME COMPLETO DA PESSOA
+E-mail: email@exemplo.com
+Telefone: (XX) XXXXX-XXXX
+Localização: Cidade, Estado
+LinkedIn: linkedin.com/in/perfil
+${photoBase64 ? 'Foto: Anexada' : ''}
+
+
+RESUMO PROFISSIONAL:
+
+Breve descrição da experiência e objetivos profissionais.
+
+
+EXPERIÊNCIA PROFISSIONAL:
+
+Cargo na Empresa (Mês/Ano - Mês/Ano)
+Empresa: Nome da Empresa
+Principais responsabilidades e conquistas. Use verbos de ação e quantifique resultados sempre que possível.
+
+Cargo Anterior na Outra Empresa (Mês/Ano - Mês/Ano)
+Empresa: Nome da Empresa
+Descrição das atividades e resultados alcançados.
+
+
+FORMAÇÃO ACADÊMICA:
+
+Grau - Curso (Mês/Ano - Mês/Ano)
+Instituição: Nome da Universidade
+Localização: Cidade, Estado
+
+
+HABILIDADES TÉCNICAS:
+
+Linguagens de Programação: Lista de linguagens
+Frameworks: Lista de frameworks
+Ferramentas: Lista de ferramentas
+
+
+HABILIDADES INTERPESSOAIS:
+
+Lista de habilidades separadas por vírgula.
+
+
+IDIOMAS:
+
+Português: Nível
+Inglês: Nível
+
+
+5. IMPORTANTE:
+   - Ortografia impecável em português brasileiro
+   - Seja conciso e profissional
    - Use verbos de ação no pretérito para experiências passadas
-   - Quantifique resultados quando possível
-   - Mantenha formatação consistente
-   - Se faltar alguma informação crítica, use placeholders claros como [ADICIONAR TELEFONE]
+   - Quantifique resultados quando possível (Ex: "Aumentou vendas em 30%")
+   - Mantenha formatação consistente em todo o documento
+   - Se faltar informação crítica, use (A PREENCHER)
+   - Não invente informações não fornecidas
    - O currículo deve ter entre 1-2 páginas de conteúdo
-   - Use português brasileiro ou inglês conforme o contexto das informações
 
-5. NÃO INCLUA:
-   - Informações pessoais sensíveis (CPF, RG, data de nascimento)
-   - Foto (será adicionada separadamente se fornecida)
-   - Informações que não foram fornecidas pelo usuário
+6. NÃO INCLUA:
+   - Informações sensíveis (CPF, RG, data de nascimento)
+   - NENHUM símbolo de markdown: # * ** _  __ - + (backtick) > --- === [ ] ( ) |
+   - NENHUM símbolo de lista ou formatação especial
+   - Comentários ou observações adicionais
+   - Informações não fornecidas pelo usuário
 
-Gere APENAS o conteúdo Markdown do currículo, sem comentários adicionais.`;
+LEMBRE-SE: Este currículo será usado em texto puro. NÃO use markdown. Use APENAS texto simples.
+
+Gere APENAS o conteúdo do currículo em texto limpo sem símbolos especiais.`;
 
   const response = await ai.models.generateContent({
     model: "gemini-2.5-pro",
     contents: [{ role: "user", parts: [{ text: prompt }] }],
   });
 
-  let cvMarkdown = response.text || "";
+  let cvText = response.text || "";
   
   // Clean up potential markdown artifacts
-  cvMarkdown = cvMarkdown.trim();
+  cvText = cvText.trim();
+  
+  // Remove markdown code blocks if present
+  cvText = cvText.replace(/```[\s\S]*?```/g, '');
+  cvText = cvText.replace(/`([^`]+)`/g, '$1');
+  
+  // Remove any remaining markdown symbols that might slip through
+  cvText = cvText.replace(/^#{1,6}\s+/gm, ''); // Remove markdown headers
+  cvText = cvText.replace(/\*\*\*([^*]+)\*\*\*/g, '$1'); // Remove bold italic
+  cvText = cvText.replace(/\*\*([^*]+)\*\*/g, '$1'); // Remove bold
+  cvText = cvText.replace(/\*([^*]+)\*/g, '$1'); // Remove italic
+  cvText = cvText.replace(/__([^_]+)__/g, '$1'); // Remove underline bold
+  cvText = cvText.replace(/_([^_]+)_/g, '$1'); // Remove underline italic
+  cvText = cvText.replace(/^[-*+]\s+/gm, ''); // Remove list bullets (-, *, +)
+  cvText = cvText.replace(/^\d+\.\s+/gm, ''); // Remove numbered lists
+  cvText = cvText.replace(/^[=\-]{3,}$/gm, ''); // Remove horizontal rules (---, ===)
+  cvText = cvText.replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1'); // Remove markdown links
+  cvText = cvText.replace(/!\[([^\]]*)\]\([^\)]+\)/g, ''); // Remove markdown images
+  cvText = cvText.replace(/^>\s+/gm, ''); // Remove blockquotes
   
   // Validate that we got a non-empty response
-  if (!cvMarkdown || cvMarkdown.length < 50) {
-    throw new Error("AI failed to generate CV content. Please try again with more detailed information.");
-  }
-  
-  // Add photo placeholder if photo was provided
-  if (photoBase64) {
-    cvMarkdown = `> **Foto do currículo anexada** - A foto foi salva e pode ser inserida manualmente no documento.\n\n---\n\n${cvMarkdown}`;
+  if (!cvText || cvText.length < 50) {
+    throw new Error("Falha ao gerar currículo. Por favor, tente novamente com mais informações.");
   }
 
   const duration = Date.now() - startTime;
-  console.log(`[Gemini] CV generated in ${duration}ms, length: ${cvMarkdown.length} chars`);
+  console.log(`[Gemini] CV generated in ${duration}ms, length: ${cvText.length} chars`);
   
-  return cvMarkdown;
+  return cvText;
 }

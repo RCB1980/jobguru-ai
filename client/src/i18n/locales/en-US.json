@@ -307,7 +307,7 @@
     "previewDescription": "View the generated resume and download it",
     "noPreview": "Fill in your information and click 'Generate Resume' to see the result",
     "downloadButton": "Download Resume",
-    "downloadInfo": "The file will be downloaded in Markdown format (.md), which can be edited in any text editor or converted to PDF.",
+    "downloadInfo": "The file will be downloaded in text format (.txt), ready to edit, print, or convert to PDF.",
     "success": "Resume Generated!",
     "successDesc": "Your resume was created successfully. You can view and download the file now.",
     "error": "Error Generating Resume",

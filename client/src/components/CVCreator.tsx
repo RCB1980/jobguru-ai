@@ -104,11 +104,11 @@ export function CVCreator() {
   const handleDownload = () => {
     if (!generatedCV) return;
 
-    const blob = new Blob([generatedCV.markdown], { type: 'text/markdown' });
+    const blob = new Blob([generatedCV.markdown], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = generatedCV.fileName;
+    a.download = generatedCV.fileName.replace('.md', '.txt');
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -116,7 +116,7 @@ export function CVCreator() {
 
     toast({
       title: t('cvCreator.downloaded'),
-      description: t('cvCreator.downloadedDesc', { fileName: generatedCV.fileName }),
+      description: t('cvCreator.downloadedDesc', { fileName: generatedCV.fileName.replace('.md', '.txt') }),
     });
   };
 
@@ -240,12 +240,12 @@ export function CVCreator() {
               </div>
             ) : (
               <div className="space-y-4">
-                {/* Markdown Preview */}
+                {/* CV Preview */}
                 <div
-                  className="bg-muted/30 p-4 rounded-md border max-h-[400px] overflow-y-auto prose prose-sm max-w-none dark:prose-invert"
+                  className="bg-muted/30 p-6 rounded-md border max-h-[400px] overflow-y-auto"
                   data-testid="div-cv-preview"
                 >
-                  <pre className="whitespace-pre-wrap font-sans text-sm">
+                  <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
                     {generatedCV.markdown}
                   </pre>
                 </div>

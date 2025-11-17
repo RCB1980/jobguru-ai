@@ -307,7 +307,7 @@
     "previewDescription": "Veja o currículo gerado e faça o download",
     "noPreview": "Preencha suas informações e clique em 'Gerar Currículo' para ver o resultado",
     "downloadButton": "Baixar Currículo",
-    "downloadInfo": "O arquivo será baixado em formato Markdown (.md), que pode ser editado em qualquer editor de texto ou convertido para PDF.",
+    "downloadInfo": "O arquivo será baixado em formato texto (.txt), pronto para editar, imprimir ou converter para PDF.",
     "success": "Currículo Gerado!",
     "successDesc": "Seu currículo foi criado com sucesso. Você pode visualizar e baixar o arquivo agora.",
     "error": "Erro ao Gerar Currículo",

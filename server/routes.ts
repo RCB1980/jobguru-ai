@@ -515,7 +515,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Generate filename with timestamp
       const timestamp = new Date().toISOString().split('T')[0];
-      const fileName = `CV_${timestamp}.md`;
+      const fileName = `Curriculo_${timestamp}.txt`;
       
       console.log('[API] CV generated successfully, length:', cvMarkdown.length);
 
