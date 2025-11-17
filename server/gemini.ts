@@ -729,3 +729,80 @@ IMPORTANTE: Seja específico, prático e realista. Priorize habilidades com maio
   
   return result;
 }
+
+/**
+ * Generate a professional CV in Markdown format using Gemini AI
+ */
+export async function generateCVWithAI(
+  userData: string,
+  photoBase64?: string,
+  userEmail?: string
+): Promise<string> {
+  console.log('[Gemini] Generating CV with AI...');
+  const startTime = Date.now();
+
+  const prompt = `Você é um especialista em criação de currículos profissionais. Crie um currículo completo e profissional em formato Markdown baseado nas informações fornecidas pelo usuário.
+
+INFORMAÇÕES DO USUÁRIO:
+${userData}
+
+${userEmail ? `E-mail: ${userEmail}` : ''}
+
+INSTRUÇÕES:
+1. Crie um currículo profissional e bem estruturado em Markdown
+2. Use as seguintes seções (adapte conforme as informações disponíveis):
+   - Nome completo e informações de contato (e-mail, telefone, localização, LinkedIn, GitHub se fornecido)
+   - Resumo Profissional (2-3 frases sobre experiência e objetivos)
+   - Experiência Profissional (com datas, empresa, cargo, responsabilidades)
+   - Formação Acadêmica (com datas, instituição, curso)
+   - Habilidades Técnicas (categorize: linguagens, frameworks, ferramentas)
+   - Habilidades Interpessoais
+   - Certificações (se houver)
+   - Idiomas (se houver)
+   - Projetos Relevantes (se houver)
+
+3. Use formatação Markdown apropriada:
+   - Use # para o nome principal
+   - Use ## para seções principais
+   - Use ### para subseções
+   - Use **negrito** para títulos de cargos e empresas
+   - Use *itálico* para datas
+   - Use listas com - ou * para itens
+   - Use --- para separadores quando necessário
+
+4. IMPORTANTE:
+   - Seja conciso e objetivo
+   - Use verbos de ação no pretérito para experiências passadas
+   - Quantifique resultados quando possível
+   - Mantenha formatação consistente
+   - Se faltar alguma informação crítica, use placeholders claros como [ADICIONAR TELEFONE]
+   - O currículo deve ter entre 1-2 páginas de conteúdo
+   - Use português brasileiro ou inglês conforme o contexto das informações
+
+5. NÃO INCLUA:
+   - Informações pessoais sensíveis (CPF, RG, data de nascimento)
+   - Foto (será adicionada separadamente se fornecida)
+   - Informações que não foram fornecidas pelo usuário
+
+Gere APENAS o conteúdo Markdown do currículo, sem comentários adicionais.`;
+
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-pro",
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+  });
+
+  let cvMarkdown = response.text || "";
+  
+  // Clean up potential markdown artifacts
+  cvMarkdown = cvMarkdown.trim();
+  
+  // Add photo placeholder if photo was provided
+  if (photoBase64) {
+    cvMarkdown = `> **Foto do currículo anexada** - A foto foi salva e pode ser inserida manualmente no documento.\n\n---\n\n${cvMarkdown}`;
+  }
+
+  const duration = Date.now() - startTime;
+  console.log(`[Gemini] CV generated in ${duration}ms, length: ${cvMarkdown.length} chars`);
+  
+  return cvMarkdown;
+}

@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
-import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion, extractLinkedInProfile, generateCareerOutlook, generateSkillRoadmap, generateAnswerSuggestion } from "./gemini";
+import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion, extractLinkedInProfile, generateCareerOutlook, generateSkillRoadmap, generateAnswerSuggestion, generateCVWithAI } from "./gemini";
 import { searchCourses, generateSuggestedOrder } from "./courseService";
 import { searchJobs, calculateMatchScore, transformAdzunaJob } from "./adzuna";
 import {
@@ -11,6 +11,7 @@ import {
   realtimeFeedbackRequestSchema,
   answerSuggestionRequestSchema,
   jobSuggestionsRequestSchema,
+  createCVRequestSchema,
   type GapAnalysisResponse,
   type InterviewHistoryItem,
   type JobSuggestion,
@@ -492,6 +493,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(500).json({ 
         error: "Erro ao buscar vagas", 
+        message: error.message || "Erro desconhecido" 
+      });
+    }
+  });
+
+  // CV Creator Endpoint (Generate professional CV with AI)
+  app.post("/api/create-cv", isAuthenticated, async (req: any, res) => {
+    console.log('[API] /api/create-cv - Request received');
+    try {
+      const validatedData = createCVRequestSchema.parse(req.body);
+      const userId = req.user.claims.sub;
+      const userEmail = req.user.claims.email || "";
+      
+      console.log('[API] Generating CV for user:', userId);
+      console.log('[API] User data length:', validatedData.userData.length);
+      console.log('[API] Has photo:', !!validatedData.photoBase64);
+
+      // Generate CV using Gemini AI
+      const cvMarkdown = await generateCVWithAI(validatedData.userData, validatedData.photoBase64, userEmail);
+      
+      // Generate filename with timestamp
+      const timestamp = new Date().toISOString().split('T')[0];
+      const fileName = `CV_${timestamp}.md`;
+      
+      console.log('[API] CV generated successfully, length:', cvMarkdown.length);
+
+      res.json({
+        markdown: cvMarkdown,
+        fileName,
+      });
+    } catch (error: any) {
+      console.error("[API] CV creation error:", error);
+      res.status(500).json({ 
+        error: "Erro ao criar currículo", 
         message: error.message || "Erro desconhecido" 
       });
     }
