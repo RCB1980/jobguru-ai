@@ -8,9 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Download, FileText, Upload, Loader2, Image as ImageIcon } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { CreateCVResponse } from "@shared/schema";
 
 export function CVCreator() {
   const { t } = useTranslation();
@@ -18,18 +16,45 @@ export function CVCreator() {
   const [userData, setUserData] = useState("");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const [generatedCV, setGeneratedCV] = useState<CreateCVResponse | null>(null);
 
   const createCVMutation = useMutation({
     mutationFn: async (data: { userData: string; photoBase64?: string }) => {
-      const response = await apiRequest("POST", "/api/create-cv", data);
-      return response.json() as Promise<CreateCVResponse>;
+      const response = await fetch("/api/create-cv", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to generate CV");
+      }
+
+      // Get filename from Content-Disposition header
+      const contentDisposition = response.headers.get('Content-Disposition');
+      const fileNameMatch = contentDisposition?.match(/filename="(.+)"/);
+      const fileName = fileNameMatch ? fileNameMatch[1] : `Curriculo_${new Date().toISOString().split('T')[0]}.docx`;
+
+      // Get blob and create download
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      return { fileName };
     },
-    onSuccess: (result: CreateCVResponse) => {
-      setGeneratedCV(result);
+    onSuccess: (result) => {
       toast({
         title: t('cvCreator.success'),
-        description: t('cvCreator.successDesc'),
+        description: t('cvCreator.downloadedDesc', { fileName: result.fileName }),
       });
     },
     onError: (error: any) => {
@@ -101,25 +126,6 @@ export function CVCreator() {
     createCVMutation.mutate({ userData, photoBase64 });
   };
 
-  const handleDownload = () => {
-    if (!generatedCV) return;
-
-    const blob = new Blob([generatedCV.markdown], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = generatedCV.fileName.replace('.md', '.txt');
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-
-    toast({
-      title: t('cvCreator.downloaded'),
-      description: t('cvCreator.downloadedDesc', { fileName: generatedCV.fileName.replace('.md', '.txt') }),
-    });
-  };
-
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
       <div className="mb-8 text-center">
@@ -131,8 +137,7 @@ export function CVCreator() {
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {/* Input Section */}
+      <div className="max-w-3xl mx-auto">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -220,52 +225,11 @@ export function CVCreator() {
                 </>
               )}
             </Button>
-          </CardContent>
-        </Card>
 
-        {/* Preview Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" />
-              {t('cvCreator.previewTitle')}
-            </CardTitle>
-            <CardDescription>{t('cvCreator.previewDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {!generatedCV ? (
-              <div className="flex flex-col items-center justify-center h-[400px] text-center text-muted-foreground">
-                <Upload className="h-16 w-16 mb-4 opacity-50" />
-                <p data-testid="text-no-preview">{t('cvCreator.noPreview')}</p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {/* CV Preview */}
-                <div
-                  className="bg-muted/30 p-6 rounded-md border max-h-[400px] overflow-y-auto"
-                  data-testid="div-cv-preview"
-                >
-                  <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
-                    {generatedCV.markdown}
-                  </pre>
-                </div>
-
-                {/* Download Button */}
-                <Button
-                  onClick={handleDownload}
-                  className="w-full"
-                  data-testid="button-download-cv"
-                >
-                  <Download className="mr-2 h-4 w-4" />
-                  {t('cvCreator.downloadButton')} ({generatedCV.fileName})
-                </Button>
-
-                <Alert>
-                  <FileText className="h-4 w-4" />
-                  <AlertDescription>{t('cvCreator.downloadInfo')}</AlertDescription>
-                </Alert>
-              </div>
-            )}
+            <Alert>
+              <Download className="h-4 w-4" />
+              <AlertDescription>{t('cvCreator.downloadInfo')}</AlertDescription>
+            </Alert>
           </CardContent>
         </Card>
       </div>
