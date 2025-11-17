@@ -796,6 +796,11 @@ Gere APENAS o conteúdo Markdown do currículo, sem comentários adicionais.`;
   // Clean up potential markdown artifacts
   cvMarkdown = cvMarkdown.trim();
   
+  // Validate that we got a non-empty response
+  if (!cvMarkdown || cvMarkdown.length < 50) {
+    throw new Error("AI failed to generate CV content. Please try again with more detailed information.");
+  }
+  
   // Add photo placeholder if photo was provided
   if (photoBase64) {
     cvMarkdown = `> **Foto do currículo anexada** - A foto foi salva e pode ser inserida manualmente no documento.\n\n---\n\n${cvMarkdown}`;
