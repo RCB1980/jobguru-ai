@@ -422,12 +422,12 @@ DIRETRIZES:
 
 IMPORTANTE: Retorne APENAS a sugestão prática, sem introduções. Máxima brevidade mantendo qualidade e especificidade.`;
 
-  console.log(`[Gemini] Generating copilot suggestion for role: ${targetRole}`);
+  console.log(`[Gemini] Generating copilot suggestion for role: ${targetRole} using Flash model for speed`);
   const startTime = Date.now();
 
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-pro",
+      model: "gemini-1.5-flash",
       contents: [{ role: "user", parts: [{ text: prompt }] }],
     });
 
