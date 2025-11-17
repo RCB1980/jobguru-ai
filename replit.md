@@ -45,7 +45,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Real-time Interview Copilot
 - **Functionality:** Live audio capture (Web Speech API), continuous speech recognition, silence detection to identify questions.
-- **AI Integration:** Gemini 1.5 Flash for ultra-fast response suggestions (optimized for real-time performance).
+- **AI Integration:** Gemini 2.5 Pro for instant response suggestions.
 - **Controls:** Start, Pause, Resume, End Session.
 - **Technical:** `RealtimeCopilot.tsx` component, `generateCopilotSuggestion()` backend function with STAR methodology.
 
@@ -60,8 +60,7 @@ Preferred communication style: Simple, everyday language.
 ## External Dependencies
 
 ### AI Services
-- **Google Gemini 2.5 Pro**: Primary LLM for gap analysis, career outlook, skill roadmap, interview simulation, and answer suggestions.
-- **Google Gemini 1.5 Flash**: Ultra-fast model for real-time copilot suggestions (optimized for speed).
+- **Google Gemini 2.5 Pro**: Primary LLM for all AI features (gap analysis, career outlook, skill roadmap, interview simulation, real-time copilot).
 - **Course Recommendation System**: Aggregates courses from 12 educational platforms (Coursera, Udemy, Alura, etc.) with intelligent platform selection and rich metadata.
 - **Replit's AI Integrations service**: Proxy for Gemini API.
 
