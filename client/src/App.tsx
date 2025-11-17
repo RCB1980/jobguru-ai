@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import Home from "@/pages/Home";
 import Landing from "@/pages/Landing";
 import NotFound from "@/pages/not-found";
+import { CVCreator } from "@/components/CVCreator";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -28,6 +29,9 @@ function Router() {
   // Render appropriate routes based on auth state
   return (
     <Switch>
+      <Route path="/create-cv">
+        {isAuthenticated ? <CVCreator /> : <Landing />}
+      </Route>
       <Route path="/">
         {isAuthenticated ? <Home /> : <Landing />}
       </Route>

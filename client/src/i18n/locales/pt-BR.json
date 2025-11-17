@@ -286,5 +286,32 @@
     "previousPage": "Anterior",
     "nextPage": "Próxima",
     "pageInfo": "Página {{page}} de {{total}}"
+  },
+  "cvCreator": {
+    "title": "Criar Currículo Profissional",
+    "subtitle": "Gere um currículo profissional em formato editável usando IA",
+    "inputTitle": "Suas Informações",
+    "inputDescription": "Digite seus dados profissionais e pessoais",
+    "userDataLabel": "Informações Profissionais",
+    "userDataPlaceholder": "Descreva suas informações profissionais:\n\nNome completo:\nE-mail:\nTelefone:\nLocalização (cidade/estado):\nLinkedIn ou GitHub (se tiver):\n\nResumo profissional (quem você é, o que faz):\n\nExperiência profissional:\n- Empresa 1 (período): Cargo e principais responsabilidades\n- Empresa 2 (período): Cargo e principais responsabilidades\n\nFormação acadêmica:\n- Instituição (período): Curso\n\nHabilidades técnicas:\n- Linguagens de programação:\n- Frameworks e tecnologias:\n- Ferramentas:\n\nHabilidades interpessoais:\n\nCertificações (se houver):\n\nIdiomas:\n\nProjetos relevantes (se houver):",
+    "minCharacters": "mínimo 50 caracteres",
+    "photoLabel": "Foto (Opcional)",
+    "photoInfo": "A foto será salva junto com o currículo, mas você precisará inseri-la manualmente no documento final.",
+    "invalidPhotoType": "Tipo de arquivo inválido. Use JPG, PNG ou WEBP.",
+    "photoTooLarge": "Foto muito grande. Tamanho máximo: 5MB",
+    "notEnoughData": "Digite mais informações sobre você (mínimo 50 caracteres)",
+    "generateButton": "Gerar Currículo",
+    "generating": "Gerando...",
+    "previewTitle": "Visualização do Currículo",
+    "previewDescription": "Veja o currículo gerado e faça o download",
+    "noPreview": "Preencha suas informações e clique em 'Gerar Currículo' para ver o resultado",
+    "downloadButton": "Baixar Currículo",
+    "downloadInfo": "O arquivo será baixado em formato Markdown (.md), que pode ser editado em qualquer editor de texto ou convertido para PDF.",
+    "success": "Currículo Gerado!",
+    "successDesc": "Seu currículo foi criado com sucesso. Você pode visualizar e baixar o arquivo agora.",
+    "error": "Erro ao Gerar Currículo",
+    "errorDesc": "Ocorreu um erro ao gerar seu currículo. Tente novamente.",
+    "downloaded": "Download Concluído",
+    "downloadedDesc": "Arquivo {{fileName}} foi baixado com sucesso!"
   }
 }

@@ -286,5 +286,32 @@
     "previousPage": "Previous",
     "nextPage": "Next",
     "pageInfo": "Page {{page}} of {{total}}"
+  },
+  "cvCreator": {
+    "title": "Create Professional Resume",
+    "subtitle": "Generate a professional resume in editable format using AI",
+    "inputTitle": "Your Information",
+    "inputDescription": "Enter your professional and personal data",
+    "userDataLabel": "Professional Information",
+    "userDataPlaceholder": "Describe your professional information:\n\nFull name:\nEmail:\nPhone:\nLocation (city/state):\nLinkedIn or GitHub (if available):\n\nProfessional summary (who you are, what you do):\n\nWork experience:\n- Company 1 (period): Position and main responsibilities\n- Company 2 (period): Position and main responsibilities\n\nEducation:\n- Institution (period): Degree\n\nTechnical skills:\n- Programming languages:\n- Frameworks and technologies:\n- Tools:\n\nSoft skills:\n\nCertifications (if any):\n\nLanguages:\n\nRelevant projects (if any):",
+    "minCharacters": "minimum 50 characters",
+    "photoLabel": "Photo (Optional)",
+    "photoInfo": "The photo will be saved with the resume, but you'll need to insert it manually in the final document.",
+    "invalidPhotoType": "Invalid file type. Use JPG, PNG or WEBP.",
+    "photoTooLarge": "Photo too large. Maximum size: 5MB",
+    "notEnoughData": "Enter more information about yourself (minimum 50 characters)",
+    "generateButton": "Generate Resume",
+    "generating": "Generating...",
+    "previewTitle": "Resume Preview",
+    "previewDescription": "View the generated resume and download it",
+    "noPreview": "Fill in your information and click 'Generate Resume' to see the result",
+    "downloadButton": "Download Resume",
+    "downloadInfo": "The file will be downloaded in Markdown format (.md), which can be edited in any text editor or converted to PDF.",
+    "success": "Resume Generated!",
+    "successDesc": "Your resume was created successfully. You can view and download the file now.",
+    "error": "Error Generating Resume",
+    "errorDesc": "An error occurred while generating your resume. Please try again.",
+    "downloaded": "Download Complete",
+    "downloadedDesc": "File {{fileName}} was downloaded successfully!"
   }
 }
