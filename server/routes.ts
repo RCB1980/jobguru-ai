@@ -498,7 +498,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // CV Creator Endpoint (Generate professional CV with AI)
+  // Generate CV text only (for preview)
+  app.post("/api/generate-cv", isAuthenticated, async (req: any, res) => {
+    console.log('[API] /api/generate-cv - Request received');
+    try {
+      const validatedData = createCVRequestSchema.parse(req.body);
+      const userId = req.user.claims.sub;
+      const userEmail = req.user.claims.email || "";
+      
+      console.log('[API] Generating CV text for user:', userId);
+      console.log('[API] User data length:', validatedData.userData.length);
+
+      // Generate CV text using Gemini AI
+      const cvText = await generateCVWithAI(validatedData.userData, validatedData.photoBase64, userEmail);
+      
+      console.log('[API] CV text generated, length:', cvText.length);
+      
+      // Return as plain text
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.send(cvText);
+    } catch (error: any) {
+      console.error("[API] Generate CV text error:", error);
+      res.status(500).json({ 
+        error: "Erro ao gerar currículo", 
+        message: error.message || "Erro desconhecido" 
+      });
+    }
+  });
+
+  // CV Creator Endpoint (Generate professional CV with AI in .docx format)
   app.post("/api/create-cv", isAuthenticated, async (req: any, res) => {
     console.log('[API] /api/create-cv - Request received');
     try {

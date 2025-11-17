@@ -1,21 +1,26 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Download, FileText, Upload, Loader2, Image as ImageIcon } from "lucide-react";
+import { Download, FileText, Upload, Loader2, Image as ImageIcon, ClipboardCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export function CVCreator() {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [userData, setUserData] = useState("");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [generatedCV, setGeneratedCV] = useState<string>("");
+  const [currentBlobUrl, setCurrentBlobUrl] = useState<string | null>(null);
 
   const createCVMutation = useMutation({
     mutationFn: async (data: { userData: string; photoBase64?: string }) => {
@@ -40,21 +45,21 @@ export function CVCreator() {
 
       // Get blob and create download
       const blob = await response.blob();
+      
+      // Revoke previous blob URL if exists
+      if (currentBlobUrl) {
+        URL.revokeObjectURL(currentBlobUrl);
+      }
+      
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      return { fileName };
+      setCurrentBlobUrl(url);
+      
+      return { fileName, blobUrl: url };
     },
     onSuccess: (result) => {
       toast({
         title: t('cvCreator.success'),
-        description: t('cvCreator.downloadedDesc', { fileName: result.fileName }),
+        description: t('cvCreator.generatedSuccess'),
       });
     },
     onError: (error: any) => {
@@ -123,11 +128,79 @@ export function CVCreator() {
       });
     }
 
+    // First generate the CV text for preview
+    try {
+      const response = await fetch("/api/generate-cv", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({ userData }),
+      });
+
+      if (response.ok) {
+        const cvText = await response.text();
+        setGeneratedCV(cvText);
+      } else {
+        // Clear preview on error
+        setGeneratedCV("");
+        const error = await response.json();
+        toast({
+          title: t('cvCreator.error'),
+          description: error.message || t('cvCreator.errorDesc'),
+          variant: "destructive",
+        });
+        return;
+      }
+    } catch (error: any) {
+      setGeneratedCV("");
+      toast({
+        title: t('cvCreator.error'),
+        description: error.message || t('cvCreator.errorDesc'),
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Then generate the .docx file
     createCVMutation.mutate({ userData, photoBase64 });
   };
 
+  const handleDownload = () => {
+    if (createCVMutation.data?.blobUrl) {
+      const a = document.createElement('a');
+      a.href = createCVMutation.data.blobUrl;
+      a.download = createCVMutation.data.fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      
+      toast({
+        title: t('cvCreator.success'),
+        description: t('cvCreator.downloadedDesc', { fileName: createCVMutation.data.fileName }),
+      });
+      
+      // Revoke blob URL after download to free memory
+      setTimeout(() => {
+        if (createCVMutation.data?.blobUrl) {
+          URL.revokeObjectURL(createCVMutation.data.blobUrl);
+          setCurrentBlobUrl(null);
+        }
+      }, 100);
+    }
+  };
+
+  const handleEvaluate = () => {
+    if (generatedCV) {
+      // Store CV in sessionStorage to pass to gap analysis
+      sessionStorage.setItem('cvForAnalysis', generatedCV);
+      setLocation('/');
+    }
+  };
+
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
+    <div className="container mx-auto px-4 py-8 max-w-7xl">
       <div className="mb-8 text-center">
         <h1 className="text-4xl font-bold mb-2" data-testid="title-cv-creator">
           {t('cvCreator.title')}
@@ -137,101 +210,155 @@ export function CVCreator() {
         </p>
       </div>
 
-      <div className="max-w-3xl mx-auto">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" />
-              {t('cvCreator.inputTitle')}
-            </CardTitle>
-            <CardDescription>{t('cvCreator.inputDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* User Data Input */}
-            <div className="space-y-2">
-              <Label htmlFor="userData">{t('cvCreator.userDataLabel')}</Label>
-              <Textarea
-                id="userData"
-                data-testid="input-user-data"
-                placeholder={t('cvCreator.userDataPlaceholder')}
-                value={userData}
-                onChange={(e) => setUserData(e.target.value)}
-                className="min-h-[300px] resize-none"
-              />
-              <p className="text-sm text-muted-foreground">
-                {userData.length} / {t('cvCreator.minCharacters')}
-              </p>
-            </div>
-
-            {/* Photo Upload */}
-            <div className="space-y-2">
-              <Label htmlFor="photo">{t('cvCreator.photoLabel')}</Label>
-              <div className="flex items-center gap-2">
-                <Input
-                  id="photo"
-                  data-testid="input-photo"
-                  type="file"
-                  accept="image/jpeg,image/jpg,image/png,image/webp"
-                  onChange={handlePhotoUpload}
-                  className="cursor-pointer"
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Left Column: Input Form */}
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                {t('cvCreator.inputTitle')}
+              </CardTitle>
+              <CardDescription>{t('cvCreator.inputDescription')}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* User Data Input */}
+              <div className="space-y-2">
+                <Label htmlFor="userData">{t('cvCreator.userDataLabel')}</Label>
+                <Textarea
+                  id="userData"
+                  data-testid="input-user-data"
+                  placeholder={t('cvCreator.userDataPlaceholder')}
+                  value={userData}
+                  onChange={(e) => setUserData(e.target.value)}
+                  className="min-h-[300px] resize-none"
                 />
+                <p className="text-sm text-muted-foreground">
+                  {userData.length} / {t('cvCreator.minCharacters')}
+                </p>
+              </div>
+
+              {/* Photo Upload */}
+              <div className="space-y-2">
+                <Label htmlFor="photo">{t('cvCreator.photoLabel')}</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="photo"
+                    data-testid="input-photo"
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                    onChange={handlePhotoUpload}
+                    className="cursor-pointer"
+                  />
+                  {photoPreview && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setPhotoFile(null);
+                        setPhotoPreview(null);
+                      }}
+                      data-testid="button-remove-photo"
+                    >
+                      {t('common.delete')}
+                    </Button>
+                  )}
+                </div>
                 {photoPreview && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setPhotoFile(null);
-                      setPhotoPreview(null);
-                    }}
-                    data-testid="button-remove-photo"
-                  >
-                    {t('common.delete')}
-                  </Button>
+                  <div className="mt-2">
+                    <img
+                      src={photoPreview}
+                      alt="Preview"
+                      data-testid="img-photo-preview"
+                      className="w-32 h-32 object-cover rounded-md border"
+                    />
+                  </div>
                 )}
               </div>
-              {photoPreview && (
-                <div className="mt-2">
-                  <img
-                    src={photoPreview}
-                    alt="Preview"
-                    data-testid="img-photo-preview"
-                    className="w-32 h-32 object-cover rounded-md border"
-                  />
+
+              <Alert>
+                <ImageIcon className="h-4 w-4" />
+                <AlertDescription>{t('cvCreator.photoInfo')}</AlertDescription>
+              </Alert>
+
+              {/* Generate Button */}
+              <Button
+                onClick={handleGenerate}
+                disabled={createCVMutation.isPending || userData.length < 50}
+                className="w-full"
+                data-testid="button-generate-cv"
+              >
+                {createCVMutation.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {t('cvCreator.generating')}
+                  </>
+                ) : (
+                  <>
+                    <FileText className="mr-2 h-4 w-4" />
+                    {t('cvCreator.generateButton')}
+                  </>
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right Column: Preview & Actions */}
+        <div className="space-y-6">
+          <Card className="h-full flex flex-col">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                {t('cvCreator.previewTitle')}
+              </CardTitle>
+              <CardDescription>{t('cvCreator.previewDescription')}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-1 flex flex-col space-y-4">
+              {/* Preview Area */}
+              <ScrollArea className="flex-1 min-h-[400px] border rounded-md p-4 bg-muted/30">
+                {generatedCV ? (
+                  <div className="whitespace-pre-wrap text-sm" data-testid="text-cv-preview">
+                    {generatedCV}
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center h-full text-muted-foreground" data-testid="text-no-preview">
+                    <p>{t('cvCreator.noPreview')}</p>
+                  </div>
+                )}
+              </ScrollArea>
+
+              {/* Action Buttons */}
+              {createCVMutation.isSuccess && generatedCV && (
+                <div className="space-y-3">
+                  <Button
+                    onClick={handleDownload}
+                    className="w-full"
+                    data-testid="button-download-cv"
+                  >
+                    <Download className="mr-2 h-4 w-4" />
+                    {t('cvCreator.downloadButton')}
+                  </Button>
+
+                  <Button
+                    onClick={handleEvaluate}
+                    variant="outline"
+                    className="w-full"
+                    data-testid="button-evaluate-cv"
+                  >
+                    <ClipboardCheck className="mr-2 h-4 w-4" />
+                    {t('cvCreator.evaluateButton')}
+                  </Button>
+
+                  <Alert>
+                    <Download className="h-4 w-4" />
+                    <AlertDescription>{t('cvCreator.downloadInfo')}</AlertDescription>
+                  </Alert>
                 </div>
               )}
-            </div>
-
-            <Alert>
-              <ImageIcon className="h-4 w-4" />
-              <AlertDescription>{t('cvCreator.photoInfo')}</AlertDescription>
-            </Alert>
-
-            {/* Generate Button */}
-            <Button
-              onClick={handleGenerate}
-              disabled={createCVMutation.isPending || userData.length < 50}
-              className="w-full"
-              data-testid="button-generate-cv"
-            >
-              {createCVMutation.isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {t('cvCreator.generating')}
-                </>
-              ) : (
-                <>
-                  <FileText className="mr-2 h-4 w-4" />
-                  {t('cvCreator.generateButton')}
-                </>
-              )}
-            </Button>
-
-            <Alert>
-              <Download className="h-4 w-4" />
-              <AlertDescription>{t('cvCreator.downloadInfo')}</AlertDescription>
-            </Alert>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

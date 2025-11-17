@@ -9,7 +9,7 @@ Preferred communication style: Simple, everyday language.
 ## System Architecture
 
 ### UI/UX Decisions
-The frontend uses React 18+ with TypeScript, built with Vite. Styling is managed with shadcn/ui (New York style) and Tailwind CSS 3+, utilizing CSS variables for theming. Typography uses Google Fonts (Inter, Space Grotesh). The UI includes a professional dual-panel layout for the CV Creator, with live previews and consistent bilingual support across all components.
+The frontend uses React 18+ with TypeScript, built with Vite. Styling is managed with shadcn/ui (New York style) and Tailwind CSS 3+, utilizing CSS variables for theming. Typography uses Google Fonts (Inter, Space Grotesh). The UI includes a professional two-column layout for the CV Creator with real-time preview, action buttons for download and evaluation, and consistent bilingual support across all components. The interface uses a responsive grid system with form inputs on the left and CV preview with actions on the right.
 
 ### Technical Implementations
 - **Frontend:** Employs Wouter for client-side routing, TanStack Query v5 for server state management, and React Hook Form with Zod for form validation. Authentication is managed via a `useAuth` hook.
@@ -19,7 +19,16 @@ The frontend uses React 18+ with TypeScript, built with Vite. Styling is managed
 - **Authentication & Authorization:** Supports Replit OIDC Auth and LinkedIn OAuth 2.0 (Passport.js). Session management is PostgreSQL-backed using `connect-pg-simple`, with `isAuthenticated` middleware for API route protection.
 - **Real-time Interview Copilot:** Utilizes Web Speech API for live audio capture and continuous speech recognition. Gemini 2.5 Pro provides instant response suggestions, with optimized prompt design for concise, actionable feedback.
 - **Job Search Integration:** Integrates with the Adzuna API for global job searches across 16 countries, matching jobs based on CV profiles and location filtering, and providing relevance scores.
-- **AI-Powered CV Creator:** Generates professional CVs in clean text format (.txt) using Gemini 2.5 Pro. Features include zero markdown symbols, proper capitalization, professional spacing, structured sections, and bilingual support. Advanced post-processing removes all markdown artifacts (#, *, **, _, --, >, [], etc.). Placeholders use parentheses (A PREENCHER) to maintain clean text format.
+- **AI-Powered CV Creator:** Two-column interface with form inputs (left) and real-time preview (right). Generates professional CVs in Word (.docx) format using Gemini 2.5 Pro with automatic photo embedding. Features include:
+  - Dual-endpoint architecture: `/api/generate-cv` for text preview, `/api/create-cv` for .docx generation
+  - Real-time preview in ScrollArea with formatted text display
+  - Intelligent text formatting: mixed-case name detection, section headers (ALL CAPS:), subsections with dates, field labels (Key: Value)
+  - Download button for .docx file with automatic blob URL cleanup
+  - "Evaluate Resume" button that stores CV in sessionStorage and redirects to home for gap analysis
+  - Photo validation and embedding (120x120 dimensions) with graceful error handling
+  - Advanced markdown removal and post-processing for clean professional formatting
+  - Memory management: blob URL revocation after download to prevent leaks
+  - Error handling: clear preview state and user notification on API failures
 
 ### System Design Choices
 The system is designed for high performance through parallel AI execution and optimized prompts. It features comprehensive error handling, robust authentication mechanisms, and a multilingual interface with automatic language detection and manual switching. The modular architecture facilitates scalability and maintainability.
