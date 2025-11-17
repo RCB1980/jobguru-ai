@@ -49,6 +49,14 @@ Preferred communication style: Simple, everyday language.
 - **Controls:** Start, Pause, Resume, End Session.
 - **Technical:** `RealtimeCopilot.tsx` component, `generateCopilotSuggestion()` backend function with STAR methodology.
 
+### Job Search Integration
+- **Service:** Adzuna API integration for global job search (16 countries: BR, US, UK, CA, AU, DE, FR, IN, IT, AT, NL, NZ, PL, RU, SG, ZA).
+- **Endpoint:** `POST /api/job-suggestions` searches jobs based on CV profile with location filtering (city/state/country/remote/global).
+- **Match Scoring:** Keyword-based algorithm calculates relevance scores based on skills and experience from CV analysis.
+- **Frontend:** `JobSuggestions.tsx` component with pagination, location filters, and bilingual support.
+- **Integration:** Automatic job suggestions triggered after gap analysis completion via `onAnalysisComplete` callback.
+- **API Keys:** Requires `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` from https://developer.adzuna.com (free tier, unlimited calls).
+
 ## External Dependencies
 
 ### AI Services
@@ -154,3 +162,24 @@ Preferred communication style: Simple, everyday language.
     - More concise, actionable suggestions for users
     - Quality preserved through targeted directives per question type
   - **Result:** Optimized speed-quality balance for real-time interview assistance
+- ✅ **Job Search Integration (Adzuna API):**
+  - **Implementation:** Full integration with Adzuna API for global job search
+  - **Coverage:** 16 countries supported (BR, US, UK, CA, AU, DE, FR, IN, IT, AT, NL, NZ, PL, RU, SG, ZA)
+  - **Backend Components:**
+    - `server/adzuna.ts` service with `searchJobs()`, `calculateMatchScore()`, country validation
+    - `POST /api/job-suggestions` endpoint with request validation and error handling
+    - Match scoring algorithm based on keywords from CV skills and experience
+    - Location filtering: city/state/country-specific, remote-only, or worldwide search
+  - **Frontend Components:**
+    - `JobSuggestions.tsx` with pagination, location filters, job cards
+    - New "Jobs" tab in Home.tsx (appears after gap analysis completion)
+    - `onAnalysisComplete` callback in `GapAnalysis.tsx` triggers job suggestions
+  - **Bilingual Support:**
+    - Complete translations in PT-BR and EN-US for all job search UI
+    - Translation keys: `jobs.searchTitle`, `jobs.resultsFound`, `jobs.applyButton`, etc.
+  - **User Experience:**
+    - Automatic job suggestions after CV analysis
+    - Manual search with role and location filters
+    - Match scores displayed for relevance ranking
+    - Direct application links to Adzuna job pages
+  - **API Configuration:** Requires `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` environment variables (free tier from https://developer.adzuna.com)
