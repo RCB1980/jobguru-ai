@@ -278,3 +278,20 @@ export const jobSuggestionsResponseSchema = z.object({
 export type JobSuggestion = z.infer<typeof jobSuggestionSchema>;
 export type JobSuggestionsRequest = z.infer<typeof jobSuggestionsRequestSchema>;
 export type JobSuggestionsResponse = z.infer<typeof jobSuggestionsResponseSchema>;
+
+// ============================================================================
+// CV CREATOR SCHEMAS
+// ============================================================================
+
+export const createCVRequestSchema = z.object({
+  userData: z.string().min(50, "Please provide more information about yourself (minimum 50 characters)"),
+  photoBase64: z.string().optional(), // Optional base64 encoded photo
+});
+
+export const createCVResponseSchema = z.object({
+  markdown: z.string(),
+  fileName: z.string(),
+});
+
+export type CreateCVRequest = z.infer<typeof createCVRequestSchema>;
+export type CreateCVResponse = z.infer<typeof createCVResponseSchema>;
