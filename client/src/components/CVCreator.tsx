@@ -220,10 +220,10 @@ export function CVCreator() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-16rem)]">
         {/* Left Column: Input Form */}
-        <div className="space-y-6">
-          <Card>
+        <div className="h-full">
+          <Card className="h-full flex flex-col">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
@@ -231,7 +231,7 @@ export function CVCreator() {
               </CardTitle>
               <CardDescription>{t('cvCreator.inputDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 flex-1 overflow-y-auto">
               {/* User Data Input */}
               <div className="space-y-2">
                 <Label htmlFor="userData">{t('cvCreator.userDataLabel')}</Label>
@@ -315,8 +315,8 @@ export function CVCreator() {
         </div>
 
         {/* Right Column: Preview & Actions */}
-        <div>
-          <Card className="h-[calc(100vh-12rem)]">
+        <div className="h-full">
+          <Card className="h-full flex flex-col">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
@@ -324,10 +324,10 @@ export function CVCreator() {
               </CardTitle>
               <CardDescription>{t('cvCreator.previewDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="h-[calc(100%-5rem)] p-0">
+            <CardContent className="flex-1 p-0 overflow-hidden">
               <ResizablePanelGroup direction="vertical" className="h-full">
                 {/* Preview Panel */}
-                <ResizablePanel defaultSize={52} minSize={30}>
+                <ResizablePanel defaultSize={65} minSize={40}>
                   <div className="h-full px-6 py-4">
                     <ScrollArea className="h-full border rounded-md p-4 bg-muted/30">
                       {generatedCV ? (
@@ -347,8 +347,8 @@ export function CVCreator() {
                 <ResizableHandle withHandle />
 
                 {/* Action Buttons Panel */}
-                <ResizablePanel defaultSize={48} minSize={40}>
-                  <div className="h-full px-6 py-6 flex flex-col justify-start">
+                <ResizablePanel defaultSize={35} minSize={25}>
+                  <div className="h-full px-6 py-6 flex flex-col justify-center">
                     {generatedCV ? (
                       <div className="space-y-3">
                         <Button
