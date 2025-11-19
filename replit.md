@@ -22,9 +22,9 @@ The frontend uses React 18+ with TypeScript, built with Vite. Styling is managed
 - **AI-Powered CV Creator:** Two-column interface with form inputs (left) and resizable preview panel (right). Generates professional CVs in Word (.docx) format using Gemini 2.5 Pro with automatic photo embedding. Features include:
   - Dual-endpoint architecture: `/api/generate-cv` for text preview, `/api/create-cv` for .docx generation
   - Resizable panel layout using ResizablePanelGroup (vertical direction)
-    - Top panel (default 60%, min 30%): CV preview in ScrollArea with formatted text
+    - Top panel (default 52%, min 30%): CV preview in ScrollArea with formatted text
     - Draggable ResizableHandle: Visual separator allowing user to adjust panel sizes
-    - Bottom panel (default 40%, min 25%): Fixed action buttons area (no scrollbar, no cut-off)
+    - Bottom panel (default 48%, min 40%): Fixed action buttons area (no scrollbar, no cut-off)
   - Instant visual feedback: Generate button shows loading spinner immediately when clicked (before async operations)
   - Intelligent text formatting: mixed-case name detection, section headers (ALL CAPS:), subsections with dates, field labels (Key: Value)
   - Download button: Shows "Generating..." state while .docx is being created, then enables download when ready
