@@ -327,7 +327,7 @@ export function CVCreator() {
             <CardContent className="h-[calc(100%-5rem)] p-0">
               <ResizablePanelGroup direction="vertical" className="h-full">
                 {/* Preview Panel */}
-                <ResizablePanel defaultSize={70} minSize={30}>
+                <ResizablePanel defaultSize={60} minSize={30}>
                   <div className="h-full px-6 py-4">
                     <ScrollArea className="h-full border rounded-md p-4 bg-muted/30">
                       {generatedCV ? (
@@ -347,10 +347,10 @@ export function CVCreator() {
                 <ResizableHandle withHandle />
 
                 {/* Action Buttons Panel */}
-                <ResizablePanel defaultSize={30} minSize={20}>
-                  <div className="h-full px-6 py-8 overflow-y-auto">
+                <ResizablePanel defaultSize={40} minSize={25}>
+                  <div className="h-full px-6 py-6 flex flex-col justify-start">
                     {generatedCV ? (
-                      <div className="space-y-3 pt-4">
+                      <div className="space-y-3">
                         <Button
                           onClick={handleDownload}
                           disabled={!createCVMutation.isSuccess}
