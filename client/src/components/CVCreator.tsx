@@ -222,8 +222,8 @@ export function CVCreator() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Column: Input Form */}
-        <div>
-          <Card className="h-[calc(100vh-12rem)]">
+        <div className="space-y-6">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
@@ -231,9 +231,9 @@ export function CVCreator() {
               </CardTitle>
               <CardDescription>{t('cvCreator.inputDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="h-[calc(100%-5rem)] flex flex-col gap-4">
-              {/* User Data Input - Takes most space */}
-              <div className="flex-1 flex flex-col space-y-2">
+            <CardContent className="space-y-4">
+              {/* User Data Input */}
+              <div className="space-y-2">
                 <Label htmlFor="userData">{t('cvCreator.userDataLabel')}</Label>
                 <Textarea
                   id="userData"
@@ -241,7 +241,7 @@ export function CVCreator() {
                   placeholder={t('cvCreator.userDataPlaceholder')}
                   value={userData}
                   onChange={(e) => setUserData(e.target.value)}
-                  className="flex-1 resize-none"
+                  className="min-h-[300px] resize-none"
                 />
                 <p className="text-sm text-muted-foreground">
                   {userData.length} / {t('cvCreator.minCharacters')}
