@@ -222,113 +222,109 @@ export function CVCreator() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Left Column: Input Form */}
-        <div>
-          <Card className="h-[calc(100vh-12rem)] flex flex-col">
-            <CardHeader className="flex-shrink-0">
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
                 {t('cvCreator.inputTitle')}
               </CardTitle>
               <CardDescription>{t('cvCreator.inputDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="flex-1 overflow-hidden p-0">
-              <ScrollArea className="h-full px-6">
-                <div className="space-y-4 py-4">
-                  {/* User Data Input */}
-                  <div className="space-y-2">
-                    <Label htmlFor="userData">{t('cvCreator.userDataLabel')}</Label>
-                    <Textarea
-                      id="userData"
-                      data-testid="input-user-data"
-                      placeholder={t('cvCreator.userDataPlaceholder')}
-                      value={userData}
-                      onChange={(e) => setUserData(e.target.value)}
-                      className="min-h-[300px] resize-none"
-                    />
-                    <p className="text-sm text-muted-foreground">
-                      {userData.length} / {t('cvCreator.minCharacters')}
-                    </p>
-                  </div>
+            <CardContent className="space-y-4">
+              {/* User Data Input */}
+              <div className="space-y-2">
+                <Label htmlFor="userData">{t('cvCreator.userDataLabel')}</Label>
+                <Textarea
+                  id="userData"
+                  data-testid="input-user-data"
+                  placeholder={t('cvCreator.userDataPlaceholder')}
+                  value={userData}
+                  onChange={(e) => setUserData(e.target.value)}
+                  className="min-h-[300px] resize-none"
+                />
+                <p className="text-sm text-muted-foreground">
+                  {userData.length} / {t('cvCreator.minCharacters')}
+                </p>
+              </div>
 
-                  {/* Photo Upload */}
-                  <div className="space-y-2">
-                    <Label htmlFor="photo">{t('cvCreator.photoLabel')}</Label>
-                    <div className="flex items-center gap-2">
-                      <Input
-                        id="photo"
-                        data-testid="input-photo"
-                        type="file"
-                        accept="image/jpeg,image/jpg,image/png,image/webp"
-                        onChange={handlePhotoUpload}
-                        className="cursor-pointer"
-                      />
-                      {photoPreview && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setPhotoFile(null);
-                            setPhotoPreview(null);
-                          }}
-                          data-testid="button-remove-photo"
-                        >
-                          {t('common.delete')}
-                        </Button>
-                      )}
-                    </div>
-                    {photoPreview && (
-                      <div className="mt-2">
-                        <img
-                          src={photoPreview}
-                          alt="Preview"
-                          data-testid="img-photo-preview"
-                          className="w-32 h-32 object-cover rounded-md border"
-                        />
-                      </div>
-                    )}
-                  </div>
-
-                  <Alert>
-                    <ImageIcon className="h-4 w-4" />
-                    <AlertDescription>{t('cvCreator.photoInfo')}</AlertDescription>
-                  </Alert>
-
-                  {/* Generate Button */}
-                  <Button
-                    onClick={handleGenerate}
-                    disabled={isGenerating || userData.length < 50}
-                    className="w-full"
-                    data-testid="button-generate-cv"
-                  >
-                    {isGenerating ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {t('cvCreator.generating')}
-                      </>
-                    ) : (
-                      <>
-                        <FileText className="mr-2 h-4 w-4" />
-                        {t('cvCreator.generateButton')}
-                      </>
-                    )}
-                  </Button>
+              {/* Photo Upload */}
+              <div className="space-y-2">
+                <Label htmlFor="photo">{t('cvCreator.photoLabel')}</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="photo"
+                    data-testid="input-photo"
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                    onChange={handlePhotoUpload}
+                    className="cursor-pointer"
+                  />
+                  {photoPreview && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setPhotoFile(null);
+                        setPhotoPreview(null);
+                      }}
+                      data-testid="button-remove-photo"
+                    >
+                      {t('common.delete')}
+                    </Button>
+                  )}
                 </div>
-              </ScrollArea>
+                {photoPreview && (
+                  <div className="mt-2">
+                    <img
+                      src={photoPreview}
+                      alt="Preview"
+                      data-testid="img-photo-preview"
+                      className="w-32 h-32 object-cover rounded-md border"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <Alert>
+                <ImageIcon className="h-4 w-4" />
+                <AlertDescription>{t('cvCreator.photoInfo')}</AlertDescription>
+              </Alert>
+
+              {/* Generate Button */}
+              <Button
+                onClick={handleGenerate}
+                disabled={isGenerating || userData.length < 50}
+                className="w-full"
+                data-testid="button-generate-cv"
+              >
+                {isGenerating ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {t('cvCreator.generating')}
+                  </>
+                ) : (
+                  <>
+                    <FileText className="mr-2 h-4 w-4" />
+                    {t('cvCreator.generateButton')}
+                  </>
+                )}
+              </Button>
             </CardContent>
           </Card>
         </div>
 
         {/* Right Column: Preview & Actions */}
         <div>
-          <Card className="h-[calc(100vh-12rem)] flex flex-col">
-            <CardHeader className="flex-shrink-0">
+          <Card className="h-[calc(100vh-12rem)]">
+            <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
                 {t('cvCreator.previewTitle')}
               </CardTitle>
               <CardDescription>{t('cvCreator.previewDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="flex-1 overflow-hidden p-0">
+            <CardContent className="h-[calc(100%-5rem)] p-0">
               <ResizablePanelGroup direction="vertical" className="h-full">
                 {/* Preview Panel */}
                 <ResizablePanel defaultSize={52} minSize={30}>
