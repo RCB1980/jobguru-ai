@@ -105,17 +105,17 @@ CV:
 ${cvText}${linkedinContext}
 
 TAREFA IMPORTANTE: Compare o CV${linkedinData ? " e os dados do LinkedIn" : ""} com o perfil ideal para "${targetRole}" e identifique EXATAMENTE:
-- 2 Hard Skills (habilidades técnicas) que faltam ou precisam ser desenvolvidas
+- 3 Hard Skills (habilidades técnicas) que faltam ou precisam ser desenvolvidas
 - 3 Soft Skills (habilidades comportamentais) que faltam ou precisam ser desenvolvidas
 
-Para cada uma das 5 skills identificadas:
+Para cada uma das 6 skills identificadas:
 1. skillName: Nome claro da habilidade
 2. skillType: "hard" para hard skills, "soft" para soft skills
 3. gapLevel: Nível de lacuna de 1 (pequena) a 5 (grande)
 4. description: Breve descrição do porquê essa skill é importante para o cargo
 5. recommendedAction: Ação prática e específica (Ex: "Fazer curso X na plataforma Y", "Liderar projeto Z", "Participar de workshop sobre...")
 
-IMPORTANTE: Você DEVE retornar EXATAMENTE 2 hardSkills e 3 softSkills. Não retorne menos nem mais.`;
+IMPORTANTE: Você DEVE retornar EXATAMENTE 3 hardSkills e 3 softSkills. Não retorne menos nem mais.`;
 
   console.log(`[Gemini] Starting gap analysis for role: ${targetRole}`);
   const startTime = Date.now();
@@ -206,8 +206,8 @@ function processGapAnalysisResult(result: GapAnalysisResult, targetRole: string)
     result.softSkills = [];
   }
   
-  // Pad with defaults if needed to ensure we always have 2 hard and 3 soft
-  while (result.hardSkills.length < 2) {
+  // Pad with defaults if needed to ensure we always have 3 hard and 3 soft
+  while (result.hardSkills.length < 3) {
     console.warn(`[Gemini] Adding fallback hard skill (current count: ${result.hardSkills.length})`);
     result.hardSkills.push({
       skillName: "Habilidade Técnica Adicional",
@@ -232,7 +232,7 @@ function processGapAnalysisResult(result: GapAnalysisResult, targetRole: string)
   return {
     summary: result.summary || `Análise de lacunas para o cargo de ${targetRole}`,
     targetRole: result.targetRole || targetRole,
-    hardSkills: result.hardSkills.slice(0, 2),
+    hardSkills: result.hardSkills.slice(0, 3),
     softSkills: result.softSkills.slice(0, 3),
   };
 }
