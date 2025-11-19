@@ -11,7 +11,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Download, FileText, Upload, Loader2, Image as ImageIcon, ClipboardCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 
 export function CVCreator() {
   const { t } = useTranslation();
@@ -324,75 +323,66 @@ export function CVCreator() {
               </CardTitle>
               <CardDescription>{t('cvCreator.previewDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="flex-1 p-0 overflow-hidden">
-              <ResizablePanelGroup direction="vertical" className="h-full">
-                {/* Preview Panel */}
-                <ResizablePanel defaultSize={65} minSize={40}>
-                  <div className="h-full px-6 py-4">
-                    <ScrollArea className="h-full border rounded-md p-4 bg-muted/30">
-                      {generatedCV ? (
-                        <div className="whitespace-pre-wrap text-sm" data-testid="text-cv-preview">
-                          {generatedCV}
-                        </div>
+            <CardContent className="flex-1 p-0 overflow-hidden flex flex-col">
+              {/* Preview Panel */}
+              <div className="flex-[65] px-6 py-4 overflow-hidden">
+                <ScrollArea className="h-full border rounded-md p-4 bg-muted/30">
+                  {generatedCV ? (
+                    <div className="whitespace-pre-wrap text-sm" data-testid="text-cv-preview">
+                      {generatedCV}
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center h-full text-muted-foreground" data-testid="text-no-preview">
+                      <p>{t('cvCreator.noPreview')}</p>
+                    </div>
+                  )}
+                </ScrollArea>
+              </div>
+
+              {/* Action Buttons Panel */}
+              <div className="flex-[35] px-6 py-6 flex flex-col justify-center">
+                {generatedCV ? (
+                  <div className="space-y-3">
+                    <Button
+                      onClick={handleDownload}
+                      disabled={!createCVMutation.isSuccess}
+                      className="w-full"
+                      data-testid="button-download-cv"
+                    >
+                      {createCVMutation.isPending ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          {t('cvCreator.generating')}
+                        </>
                       ) : (
-                        <div className="flex items-center justify-center h-full text-muted-foreground" data-testid="text-no-preview">
-                          <p>{t('cvCreator.noPreview')}</p>
-                        </div>
+                        <>
+                          <Download className="mr-2 h-4 w-4" />
+                          {t('cvCreator.downloadButton')}
+                        </>
                       )}
-                    </ScrollArea>
+                    </Button>
+
+                    <Button
+                      onClick={handleEvaluate}
+                      variant="outline"
+                      className="w-full"
+                      data-testid="button-evaluate-cv"
+                    >
+                      <ClipboardCheck className="mr-2 h-4 w-4" />
+                      {t('cvCreator.evaluateButton')}
+                    </Button>
+
+                    <Alert>
+                      <Download className="h-4 w-4" />
+                      <AlertDescription>{t('cvCreator.downloadInfo')}</AlertDescription>
+                    </Alert>
                   </div>
-                </ResizablePanel>
-
-                {/* Resizable Handle */}
-                <ResizableHandle withHandle />
-
-                {/* Action Buttons Panel */}
-                <ResizablePanel defaultSize={35} minSize={25}>
-                  <div className="h-full px-6 py-6 flex flex-col justify-center">
-                    {generatedCV ? (
-                      <div className="space-y-3">
-                        <Button
-                          onClick={handleDownload}
-                          disabled={!createCVMutation.isSuccess}
-                          className="w-full"
-                          data-testid="button-download-cv"
-                        >
-                          {createCVMutation.isPending ? (
-                            <>
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              {t('cvCreator.generating')}
-                            </>
-                          ) : (
-                            <>
-                              <Download className="mr-2 h-4 w-4" />
-                              {t('cvCreator.downloadButton')}
-                            </>
-                          )}
-                        </Button>
-
-                        <Button
-                          onClick={handleEvaluate}
-                          variant="outline"
-                          className="w-full"
-                          data-testid="button-evaluate-cv"
-                        >
-                          <ClipboardCheck className="mr-2 h-4 w-4" />
-                          {t('cvCreator.evaluateButton')}
-                        </Button>
-
-                        <Alert>
-                          <Download className="h-4 w-4" />
-                          <AlertDescription>{t('cvCreator.downloadInfo')}</AlertDescription>
-                        </Alert>
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-center h-full text-muted-foreground text-sm text-center">
-                        <p>{t('cvCreator.generateToSee')}</p>
-                      </div>
-                    )}
+                ) : (
+                  <div className="flex items-center justify-center h-full text-muted-foreground text-sm text-center">
+                    <p>{t('cvCreator.generateToSee')}</p>
                   </div>
-                </ResizablePanel>
-              </ResizablePanelGroup>
+                )}
+              </div>
             </CardContent>
           </Card>
         </div>
