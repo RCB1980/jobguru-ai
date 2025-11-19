@@ -348,9 +348,9 @@ export function CVCreator() {
 
                 {/* Action Buttons Panel */}
                 <ResizablePanel defaultSize={30} minSize={20}>
-                  <div className="h-full px-6 py-4 flex flex-col justify-center">
+                  <div className="h-full px-6 py-8 overflow-y-auto">
                     {generatedCV ? (
-                      <div className="space-y-3">
+                      <div className="space-y-3 pt-4">
                         <Button
                           onClick={handleDownload}
                           disabled={!createCVMutation.isSuccess}
