@@ -22,7 +22,7 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/80 backdrop-blur-sm border border-border">
             <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium">Powered by Gemini 2.5 Pro</span>
+            <span className="text-sm font-medium">Powered by Artificial Intelligence</span>
           </div>
 
           {/* Heading */}
