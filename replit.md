@@ -17,8 +17,9 @@ The frontend uses React 18+ with TypeScript, built with Vite. Styling is managed
 - Dark mode: Green header (HSL: 150 80% 30%) with light text
 - Implementation uses CSS custom properties (--header, --header-foreground) defined in index.css and configured in tailwind.config.ts
 - Global Header component (client/src/components/Header.tsx) mounted in App.tsx appears on all pages
-- Header includes: logo/brand, navigation (authenticated), user info (authenticated), language switcher, theme toggle, and logout button (authenticated)
+- Header includes: logo/brand, user info (authenticated), language switcher (Globe icon), theme toggle, and logout button (authenticated)
 - Uses bg-header and text-header-foreground classes for automatic theme adaptation across all pages
+- **Action Buttons Gradient (Light Mode Only)**: Language switcher, theme toggle, and logout buttons feature a purple-to-pink gradient (#9333ea → #ec4899) with white icons/text in light mode. Gradient is automatically removed in dark mode, reverting to standard button styling.
 
 ### Technical Implementations
 - **Frontend:** Employs Wouter for client-side routing, TanStack Query v5 for server state management, and React Hook Form with Zod for form validation. Authentication is managed via a `useAuth` hook.
