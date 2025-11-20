@@ -4,7 +4,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
-import { Brain, FileText, LogOut, Home } from "lucide-react";
+import { Brain, FileText, LogOut } from "lucide-react";
 
 export function Header() {
   const { t } = useTranslation();
@@ -33,16 +33,6 @@ export function Header() {
         <div className="flex items-center gap-3">
           {isAuthenticated && (
             <>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setLocation("/")}
-                data-testid="button-nav-home"
-                className="hidden md:flex hover-elevate active-elevate-2"
-              >
-                <Home className="h-4 w-4 mr-2" />
-                {t('navigation.home')}
-              </Button>
               <Button
                 variant="ghost"
                 size="sm"
