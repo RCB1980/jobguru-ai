@@ -12,11 +12,13 @@ Theme customization: Light mode with light blue header, dark mode with green hea
 ### UI/UX Decisions
 The frontend uses React 18+ with TypeScript, built with Vite. Styling is managed with shadcn/ui (New York style) and Tailwind CSS 3+, utilizing CSS variables for theming. Typography uses Google Fonts (Inter, Space Grotesh). The UI includes a professional two-column layout for the CV Creator with real-time preview, action buttons for download and evaluation, and consistent bilingual support across all components. The interface uses a responsive grid system with form inputs on the left and CV preview with actions on the right.
 
-**Theme & Header Styling:** Custom header colors that adapt to theme mode:
+**Theme & Header Styling:** Global header component with custom colors that adapt to theme mode:
 - Light mode: Light blue header (HSL: 200 90% 85%) with dark text
 - Dark mode: Green header (HSL: 150 80% 30%) with light text
 - Implementation uses CSS custom properties (--header, --header-foreground) defined in index.css and configured in tailwind.config.ts
-- Header component in Home.tsx uses bg-header and text-header-foreground classes for automatic theme adaptation
+- Global Header component (client/src/components/Header.tsx) mounted in App.tsx appears on all pages
+- Header includes: logo/brand, navigation (authenticated), user info (authenticated), language switcher, theme toggle, and logout button (authenticated)
+- Uses bg-header and text-header-foreground classes for automatic theme adaptation across all pages
 
 ### Technical Implementations
 - **Frontend:** Employs Wouter for client-side routing, TanStack Query v5 for server state management, and React Hook Form with Zod for form validation. Authentication is managed via a `useAuth` hook.
