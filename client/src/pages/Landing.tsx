@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Sparkles, TrendingUp, MessageSquare, Lightbulb } from "lucide-react";
 import { SiLinkedin } from "react-icons/si";
 import { useTranslation } from "react-i18next";
@@ -14,11 +13,6 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
-      {/* Language Switcher */}
-      <div className="fixed top-4 right-4 z-50">
-        <LanguageSwitcher />
-      </div>
-
       {/* Hero Section */}
       <div className="relative overflow-hidden">
         {/* Gradient Background */}
