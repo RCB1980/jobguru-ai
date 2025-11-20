@@ -26,7 +26,7 @@ export function ThemeToggle() {
       size="icon"
       onClick={toggleTheme}
       data-testid="button-theme-toggle"
-      className="hover-elevate active-elevate-2"
+      className="header-action-gradient"
     >
       {theme === "light" ? (
         <Moon className="h-5 w-5" />

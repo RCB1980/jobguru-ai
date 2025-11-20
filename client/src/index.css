@@ -289,4 +289,26 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
+
+  /* Header action buttons gradient - purple to pink (light mode only) */
+  .header-action-gradient {
+    background: linear-gradient(135deg, #9333ea 0%, #ec4899 100%);
+    color: white;
+    border: none;
+  }
+
+  .header-action-gradient:hover {
+    background: linear-gradient(135deg, #7e22ce 0%, #db2777 100%);
+  }
+
+  /* Remove gradient in dark mode */
+  .dark .header-action-gradient {
+    background: none;
+    color: inherit;
+    border: 1px solid transparent;
+  }
+
+  .dark .header-action-gradient:hover {
+    background: none;
+  }
 }

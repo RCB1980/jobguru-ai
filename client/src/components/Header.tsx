@@ -46,7 +46,7 @@ export function Header() {
               size="sm"
               onClick={() => window.location.href = '/api/logout'}
               data-testid="button-header-logout"
-              className="hover-elevate active-elevate-2"
+              className="header-action-gradient"
             >
               <LogOut className="h-4 w-4 sm:mr-2" />
               <span className="hidden sm:inline">{t('common.logout')}</span>
