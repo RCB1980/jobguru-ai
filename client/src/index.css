@@ -301,14 +301,14 @@
     background: linear-gradient(135deg, #7e22ce 0%, #db2777 100%);
   }
 
-  /* Remove gradient in dark mode */
+  /* Purple buttons in dark mode */
   .dark .header-action-gradient {
-    background: none;
-    color: inherit;
-    border: 1px solid transparent;
+    background: #9333ea;
+    color: white;
+    border: none;
   }
 
   .dark .header-action-gradient:hover {
-    background: none;
+    background: #7e22ce;
   }
 }
