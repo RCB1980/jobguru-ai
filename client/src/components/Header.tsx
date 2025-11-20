@@ -43,7 +43,6 @@ export function Header() {
           {isAuthenticated && (
             <Button
               variant="outline"
-              size="sm"
               onClick={() => window.location.href = '/api/logout'}
               data-testid="button-header-logout"
               className="header-action-gradient"
