@@ -5,7 +5,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { Brain, LogOut } from "lucide-react";
-import logoImage from "@assets/Gemini_Generated_Image_s0w8e9s0w8e9s0w8_1763614832666.png";
 
 export function Header() {
   const { t } = useTranslation();
@@ -23,11 +22,10 @@ export function Header() {
             onClick={() => setLocation("/")}
             data-testid="button-home-logo"
           >
-            <img 
-              src={logoImage} 
-              alt="JobGuru AI" 
-              className="h-8 w-auto"
-            />
+            <Brain className="h-6 w-6" />
+            <span className="font-bold text-lg hidden sm:inline">
+              AI Skill Accelerator
+            </span>
           </Button>
         </div>
 
