@@ -4,7 +4,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
-import { Brain, FileText, LogOut } from "lucide-react";
+import { Brain, LogOut } from "lucide-react";
 
 export function Header() {
   const { t } = useTranslation();
@@ -31,24 +31,10 @@ export function Header() {
 
         {/* Navigation and Actions */}
         <div className="flex items-center gap-3">
-          {isAuthenticated && (
-            <>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setLocation("/create-cv")}
-                data-testid="button-nav-cv"
-                className="hidden md:flex hover-elevate active-elevate-2"
-              >
-                <FileText className="h-4 w-4 mr-2" />
-                {t('cvCreator.title')}
-              </Button>
-              {user && (
-                <span className="text-sm hidden lg:inline" data-testid="text-header-user">
-                  {user.firstName || user.email}
-                </span>
-              )}
-            </>
+          {isAuthenticated && user && (
+            <span className="text-sm hidden lg:inline" data-testid="text-header-user">
+              {user.firstName || user.email}
+            </span>
           )}
           
           <LanguageSwitcher />
