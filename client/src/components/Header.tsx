@@ -18,14 +18,28 @@ export function Header() {
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            className="flex items-center gap-2 hover-elevate active-elevate-2"
+            className="flex items-center gap-2 hover-elevate active-elevate-2 px-2"
             onClick={() => setLocation("/")}
             data-testid="button-home-logo"
           >
-            <Brain className="h-6 w-6" />
-            <span className="font-bold text-lg hidden sm:inline">
-              AI Skill Accelerator
-            </span>
+            <div className="flex items-center gap-2">
+              {/* Logo Icon */}
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 rounded-lg blur-sm opacity-75"></div>
+                <div className="relative bg-gradient-to-br from-purple-600 via-pink-600 to-orange-600 p-1.5 rounded-lg">
+                  <Brain className="h-5 w-5 text-white" />
+                </div>
+              </div>
+              {/* Logo Text */}
+              <div className="flex items-baseline gap-1 hidden sm:flex">
+                <span className="font-bold text-xl bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent">
+                  JOBGURU
+                </span>
+                <span className="font-semibold text-sm bg-gradient-to-r from-pink-500 to-orange-500 bg-clip-text text-transparent">
+                  AI
+                </span>
+              </div>
+            </div>
           </Button>
         </div>
 
