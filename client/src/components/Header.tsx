@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { LogOut } from "lucide-react";
-import logoImage from "@assets/nano 4_1764277733820.png";
+import logoImage from "@assets/nano 5_1764277878102.png";
 
 export function Header() {
   const { t } = useTranslation();
