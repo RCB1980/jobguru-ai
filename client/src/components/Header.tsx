@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { LogOut } from "lucide-react";
-import logoImage from "@assets/nano_1764277091311.png";
+import logoImage from "@assets/ChatGPT Image Nov 27, 2025, 05_41_42 PM 2_1764276142063.png";
 
 export function Header() {
   const { t } = useTranslation();
@@ -26,7 +26,7 @@ export function Header() {
             <img 
               src={logoImage} 
               alt="JobGuru AI" 
-              className="h-12 w-auto mix-blend-multiply dark:mix-blend-screen dark:brightness-110"
+              className="h-8 w-auto"
               data-testid="img-logo"
             />
           </Button>
