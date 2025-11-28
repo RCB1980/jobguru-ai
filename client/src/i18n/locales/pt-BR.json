@@ -39,6 +39,8 @@
     "title": "Bem-vindo ao AI Skill Accelerator",
     "subtitle": "Deixe nossa IA analisar seu currículo, avaliar seu potencial e conectá-lo com as vagas perfeitas.",
     "features": {
+      "sectionTitle": "Principais Funcionalidades",
+      "sectionSubtitle": "Descubra as poderosas ferramentas de IA projetadas para acelerar sua carreira e ajudá-lo a conquistar o emprego dos seus sonhos mais rápido",
       "clickToLearn": "Clique para saber mais",
       "gapAnalysis": {
         "title": "Análise de CV",

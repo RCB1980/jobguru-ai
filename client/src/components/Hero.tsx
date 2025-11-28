@@ -137,33 +137,51 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
             </div>
           </div>
 
-          {/* Feature Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-16 max-w-6xl mx-auto">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <button
-                  key={feature.id}
-                  onClick={() => setSelectedFeature(feature.id)}
-                  data-testid={`card-feature-${feature.id}`}
-                  className="group relative p-6 rounded-2xl bg-card/80 backdrop-blur-sm border border-border hover-elevate active-elevate-2 text-left transition-all duration-300"
-                >
-                  <div className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${feature.color} mb-4`}>
-                    <Icon className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="text-lg font-bold text-foreground mb-2">
-                    {t(feature.titleKey)}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {t(feature.descriptionKey)}
-                  </p>
-                  <div className="mt-4 text-sm font-medium text-primary flex items-center gap-1">
-                    {t('home.features.clickToLearn')}
-                    <span className="group-hover:translate-x-1 transition-transform">→</span>
-                  </div>
-                </button>
-              );
-            })}
+          {/* Feature Cards Section */}
+          <div className="pt-20 max-w-6xl mx-auto">
+            {/* Section Title */}
+            <div className="text-center mb-10">
+              <h2 className="text-2xl sm:text-3xl font-black tracking-wide mb-3">
+                <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+                  {t('home.features.sectionTitle')}
+                </span>
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                {t('home.features.sectionSubtitle')}
+              </p>
+            </div>
+
+            {/* Feature Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {features.map((feature) => {
+                const Icon = feature.icon;
+                return (
+                  <button
+                    key={feature.id}
+                    onClick={() => setSelectedFeature(feature.id)}
+                    data-testid={`card-feature-${feature.id}`}
+                    className="group relative p-6 rounded-2xl bg-card/80 backdrop-blur-sm border border-border hover-elevate active-elevate-2 text-left transition-all duration-300 flex flex-col"
+                  >
+                    {/* Icon Container - Fixed Height */}
+                    <div className="h-14 flex items-center mb-4">
+                      <div className={`flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color}`}>
+                        <Icon className="w-6 h-6 text-white" />
+                      </div>
+                    </div>
+                    <h3 className="text-lg font-bold text-foreground mb-2">
+                      {t(feature.titleKey)}
+                    </h3>
+                    <p className="text-sm text-muted-foreground flex-1">
+                      {t(feature.descriptionKey)}
+                    </p>
+                    <div className="mt-4 text-sm font-medium text-primary flex items-center gap-1">
+                      {t('home.features.clickToLearn')}
+                      <span className="group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
