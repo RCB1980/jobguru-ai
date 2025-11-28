@@ -48,7 +48,9 @@
     "noAccount": "Não tem conta?",
     "registerNow": "Cadastre-se",
     "hasAccount": "Já tem conta?",
-    "loginNow": "Faça login"
+    "loginNow": "Faça login",
+    "or": "ou",
+    "signInWithGoogle": "Continuar com Google"
   },
   "navigation": {
     "home": "Início",

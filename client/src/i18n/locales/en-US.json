@@ -48,7 +48,9 @@
     "noAccount": "Don't have an account?",
     "registerNow": "Sign up",
     "hasAccount": "Already have an account?",
-    "loginNow": "Sign in"
+    "loginNow": "Sign in",
+    "or": "or",
+    "signInWithGoogle": "Continue with Google"
   },
   "navigation": {
     "home": "Home",

@@ -3,9 +3,51 @@ import type { Express, RequestHandler } from "express";
 import connectPg from "connect-pg-simple";
 import crypto from "crypto";
 import argon2 from "argon2";
+import passport from "passport";
+import * as client from "openid-client";
+import { Strategy, type VerifyFunction } from "openid-client/passport";
+import memoize from "memoizee";
 import { storage } from "./storage";
 import { registerUserSchema, loginUserSchema } from "@shared/schema";
 import { sendVerificationEmail } from "./mail";
+
+const getOidcConfig = memoize(
+  async () => {
+    return await client.discovery(
+      new URL(process.env.ISSUER_URL ?? "https://replit.com/oidc"),
+      process.env.REPL_ID!
+    );
+  },
+  { maxAge: 3600 * 1000 }
+);
+
+function updateOAuthUserSession(
+  user: any,
+  tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers
+) {
+  user.claims = tokens.claims();
+  user.access_token = tokens.access_token;
+  user.refresh_token = tokens.refresh_token;
+  user.expires_at = user.claims?.exp;
+}
+
+async function upsertOAuthUser(claims: any) {
+  const userId = String(claims["sub"]);
+  const email = claims["email"] || `${userId}@replit.user`;
+  
+  await storage.upsertUser({
+    id: userId,
+    email: email,
+    firstName: claims["first_name"] || null,
+    lastName: claims["last_name"] || null,
+    profileImageUrl: claims["profile_image_url"] || null,
+    isVerified: true,
+    provider: 'replit',
+    providerId: userId,
+  });
+  
+  return userId;
+}
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
@@ -45,7 +87,101 @@ function hashToken(token: string): string {
 export async function setupAuth(app: Express) {
   app.set("trust proxy", 1);
   app.use(getSession());
-  
+  app.use(passport.initialize());
+  app.use(passport.session());
+
+  // Setup OAuth with Replit (supports Google, GitHub, Apple, etc.)
+  const config = await getOidcConfig();
+
+  const verify: VerifyFunction = async (
+    tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
+    verified: passport.AuthenticateCallback
+  ) => {
+    const user: any = {};
+    updateOAuthUserSession(user, tokens);
+    const userId = await upsertOAuthUser(tokens.claims());
+    user.id = userId;
+    verified(null, user);
+  };
+
+  const registeredStrategies = new Set<string>();
+
+  const ensureStrategy = (domain: string) => {
+    const strategyName = `replitauth:${domain}`;
+    if (!registeredStrategies.has(strategyName)) {
+      const strategy = new Strategy(
+        {
+          name: strategyName,
+          config,
+          scope: "openid email profile offline_access",
+          callbackURL: `https://${domain}/api/callback`,
+        },
+        verify,
+      );
+      passport.use(strategy);
+      registeredStrategies.add(strategyName);
+    }
+  };
+
+  passport.serializeUser((user: Express.User, cb) => cb(null, user));
+  passport.deserializeUser((user: Express.User, cb) => cb(null, user));
+
+  // OAuth login route (supports Google via Replit)
+  app.get("/api/login", (req, res, next) => {
+    const domain = req.hostname;
+    console.log('[Auth] OAuth login attempt from domain:', domain);
+    ensureStrategy(domain);
+    passport.authenticate(`replitauth:${domain}`, {
+      prompt: "login consent",
+      scope: ["openid", "email", "profile", "offline_access"],
+    })(req, res, next);
+  });
+
+  // OAuth callback route
+  app.get("/api/callback", (req, res, next) => {
+    const domain = req.hostname;
+    console.log('[Auth] OAuth callback received from domain:', domain);
+    ensureStrategy(domain);
+    passport.authenticate(`replitauth:${domain}`, {
+      failureRedirect: "/auth?error=oauth_failed",
+    })(req, res, (err: any) => {
+      if (err) {
+        console.error('[Auth] OAuth error:', err);
+        return res.redirect('/auth?error=oauth_failed');
+      }
+      // Set session userId for OAuth users
+      const user = req.user as any;
+      if (user && user.id) {
+        (req.session as any).userId = user.id;
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error('[Auth] Session save error:', saveErr);
+          }
+          res.redirect('/');
+        });
+      } else {
+        res.redirect('/');
+      }
+    });
+  });
+
+  // OAuth logout route
+  app.get("/api/oauth/logout", async (req, res) => {
+    const config = await getOidcConfig();
+    req.logout(() => {
+      req.session.destroy(() => {
+        res.clearCookie('connect.sid');
+        res.redirect(
+          client.buildEndSessionUrl(config, {
+            client_id: process.env.REPL_ID!,
+            post_logout_redirect_uri: `${req.protocol}://${req.hostname}`,
+          }).href
+        );
+      });
+    });
+  });
+
+  // Email/password registration
   app.post("/api/auth/register", async (req, res) => {
     try {
       const result = registerUserSchema.safeParse(req.body);

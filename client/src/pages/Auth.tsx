@@ -13,6 +13,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Loader2, Mail, Lock, User, Eye, EyeOff, CheckCircle, ArrowLeft } from "lucide-react";
+import { SiGoogle } from "react-icons/si";
+import { Separator } from "@/components/ui/separator";
 
 const registerSchema = z.object({
   email: z.string().email("Email inválido"),
@@ -210,7 +212,31 @@ export default function Auth() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {mode === "login" ? (
+          {/* Google Sign In Button - Always visible first */}
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={() => window.location.href = '/api/login'}
+            data-testid="button-google-signin"
+          >
+            <SiGoogle className="w-4 h-4 mr-2" style={{ color: '#4285F4' }} />
+            {t("auth.signInWithGoogle")}
+          </Button>
+
+          {/* Divider with "or" */}
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <Separator className="w-full" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">
+                {t("auth.or")}
+              </span>
+            </div>
+          </div>
+
+          {mode === "login" && (
             <Form {...loginForm}>
               <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
                 <FormField
@@ -287,7 +313,9 @@ export default function Auth() {
                 </Button>
               </form>
             </Form>
-          ) : (
+          )}
+
+          {mode === "register" && (
             <Form {...registerForm}>
               <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
