@@ -1,15 +1,22 @@
 import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export function BackButton() {
   const [location, setLocation] = useLocation();
+  const isMobile = useIsMobile();
   
   const goToHome = () => {
     setLocation("/");
   };
 
   const isHomePage = location === "/";
+
+  // Hide on mobile - mobile has its own back button in the feature header
+  if (isMobile) {
+    return null;
+  }
 
   return (
     <AnimatePresence>
