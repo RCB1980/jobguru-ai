@@ -14,7 +14,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-header dark:bg-gradient-to-r dark:from-purple-300 dark:via-pink-400 dark:to-orange-400 text-header-foreground dark:text-white" data-testid="header-global">
-      <div className="container mx-auto flex h-20 items-center justify-between px-4 pl-2">
+      <div className="container mx-auto flex h-14 items-center justify-between px-4 pl-2">
         {/* Logo and Title */}
         <div className="flex items-center gap-2">
           <Button
@@ -26,7 +26,7 @@ export function Header() {
             <img 
               src={logoImage} 
               alt="JobGuru AI Logo" 
-              className="h-36 w-auto object-contain"
+              className="h-20 w-auto object-contain"
               data-testid="img-logo"
             />
           </Button>
