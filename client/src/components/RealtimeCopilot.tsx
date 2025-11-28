@@ -361,7 +361,7 @@ export function RealtimeCopilot() {
             {!isSessionActive ? (
               <Button
                 onClick={startListening}
-                className="bg-gradient-to-r from-chart-3 to-accent hover:opacity-90 transition-opacity"
+                className="bg-gradient-to-r from-chart-3 to-accent hover:opacity-90 transition-opacity dark:from-purple-500 dark:via-pink-500 dark:to-orange-500 dark:hover:from-purple-600 dark:hover:via-pink-600 dark:hover:to-orange-600 dark:text-white"
                 data-testid="button-start-copilot"
               >
                 <Mic className="w-4 h-4 mr-2" />
@@ -382,7 +382,7 @@ export function RealtimeCopilot() {
                 ) : (
                   <Button
                     onClick={startListening}
-                    className="bg-gradient-to-r from-chart-3 to-accent"
+                    className="bg-gradient-to-r from-chart-3 to-accent dark:from-purple-500 dark:via-pink-500 dark:to-orange-500 dark:hover:from-purple-600 dark:hover:via-pink-600 dark:hover:to-orange-600 dark:text-white"
                     data-testid="button-resume-copilot"
                   >
                     <Mic className="w-4 h-4 mr-2" />
