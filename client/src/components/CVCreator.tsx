@@ -210,38 +210,38 @@ export function CVCreator() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-4 md:py-6 max-w-7xl">
-      <div className="mb-4 md:mb-6 text-center">
-        <h1 className="text-2xl md:text-3xl font-bold mb-1" data-testid="title-cv-creator">
+    <div className="container mx-auto px-4 py-4 md:py-8 max-w-7xl">
+      <div className="mb-4 md:mb-8 text-center">
+        <h1 className="text-2xl md:text-4xl font-bold mb-2" data-testid="title-cv-creator">
           {t('cvCreator.title')}
         </h1>
-        <p className="text-muted-foreground text-sm md:text-base" data-testid="text-cv-subtitle">
+        <p className="text-muted-foreground text-sm md:text-lg" data-testid="text-cv-subtitle">
           {t('cvCreator.subtitle')}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 lg:h-[calc(100vh-10rem)]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:h-[calc(100vh-16rem)]">
         {/* Left Column: Input Form */}
         <div className="lg:h-full">
           <Card className="lg:h-full flex flex-col">
-            <CardHeader className="py-2 md:py-3">
+            <CardHeader className="py-3 md:py-6">
               <CardTitle className="flex items-center gap-2 text-base md:text-lg">
                 <FileText className="h-4 w-4 md:h-5 md:w-5" />
                 {t('cvCreator.inputTitle')}
               </CardTitle>
               <CardDescription className="text-xs md:text-sm">{t('cvCreator.inputDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 flex-1 overflow-y-auto py-2 md:py-3">
+            <CardContent className="space-y-3 md:space-y-4 flex-1 overflow-y-auto py-3 md:py-6">
               {/* User Data Input */}
-              <div className="space-y-1">
-                <Label htmlFor="userData" className="text-sm">{t('cvCreator.userDataLabel')}</Label>
+              <div className="space-y-2">
+                <Label htmlFor="userData">{t('cvCreator.userDataLabel')}</Label>
                 <Textarea
                   id="userData"
                   data-testid="input-user-data"
                   placeholder={t('cvCreator.userDataPlaceholder')}
                   value={userData}
                   onChange={(e) => setUserData(e.target.value)}
-                  className="min-h-[120px] md:min-h-[200px] resize-none"
+                  className="min-h-[150px] md:min-h-[300px] resize-none"
                 />
                 <p className="text-sm text-muted-foreground">
                   {userData.length} / {t('cvCreator.minCharacters')}
@@ -315,21 +315,21 @@ export function CVCreator() {
         </div>
 
         {/* Right Column: Preview & Actions */}
-        <div className="lg:h-full">
-          <Card className="lg:h-full flex flex-col">
-            <CardHeader className="py-2 md:py-3">
-              <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                <FileText className="h-4 w-4 md:h-5 md:w-5" />
+        <div className="h-full">
+          <Card className="h-full flex flex-col">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
                 {t('cvCreator.previewTitle')}
               </CardTitle>
-              <CardDescription className="text-xs md:text-sm">{t('cvCreator.previewDescription')}</CardDescription>
+              <CardDescription>{t('cvCreator.previewDescription')}</CardDescription>
             </CardHeader>
             <CardContent className="flex-1 p-0 overflow-hidden">
               <ResizablePanelGroup direction="vertical" className="h-full">
                 {/* Preview Panel */}
                 <ResizablePanel defaultSize={65} minSize={40}>
-                  <div className="h-full px-4 py-2">
-                    <ScrollArea className="h-full border rounded-md p-3 bg-muted/30">
+                  <div className="h-full px-6 py-4">
+                    <ScrollArea className="h-full border rounded-md p-4 bg-muted/30">
                       {generatedCV ? (
                         <div className="whitespace-pre-wrap text-sm" data-testid="text-cv-preview">
                           {generatedCV}
@@ -347,15 +347,14 @@ export function CVCreator() {
                 <ResizableHandle withHandle />
 
                 {/* Action Buttons Panel */}
-                <ResizablePanel defaultSize={35} minSize={20}>
-                  <div className="h-full px-4 py-3 flex flex-col justify-center">
+                <ResizablePanel defaultSize={35} minSize={25}>
+                  <div className="h-full px-6 py-6 flex flex-col justify-center">
                     {generatedCV ? (
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         <Button
                           onClick={handleDownload}
                           disabled={!createCVMutation.isSuccess}
                           className="w-full"
-                          size="sm"
                           data-testid="button-download-cv"
                         >
                           {createCVMutation.isPending ? (
@@ -375,16 +374,15 @@ export function CVCreator() {
                           onClick={handleEvaluate}
                           variant="outline"
                           className="w-full"
-                          size="sm"
                           data-testid="button-evaluate-cv"
                         >
                           <ClipboardCheck className="mr-2 h-4 w-4" />
                           {t('cvCreator.evaluateButton')}
                         </Button>
 
-                        <Alert className="py-2">
-                          <Download className="h-3 w-3" />
-                          <AlertDescription className="text-xs">{t('cvCreator.downloadInfo')}</AlertDescription>
+                        <Alert>
+                          <Download className="h-4 w-4" />
+                          <AlertDescription>{t('cvCreator.downloadInfo')}</AlertDescription>
                         </Alert>
                       </div>
                     ) : (
