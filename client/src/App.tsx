@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { Header } from "@/components/Header";
 import { PageTransition } from "@/components/PageTransition";
+import { BackButton } from "@/components/BackButton";
 import Home from "@/pages/Home";
 import Landing from "@/pages/Landing";
 import NotFound from "@/pages/not-found";
@@ -49,6 +50,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Header />
+        <BackButton />
         <Toaster />
         <Router />
       </TooltipProvider>
