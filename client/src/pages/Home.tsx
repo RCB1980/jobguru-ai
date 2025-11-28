@@ -53,7 +53,7 @@ export function Dashboard() {
           <TabsList className="flex w-full max-w-5xl mx-auto h-auto p-1 bg-muted/50 backdrop-blur gap-1">
             <TabsTrigger 
               value="create-cv" 
-              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple/10 data-[state=active]:to-pink/10"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple/10 data-[state=active]:to-pink/10 data-[state=active]:border-purple-500/50"
               data-testid="tab-create-cv"
             >
               <FileText className="w-5 h-5" />
@@ -61,7 +61,7 @@ export function Dashboard() {
             </TabsTrigger>
             <TabsTrigger 
               value="gap-analysis" 
-              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-accent/10"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-accent/10 data-[state=active]:border-primary/50"
               data-testid="tab-gap-analysis"
             >
               <Brain className="w-5 h-5" />
@@ -69,7 +69,7 @@ export function Dashboard() {
             </TabsTrigger>
             <TabsTrigger 
               value="jobs" 
-              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-primary/10"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-primary/10 data-[state=active]:border-accent/50"
               data-testid="tab-jobs"
             >
               <Briefcase className="w-5 h-5" />
@@ -77,7 +77,7 @@ export function Dashboard() {
             </TabsTrigger>
             <TabsTrigger 
               value="interview" 
-              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-chart-3/10"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-chart-3/10 data-[state=active]:border-sky-500/50"
               data-testid="tab-interview"
             >
               <MessageSquare className="w-5 h-5" />
@@ -85,7 +85,7 @@ export function Dashboard() {
             </TabsTrigger>
             <TabsTrigger 
               value="copilot" 
-              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-chart-3/10 data-[state=active]:to-primary/10"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-chart-3/10 data-[state=active]:to-primary/10 data-[state=active]:border-pink-500/50"
               data-testid="tab-copilot"
             >
               <Lightbulb className="w-5 h-5" />
@@ -93,7 +93,7 @@ export function Dashboard() {
             </TabsTrigger>
             <TabsTrigger 
               value="history" 
-              className="w-12 flex items-center justify-center py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-chart-3/10"
+              className="w-12 flex items-center justify-center py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-chart-3/10 data-[state=active]:border-primary/50"
               data-testid="tab-history"
               title={t('navigation.history')}
             >
