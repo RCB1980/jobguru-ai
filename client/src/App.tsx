@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { Header } from "@/components/Header";
+import { BackButton } from "@/components/BackButton";
 import { PageTransition } from "@/components/PageTransition";
 import Home from "@/pages/Home";
 import Landing from "@/pages/Landing";
@@ -49,6 +50,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Header />
+        <BackButton />
         <Toaster />
         <Router />
       </TooltipProvider>
