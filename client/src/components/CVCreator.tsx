@@ -210,47 +210,47 @@ export function CVCreator() {
   };
 
   return (
-    <div className="container mx-auto px-3 md:px-4 py-2 md:py-8 max-w-7xl">
-      <div className="mb-2 md:mb-8 text-center">
-        <h1 className="text-xl md:text-4xl font-bold mb-1" data-testid="title-cv-creator">
+    <div className="container mx-auto px-4 py-4 md:py-8 max-w-7xl">
+      <div className="mb-4 md:mb-8 text-center">
+        <h1 className="text-2xl md:text-4xl font-bold mb-2" data-testid="title-cv-creator">
           {t('cvCreator.title')}
         </h1>
-        <p className="text-muted-foreground text-xs md:text-lg" data-testid="text-cv-subtitle">
+        <p className="text-muted-foreground text-sm md:text-lg" data-testid="text-cv-subtitle">
           {t('cvCreator.subtitle')}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 md:gap-6 lg:h-[calc(100vh-16rem)]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:h-[calc(100vh-16rem)]">
         {/* Left Column: Input Form */}
         <div className="lg:h-full">
           <Card className="lg:h-full flex flex-col">
-            <CardHeader className="py-2 md:py-6 px-3 md:px-6">
-              <CardTitle className="flex items-center gap-2 text-sm md:text-lg">
+            <CardHeader className="py-3 md:py-6">
+              <CardTitle className="flex items-center gap-2 text-base md:text-lg">
                 <FileText className="h-4 w-4 md:h-5 md:w-5" />
                 {t('cvCreator.inputTitle')}
               </CardTitle>
               <CardDescription className="text-xs md:text-sm">{t('cvCreator.inputDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-2 md:space-y-4 flex-1 overflow-y-auto py-2 md:py-6 px-3 md:px-6">
+            <CardContent className="space-y-3 md:space-y-4 flex-1 overflow-y-auto py-3 md:py-6">
               {/* User Data Input */}
-              <div className="space-y-1 md:space-y-2">
-                <Label htmlFor="userData" className="text-xs md:text-sm">{t('cvCreator.userDataLabel')}</Label>
+              <div className="space-y-2">
+                <Label htmlFor="userData">{t('cvCreator.userDataLabel')}</Label>
                 <Textarea
                   id="userData"
                   data-testid="input-user-data"
                   placeholder={t('cvCreator.userDataPlaceholder')}
                   value={userData}
                   onChange={(e) => setUserData(e.target.value)}
-                  className="min-h-[120px] md:min-h-[300px] resize-none text-sm"
+                  className="min-h-[150px] md:min-h-[300px] resize-none"
                 />
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {userData.length} / {t('cvCreator.minCharacters')}
                 </p>
               </div>
 
               {/* Photo Upload */}
-              <div className="space-y-1 md:space-y-2">
-                <Label htmlFor="photo" className="text-xs md:text-sm">{t('cvCreator.photoLabel')}</Label>
+              <div className="space-y-2">
+                <Label htmlFor="photo" className="text-sm">{t('cvCreator.photoLabel')}</Label>
                 <div className="flex items-center gap-2">
                   <Input
                     id="photo"
