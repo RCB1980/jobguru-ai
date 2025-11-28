@@ -232,7 +232,7 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
                         <Icon className="w-6 h-6 text-white" />
                       </motion.div>
                     </div>
-                    <h3 className="text-lg font-bold text-foreground mb-2 whitespace-nowrap">
+                    <h3 className="text-base font-bold text-foreground mb-2">
                       {t(feature.titleKey)}
                     </h3>
                     <p className="text-sm text-muted-foreground flex-1">
