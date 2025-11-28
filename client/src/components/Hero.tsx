@@ -220,10 +220,10 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
                     }}
                     onClick={() => setSelectedFeature(feature.id)}
                     data-testid={`card-feature-${feature.id}`}
-                    className="group relative p-6 rounded-2xl bg-card/80 backdrop-blur-sm border border-border hover-elevate active-elevate-2 text-left transition-all duration-300 flex flex-col"
+                    className="group relative p-6 rounded-2xl bg-card/80 backdrop-blur-sm border border-border hover-elevate active-elevate-2 text-center transition-all duration-300 flex flex-col items-center"
                   >
                     {/* Icon Container - Fixed Height */}
-                    <div className="h-14 flex items-center mb-4">
+                    <div className="h-14 flex items-center justify-center mb-4">
                       <motion.div 
                         className={`flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color}`}
                         whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
