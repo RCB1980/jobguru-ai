@@ -50,10 +50,10 @@ export function Dashboard() {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
         <Tabs defaultValue="create-cv" className="space-y-8">
-          <TabsList className="flex w-full max-w-5xl mx-auto h-auto p-1 bg-muted/50 backdrop-blur gap-1">
+          <TabsList className="flex w-full max-w-5xl mx-auto h-auto p-2 bg-card/80 backdrop-blur-sm rounded-xl border border-border shadow-sm gap-2">
             <TabsTrigger 
               value="create-cv" 
-              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple/10 data-[state=active]:to-pink/10 data-[state=active]:border-purple-500/50"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-2 bg-background/50 border-2 border-border rounded-lg shadow-sm transition-all duration-300 hover:border-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/30 hover:shadow-md hover:-translate-y-0.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-100 data-[state=active]:to-pink-100 dark:data-[state=active]:from-purple-900/40 dark:data-[state=active]:to-pink-900/40 data-[state=active]:border-purple-500 data-[state=active]:shadow-md"
               data-testid="tab-create-cv"
             >
               <FileText className="w-5 h-5" />
@@ -61,7 +61,7 @@ export function Dashboard() {
             </TabsTrigger>
             <TabsTrigger 
               value="gap-analysis" 
-              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-accent/10 data-[state=active]:border-primary/50"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-2 bg-background/50 border-2 border-border rounded-lg shadow-sm transition-all duration-300 hover:border-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/30 hover:shadow-md hover:-translate-y-0.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-100 data-[state=active]:to-purple-100 dark:data-[state=active]:from-violet-900/40 dark:data-[state=active]:to-purple-900/40 data-[state=active]:border-violet-500 data-[state=active]:shadow-md"
               data-testid="tab-gap-analysis"
             >
               <Brain className="w-5 h-5" />
@@ -69,7 +69,7 @@ export function Dashboard() {
             </TabsTrigger>
             <TabsTrigger 
               value="jobs" 
-              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-primary/10 data-[state=active]:border-accent/50"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-2 bg-background/50 border-2 border-border rounded-lg shadow-sm transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:shadow-md hover:-translate-y-0.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-100 data-[state=active]:to-teal-100 dark:data-[state=active]:from-emerald-900/40 dark:data-[state=active]:to-teal-900/40 data-[state=active]:border-emerald-500 data-[state=active]:shadow-md"
               data-testid="tab-jobs"
             >
               <Briefcase className="w-5 h-5" />
@@ -77,7 +77,7 @@ export function Dashboard() {
             </TabsTrigger>
             <TabsTrigger 
               value="interview" 
-              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-chart-3/10 data-[state=active]:border-sky-500/50"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-2 bg-background/50 border-2 border-border rounded-lg shadow-sm transition-all duration-300 hover:border-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/30 hover:shadow-md hover:-translate-y-0.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-sky-100 data-[state=active]:to-blue-100 dark:data-[state=active]:from-sky-900/40 dark:data-[state=active]:to-blue-900/40 data-[state=active]:border-sky-500 data-[state=active]:shadow-md"
               data-testid="tab-interview"
             >
               <MessageSquare className="w-5 h-5" />
@@ -85,7 +85,7 @@ export function Dashboard() {
             </TabsTrigger>
             <TabsTrigger 
               value="copilot" 
-              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-chart-3/10 data-[state=active]:to-primary/10 data-[state=active]:border-pink-500/50"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 px-2 bg-background/50 border-2 border-border rounded-lg shadow-sm transition-all duration-300 hover:border-pink-400 hover:bg-pink-50 dark:hover:bg-pink-950/30 hover:shadow-md hover:-translate-y-0.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-100 data-[state=active]:to-rose-100 dark:data-[state=active]:from-pink-900/40 dark:data-[state=active]:to-rose-900/40 data-[state=active]:border-pink-500 data-[state=active]:shadow-md"
               data-testid="tab-copilot"
             >
               <Lightbulb className="w-5 h-5" />
@@ -93,7 +93,7 @@ export function Dashboard() {
             </TabsTrigger>
             <TabsTrigger 
               value="history" 
-              className="w-12 flex items-center justify-center py-3 border border-border/50 rounded-md data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-chart-3/10 data-[state=active]:border-primary/50"
+              className="w-12 flex items-center justify-center py-3 bg-background/50 border-2 border-border rounded-lg shadow-sm transition-all duration-300 hover:border-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800/50 hover:shadow-md hover:-translate-y-0.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-100 data-[state=active]:to-slate-100 dark:data-[state=active]:from-gray-800/60 dark:data-[state=active]:to-slate-800/60 data-[state=active]:border-gray-500 data-[state=active]:shadow-md"
               data-testid="tab-history"
               title={t('navigation.history')}
             >
