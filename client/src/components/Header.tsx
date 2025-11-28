@@ -4,7 +4,8 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
-import { Brain, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
+import logoImage from "@assets/Replit_1764364359339.png";
 
 export function Header() {
   const { t } = useTranslation();
@@ -22,24 +23,12 @@ export function Header() {
             onClick={() => setLocation("/")}
             data-testid="button-home-logo"
           >
-            <div className="flex items-center gap-2">
-              {/* Logo Icon */}
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 rounded-lg blur-sm opacity-75"></div>
-                <div className="relative bg-gradient-to-br from-purple-600 via-pink-600 to-orange-600 p-1.5 rounded-lg">
-                  <Brain className="h-5 w-5 text-white" />
-                </div>
-              </div>
-              {/* Logo Text */}
-              <div className="flex items-baseline gap-1 hidden sm:flex">
-                <span className="font-bold text-xl bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent">
-                  JOBGURU
-                </span>
-                <span className="font-semibold text-sm bg-gradient-to-r from-pink-500 to-orange-500 bg-clip-text text-transparent">
-                  AI
-                </span>
-              </div>
-            </div>
+            <img 
+              src={logoImage} 
+              alt="JobGuru AI Logo" 
+              className="h-10 w-auto object-contain"
+              data-testid="img-logo"
+            />
           </Button>
         </div>
 
