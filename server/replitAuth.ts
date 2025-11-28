@@ -28,8 +28,8 @@ export function getSession() {
     tableName: "sessions",
   });
   
-  // Set secure cookie only in production (https)
-  const isProduction = process.env.NODE_ENV === 'production';
+  // Set secure cookie for HTTPS connections
+  const isSecure = process.env.NODE_ENV === 'production' || process.env.REPL_SLUG;
   
   return session({
     secret: process.env.SESSION_SECRET!,
@@ -38,9 +38,10 @@ export function getSession() {
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? 'strict' : 'lax',
+      secure: isSecure,
+      sameSite: 'lax', // Changed from 'strict' to 'lax' for OAuth compatibility
       maxAge: sessionTtl,
+      domain: undefined, // Let the browser handle domain automatically
     },
   });
 }
@@ -110,16 +111,21 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser((user: Express.User, cb) => cb(null, user));
 
   app.get("/api/login", (req, res, next) => {
-    ensureStrategy(req.hostname);
-    passport.authenticate(`replitauth:${req.hostname}`, {
+    const domain = req.hostname;
+    console.log('[Auth] Login attempt from domain:', domain);
+    ensureStrategy(domain);
+    passport.authenticate(`replitauth:${domain}`, {
       prompt: "login consent",
       scope: ["openid", "email", "profile", "offline_access"],
     })(req, res, next);
   });
 
   app.get("/api/callback", (req, res, next) => {
-    ensureStrategy(req.hostname);
-    passport.authenticate(`replitauth:${req.hostname}`, {
+    const domain = req.hostname;
+    console.log('[Auth] Callback received from domain:', domain);
+    console.log('[Auth] Callback query params:', req.query);
+    ensureStrategy(domain);
+    passport.authenticate(`replitauth:${domain}`, {
       successReturnToOrRedirect: "/",
       failureRedirect: "/api/login",
     })(req, res, next);
