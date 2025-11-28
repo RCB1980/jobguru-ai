@@ -26,7 +26,7 @@ export function Header() {
             <img 
               src={logoImage} 
               alt="JobGuru AI" 
-              className="h-8 w-auto"
+              className="h-10 w-auto min-w-[200px]"
             />
           </Button>
         </div>
