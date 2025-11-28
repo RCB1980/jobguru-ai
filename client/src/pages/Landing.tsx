@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Sparkles, TrendingUp, MessageSquare, Lightbulb } from "lucide-react";
-import { SiLinkedin } from "react-icons/si";
 import { useTranslation } from "react-i18next";
 
 export default function Landing() {
@@ -43,20 +42,7 @@ export default function Landing() {
                 <Sparkles className="w-5 h-5 mr-2" />
                 {t('home.getStarted')}
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="text-lg px-8 py-6 border-2"
-                onClick={() => window.location.href = '/api/auth/linkedin'}
-                data-testid="button-login-linkedin"
-              >
-                <SiLinkedin className="w-5 h-5 mr-2 text-[#0A66C2]" />
-                {t('auth.loginWithLinkedIn')}
-              </Button>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              {t('landing.linkedInDisclaimer')}
-            </p>
           </div>
         </div>
       </div>
