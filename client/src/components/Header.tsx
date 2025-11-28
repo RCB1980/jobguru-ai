@@ -13,7 +13,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-header dark:bg-gradient-to-r dark:from-purple-600 dark:to-pink-500 text-header-foreground dark:text-white" data-testid="header-global">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+      <div className="container mx-auto flex h-16 items-center justify-between px-4 pl-16">
         {/* Logo and Title */}
         <div className="flex items-center gap-2">
           <Button
