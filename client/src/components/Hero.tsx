@@ -34,7 +34,7 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
             </span>
           </h1>
           
-          <p className="text-xl sm:text-2xl text-muted-foreground max-w-3xl mx-auto font-light">
+          <p className="text-xl sm:text-2xl text-black dark:text-white max-w-3xl mx-auto font-light">
             {t('home.subtitle')}
           </p>
 
