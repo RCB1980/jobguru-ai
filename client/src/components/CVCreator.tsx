@@ -295,7 +295,7 @@ export function CVCreator() {
               <Button
                 onClick={handleGenerate}
                 disabled={isGenerating || userData.length < 50}
-                className="w-full"
+                className="w-full dark:bg-gradient-to-r dark:from-purple-500 dark:via-pink-500 dark:to-orange-500 dark:hover:from-purple-600 dark:hover:via-pink-600 dark:hover:to-orange-600 dark:text-white"
                 data-testid="button-generate-cv"
               >
                 {isGenerating ? (
