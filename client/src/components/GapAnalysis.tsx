@@ -517,7 +517,7 @@ export function GapAnalysis({ onAnalysisComplete }: GapAnalysisProps = {}) {
                 cvText.length < 50 || 
                 !targetRole.trim()
               }
-              className="w-full bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity"
+              className="w-full bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity dark:from-purple-500 dark:via-pink-500 dark:to-orange-500 dark:hover:from-purple-600 dark:hover:via-pink-600 dark:hover:to-orange-600 dark:text-white"
               size="lg"
               data-testid="button-analyze"
             >
