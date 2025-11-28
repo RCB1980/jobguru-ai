@@ -210,17 +210,17 @@ export function CVCreator() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-4 max-w-7xl">
-      <div className="mb-4 text-center">
-        <h1 className="text-3xl md:text-4xl font-bold mb-2" data-testid="title-cv-creator">
+    <div className="container mx-auto px-4 py-8 max-w-7xl">
+      <div className="mb-8 text-center">
+        <h1 className="text-4xl font-bold mb-2" data-testid="title-cv-creator">
           {t('cvCreator.title')}
         </h1>
-        <p className="text-muted-foreground text-base md:text-lg" data-testid="text-cv-subtitle">
+        <p className="text-muted-foreground text-lg" data-testid="text-cv-subtitle">
           {t('cvCreator.subtitle')}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 h-[calc(100vh-14rem)] md:h-[calc(100vh-18rem)] max-h-[600px] md:max-h-[700px]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-16rem)]">
         {/* Left Column: Input Form */}
         <div className="h-full">
           <Card className="h-full flex flex-col">
