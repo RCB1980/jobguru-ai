@@ -8,7 +8,7 @@ import { HistoryView } from "@/components/HistoryView";
 import { CVCreator } from "@/components/CVCreator";
 import JobSuggestions from "@/components/JobSuggestions";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Brain, MessageSquare, Lightbulb, History, Briefcase, FileText, ArrowLeft, Grid3X3 } from "lucide-react";
+import { Brain, MessageSquare, Lightbulb, History, Briefcase, FileText, ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -195,33 +195,22 @@ export function Dashboard() {
           {/* Mobile Feature Content */}
           {mobileActiveFeature && (
             <div className="min-h-screen">
-              {/* Header with back button */}
-              <div className={`${currentFeature?.bgColor} px-4 py-4 sticky top-0 z-50 shadow-md`}>
+              {/* Feature Header - below main header */}
+              <div className={`${currentFeature?.bgColor} px-4 py-3 shadow-md`}>
                 <div className="flex items-center gap-3">
-                  <Button
-                    variant="ghost"
-                    size="icon"
+                  <button
                     onClick={handleBackToMenu}
-                    className="text-white hover:bg-white/20 rounded-full"
+                    className="w-10 h-10 flex items-center justify-center bg-white/20 hover:bg-white/30 rounded-lg transition-colors"
                     data-testid="mobile-back-to-menu"
                   >
-                    <ArrowLeft className="w-5 h-5" />
-                  </Button>
-                  <div className="flex items-center gap-2">
+                    <ArrowLeft className="w-5 h-5 text-white" />
+                  </button>
+                  <div className="flex items-center gap-2 flex-1">
                     {currentFeature && <currentFeature.icon className="w-5 h-5 text-white" />}
                     <span className="text-white font-semibold">
                       {currentFeature?.label}
                     </span>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleBackToMenu}
-                    className="text-white hover:bg-white/20 rounded-full ml-auto"
-                    data-testid="mobile-menu-button"
-                  >
-                    <Grid3X3 className="w-5 h-5" />
-                  </Button>
                 </div>
               </div>
               
