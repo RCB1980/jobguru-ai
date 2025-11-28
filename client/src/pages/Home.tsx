@@ -50,54 +50,54 @@ export function Dashboard() {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
         <Tabs defaultValue="create-cv" className="space-y-8">
-          <TabsList className="grid w-full max-w-5xl mx-auto grid-cols-2 sm:grid-cols-3 md:grid-cols-6 h-auto p-1 bg-muted/50 backdrop-blur">
+          <TabsList className="flex w-full max-w-5xl mx-auto h-auto p-1 bg-muted/50 backdrop-blur gap-1">
             <TabsTrigger 
               value="create-cv" 
-              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple/10 data-[state=active]:to-pink/10"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple/10 data-[state=active]:to-pink/10"
               data-testid="tab-create-cv"
             >
               <FileText className="w-5 h-5" />
-              <span className="text-xs sm:text-sm">{t('navigation.createCV')}</span>
+              <span className="text-xs sm:text-sm whitespace-nowrap">{t('navigation.createCV')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="gap-analysis" 
-              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-accent/10"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-accent/10"
               data-testid="tab-gap-analysis"
             >
               <Brain className="w-5 h-5" />
-              <span className="text-xs sm:text-sm">{t('navigation.gapAnalysis')}</span>
+              <span className="text-xs sm:text-sm whitespace-nowrap">{t('navigation.gapAnalysis')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="jobs" 
-              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-primary/10"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-primary/10"
               data-testid="tab-jobs"
             >
               <Briefcase className="w-5 h-5" />
-              <span className="text-xs sm:text-sm">{t('navigation.jobs')}</span>
+              <span className="text-xs sm:text-sm whitespace-nowrap">{t('navigation.jobs')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="interview" 
-              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-chart-3/10"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-accent/10 data-[state=active]:to-chart-3/10"
               data-testid="tab-interview"
             >
               <MessageSquare className="w-5 h-5" />
-              <span className="text-xs sm:text-sm">{t('navigation.interviewSimulation')}</span>
+              <span className="text-xs sm:text-sm whitespace-nowrap">{t('navigation.interviewSimulation')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="copilot" 
-              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-chart-3/10 data-[state=active]:to-primary/10"
+              className="flex-1 flex flex-col sm:flex-row items-center justify-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-chart-3/10 data-[state=active]:to-primary/10"
               data-testid="tab-copilot"
             >
               <Lightbulb className="w-5 h-5" />
-              <span className="text-xs sm:text-sm">{t('navigation.realtimeCopilot')}</span>
+              <span className="text-xs sm:text-sm whitespace-nowrap">{t('navigation.realtimeCopilot')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="history" 
-              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-chart-3/10"
+              className="w-12 flex items-center justify-center py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-chart-3/10"
               data-testid="tab-history"
+              title={t('navigation.history')}
             >
               <History className="w-5 h-5" />
-              <span className="text-xs sm:text-sm">{t('navigation.history')}</span>
             </TabsTrigger>
           </TabsList>
 
