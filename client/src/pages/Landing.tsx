@@ -1,9 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Sparkles, TrendingUp, MessageSquare, Lightbulb } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "wouter";
 
 export default function Landing() {
   const { t, i18n } = useTranslation();
+  const [, setLocation] = useLocation();
 
   console.log('[Landing.tsx] Current language:', i18n.language);
   console.log('[Landing.tsx] t("home.getStarted"):', t('home.getStarted'));
@@ -35,8 +37,8 @@ export default function Landing() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
               <Button
                 size="lg"
-                className="bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity text-lg px-8 py-6"
-                onClick={() => window.location.href = '/api/login'}
+                className="bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity text-lg px-8 py-6 dark:from-purple-500 dark:via-pink-500 dark:to-orange-500 dark:hover:from-purple-600 dark:hover:via-pink-600 dark:hover:to-orange-600 dark:text-white"
+                onClick={() => setLocation('/auth')}
                 data-testid="button-login"
               >
                 <Sparkles className="w-5 h-5 mr-2" />

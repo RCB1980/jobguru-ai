@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   index,
   jsonb,
   pgTable,
@@ -15,7 +16,7 @@ import { createInsertSchema } from 'drizzle-zod';
 // DATABASE SCHEMA (Drizzle ORM)
 // ============================================================================
 
-// Session storage table (required for Replit Auth)
+// Session storage table (for express-session)
 export const sessions = pgTable(
   "sessions",
   {
@@ -26,13 +27,21 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table (required for Replit Auth)
+// User storage table with email/password authentication
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().notNull(),
+  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
   email: varchar("email").notNull().unique(),
+  passwordHash: varchar("password_hash"),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  isVerified: boolean("is_verified").default(false).notNull(),
+  verificationToken: varchar("verification_token"),
+  verificationExpires: timestamp("verification_expires"),
+  resetPasswordToken: varchar("reset_password_token"),
+  resetPasswordExpires: timestamp("reset_password_expires"),
+  provider: varchar("provider").default("email"), // 'email', 'google', 'replit'
+  providerId: varchar("provider_id"), // External provider ID
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -41,6 +50,22 @@ export const upsertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
   updatedAt: true,
 });
+
+// Registration schema for email/password signup
+export const registerUserSchema = z.object({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(8, "Senha deve ter no mínimo 8 caracteres"),
+  firstName: z.string().min(1, "Nome é obrigatório"),
+  lastName: z.string().optional(),
+});
+
+export const loginUserSchema = z.object({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(1, "Senha é obrigatória"),
+});
+
+export type RegisterUser = z.infer<typeof registerUserSchema>;
+export type LoginUser = z.infer<typeof loginUserSchema>;
 
 // Gap Analysis history table
 export const gapAnalyses = pgTable("gap_analyses", {

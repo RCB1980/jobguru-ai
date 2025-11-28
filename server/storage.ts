@@ -14,9 +14,14 @@ import { eq, desc } from "drizzle-orm";
 
 // Storage interface
 export interface IStorage {
-  // User operations (required for Replit Auth)
+  // User operations
   getUser(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByVerificationToken(token: string): Promise<User | undefined>;
+  createUser(user: Partial<User> & { id: string; email: string }): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
+  verifyUser(id: string): Promise<void>;
+  updateVerificationToken(id: string, token: string, expires: Date): Promise<void>;
   
   // Gap Analysis operations
   createGapAnalysis(analysis: InsertGapAnalysis): Promise<GapAnalysis>;
@@ -35,6 +40,59 @@ export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async getUserByVerificationToken(token: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.verificationToken, token));
+    return user;
+  }
+
+  async createUser(userData: Partial<User> & { id: string; email: string }): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values({
+        id: userData.id,
+        email: userData.email,
+        passwordHash: userData.passwordHash || null,
+        firstName: userData.firstName || null,
+        lastName: userData.lastName || null,
+        profileImageUrl: userData.profileImageUrl || null,
+        isVerified: userData.isVerified ?? false,
+        verificationToken: userData.verificationToken || null,
+        verificationExpires: userData.verificationExpires || null,
+        provider: userData.provider || 'email',
+        providerId: userData.providerId || null,
+      })
+      .returning();
+    return user;
+  }
+
+  async verifyUser(id: string): Promise<void> {
+    await db
+      .update(users)
+      .set({
+        isVerified: true,
+        verificationToken: null,
+        verificationExpires: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, id));
+  }
+
+  async updateVerificationToken(id: string, token: string, expires: Date): Promise<void> {
+    await db
+      .update(users)
+      .set({
+        verificationToken: token,
+        verificationExpires: expires,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, id));
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
