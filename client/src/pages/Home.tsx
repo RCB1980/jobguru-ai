@@ -22,9 +22,14 @@ export default function Home() {
     setLastGapAnalysis(result);
   };
 
+  const handleGetStarted = () => {
+    setLocation("/dashboard");
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <>
-      <Hero onGetStarted={() => setLocation("/dashboard")} />
+      <Hero onGetStarted={handleGetStarted} />
     </>
   );
 }
@@ -32,6 +37,11 @@ export default function Home() {
 export function Dashboard() {
   const [lastGapAnalysis, setLastGapAnalysis] = useState<GapAnalysisResponse | null>(null);
   const { t } = useTranslation();
+
+  // Scroll to top when dashboard loads
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
 
   // Check if coming from CV Creator
   useEffect(() => {
