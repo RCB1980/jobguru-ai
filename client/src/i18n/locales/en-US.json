@@ -39,17 +39,26 @@
     "title": "Welcome to AI Skill Accelerator",
     "subtitle": "Let our AI analyze your resume, score your potential, and match you with the perfect roles.",
     "features": {
+      "clickToLearn": "Click to learn more",
       "gapAnalysis": {
         "title": "CV Analysis",
-        "description": "Identify skill gaps with AI, get career predictions and personalized learning roadmap"
+        "description": "Identify skill gaps with AI, get career predictions and personalized learning roadmap",
+        "details": "Our AI analyzes your resume in depth, identifying your strengths and areas for improvement. You'll receive a detailed skill gap analysis, market predictions for your desired role, and a personalized roadmap with courses and resources to accelerate your career growth."
       },
       "interviewSimulation": {
         "title": "Interview Simulation",
-        "description": "Practice job interviews with AI and receive instant feedback"
+        "description": "Practice job interviews with AI and receive instant feedback",
+        "details": "Prepare for real interviews with our AI-powered simulator. Choose your target position and difficulty level, answer realistic questions, and get immediate feedback on your responses. Improve your confidence and interview skills before the big day."
       },
       "realtimeCopilot": {
         "title": "Real-time Copilot",
-        "description": "Receive AI assistance during live interviews"
+        "description": "Receive AI assistance during live interviews",
+        "details": "Get real-time AI support during actual interviews. Our copilot listens to questions being asked and provides smart suggestions to help you give better answers. It's like having a career coach whispering in your ear during the interview."
+      },
+      "jobs": {
+        "title": "Job Search",
+        "description": "Find job opportunities that match your profile worldwide",
+        "details": "Search for job opportunities from top companies around the world. Filter by location, remote work options, and more. Our AI helps match your skills and experience with the perfect roles, making your job search faster and more effective."
       }
     },
     "getStarted": "Get Started Now",

@@ -39,17 +39,26 @@
     "title": "Bem-vindo ao AI Skill Accelerator",
     "subtitle": "Deixe nossa IA analisar seu currículo, avaliar seu potencial e conectá-lo com as vagas perfeitas.",
     "features": {
+      "clickToLearn": "Clique para saber mais",
       "gapAnalysis": {
         "title": "Análise de CV",
-        "description": "Identifique lacunas de habilidades com IA, obtenha previsões de carreira e roadmap de aprendizado personalizado"
+        "description": "Identifique lacunas de habilidades com IA, obtenha previsões de carreira e roadmap de aprendizado personalizado",
+        "details": "Nossa IA analisa seu currículo em profundidade, identificando seus pontos fortes e áreas de melhoria. Você receberá uma análise detalhada de gaps de habilidades, previsões de mercado para o cargo desejado e um roadmap personalizado com cursos e recursos para acelerar seu crescimento profissional."
       },
       "interviewSimulation": {
         "title": "Simulação de Entrevista",
-        "description": "Pratique entrevistas de emprego com IA e receba feedback instantâneo"
+        "description": "Pratique entrevistas de emprego com IA e receba feedback instantâneo",
+        "details": "Prepare-se para entrevistas reais com nosso simulador movido por IA. Escolha o cargo desejado e nível de dificuldade, responda perguntas realistas e receba feedback imediato sobre suas respostas. Melhore sua confiança e habilidades de entrevista antes do grande dia."
       },
       "realtimeCopilot": {
         "title": "Copiloto em Tempo Real",
-        "description": "Receba assistência de IA durante entrevistas ao vivo"
+        "description": "Receba assistência de IA durante entrevistas ao vivo",
+        "details": "Obtenha suporte de IA em tempo real durante entrevistas reais. Nosso copiloto ouve as perguntas sendo feitas e fornece sugestões inteligentes para ajudá-lo a dar melhores respostas. É como ter um coach de carreira sussurrando em seu ouvido durante a entrevista."
+      },
+      "jobs": {
+        "title": "Busca de Vagas",
+        "description": "Encontre oportunidades de emprego que combinam com seu perfil no mundo todo",
+        "details": "Busque oportunidades de emprego nas melhores empresas do mundo. Filtre por localização, trabalho remoto e mais. Nossa IA ajuda a combinar suas habilidades e experiência com as vagas perfeitas, tornando sua busca de emprego mais rápida e eficaz."
       }
     },
     "getStarted": "Começar Agora",

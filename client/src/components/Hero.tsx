@@ -1,11 +1,49 @@
 import "@/i18n/config";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Sparkles, TrendingUp, Brain, FileText } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Sparkles, TrendingUp, FileText, Target, MessageSquare, Headphones, Briefcase } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 
+const features = [
+  {
+    id: "gap-analysis",
+    icon: Target,
+    titleKey: "home.features.gapAnalysis.title",
+    descriptionKey: "home.features.gapAnalysis.description",
+    detailsKey: "home.features.gapAnalysis.details",
+    color: "from-violet-600 to-purple-500"
+  },
+  {
+    id: "interview",
+    icon: MessageSquare,
+    titleKey: "home.features.interviewSimulation.title",
+    descriptionKey: "home.features.interviewSimulation.description",
+    detailsKey: "home.features.interviewSimulation.details",
+    color: "from-sky-500 to-blue-500"
+  },
+  {
+    id: "copilot",
+    icon: Headphones,
+    titleKey: "home.features.realtimeCopilot.title",
+    descriptionKey: "home.features.realtimeCopilot.description",
+    detailsKey: "home.features.realtimeCopilot.details",
+    color: "from-pink-500 to-rose-500"
+  },
+  {
+    id: "jobs",
+    icon: Briefcase,
+    titleKey: "home.features.jobs.title",
+    descriptionKey: "home.features.jobs.description",
+    detailsKey: "home.features.jobs.details",
+    color: "from-emerald-500 to-teal-500"
+  }
+];
+
 export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
   const { t } = useTranslation();
+  const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
   
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -75,14 +113,6 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
                 {t('home.createCV')}
               </Button>
             </Link>
-            <Button
-              size="lg"
-              data-testid="button-learn-more"
-              className="header-action-gradient text-white text-lg px-8 py-6 h-auto"
-            >
-              <Brain className="w-5 h-5 mr-2" />
-              {t('home.learnMore')}
-            </Button>
           </div>
 
           {/* Stats */}
@@ -106,8 +136,63 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
               <div className="text-sm text-muted-foreground">{t('home.stats.response')}</div>
             </div>
           </div>
+
+          {/* Feature Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-16 max-w-6xl mx-auto">
+            {features.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <button
+                  key={feature.id}
+                  onClick={() => setSelectedFeature(feature.id)}
+                  data-testid={`card-feature-${feature.id}`}
+                  className="group relative p-6 rounded-2xl bg-card/80 backdrop-blur-sm border border-border hover-elevate active-elevate-2 text-left transition-all duration-300"
+                >
+                  <div className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${feature.color} mb-4`}>
+                    <Icon className="w-6 h-6 text-white" />
+                  </div>
+                  <h3 className="text-lg font-bold text-foreground mb-2">
+                    {t(feature.titleKey)}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    {t(feature.descriptionKey)}
+                  </p>
+                  <div className="mt-4 text-sm font-medium text-primary flex items-center gap-1">
+                    {t('home.features.clickToLearn')}
+                    <span className="group-hover:translate-x-1 transition-transform">→</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
+
+      {/* Feature Detail Dialogs */}
+      {features.map((feature) => {
+        const Icon = feature.icon;
+        return (
+          <Dialog 
+            key={feature.id} 
+            open={selectedFeature === feature.id} 
+            onOpenChange={(open) => !open && setSelectedFeature(null)}
+          >
+            <DialogContent className="sm:max-w-lg">
+              <DialogHeader>
+                <div className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${feature.color} w-fit mb-2`}>
+                  <Icon className="w-6 h-6 text-white" />
+                </div>
+                <DialogTitle className="text-xl font-bold">
+                  {t(feature.titleKey)}
+                </DialogTitle>
+                <DialogDescription className="text-base pt-2">
+                  {t(feature.detailsKey)}
+                </DialogDescription>
+              </DialogHeader>
+            </DialogContent>
+          </Dialog>
+        );
+      })}
 
       <style>{`
         @keyframes gradient-shift {
