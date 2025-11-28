@@ -129,8 +129,8 @@
   --chart-3: 315 85% 70%;
   --chart-4: 45 95% 65%;
   --chart-5: 160 85% 55%;
-  --header: 150 80% 30%;
-  --header-foreground: 0 0% 98%;
+  --header: 200 85% 82%;
+  --header-foreground: 240 8% 12%;
   --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 100% / 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(0 0% 100% / 0.00);
   --shadow-sm: 0px 2px 0px 0px hsl(0 0% 100% / 0.00), 0px 1px 2px -1px hsl(0 0% 100% / 0.00);
