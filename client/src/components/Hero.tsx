@@ -1,5 +1,6 @@
 import "@/i18n/config";
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Sparkles, TrendingUp, FileText, Brain, MessageSquare, Headphones, Briefcase } from "lucide-react";
@@ -58,26 +59,46 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
         <div className="text-center space-y-8">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full header-action-gradient">
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full header-action-gradient"
+          >
             <Sparkles className="w-4 h-4 text-white" />
             <span className="text-sm font-medium text-white">Powered by Artificial Intelligence</span>
-          </div>
+          </motion.div>
 
           {/* Heading */}
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-wide">
+          <motion.h1 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-wide"
+          >
             <span className="text-black dark:text-white">Land </span>
             <span className="text-sky-500 dark:text-sky-400">Your Dream Job </span>
             <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-purple-400 bg-clip-text text-transparent">
               Faster
             </span>
-          </h1>
+          </motion.h1>
           
-          <p className="text-lg sm:text-xl text-black dark:text-white max-w-2xl mx-auto font-medium tracking-wide">
+          <motion.p 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="text-lg sm:text-xl text-black dark:text-white max-w-2xl mx-auto font-medium tracking-wide"
+          >
             {t('home.subtitle')}
-          </p>
+          </motion.p>
 
           {/* Feature Highlights */}
-          <div className="flex flex-wrap justify-center gap-6 pt-4">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="flex flex-wrap justify-center gap-6 pt-4"
+          >
             <div className="flex items-center gap-2 text-sm">
               <div className="w-2 h-2 rounded-full bg-primary" />
               <span className="text-foreground/80">{t('navigation.gapAnalysis')}</span>
@@ -90,10 +111,15 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
               <div className="w-2 h-2 rounded-full bg-chart-3" />
               <span className="text-foreground/80">{t('navigation.realtimeCopilot')}</span>
             </div>
-          </div>
+          </motion.div>
 
           {/* CTAs */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
+          <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="flex flex-col sm:flex-row gap-4 justify-center pt-8"
+          >
             <Button
               size="lg"
               onClick={onGetStarted}
@@ -113,34 +139,66 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
                 {t('home.createCV')}
               </Button>
             </Link>
-          </div>
+          </motion.div>
 
           {/* Stats */}
-          <div className="grid grid-cols-3 gap-8 max-w-2xl mx-auto pt-16">
-            <div className="space-y-1">
+          <motion.div 
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="grid grid-cols-3 gap-8 max-w-2xl mx-auto pt-16"
+          >
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.7 }}
+              className="space-y-1"
+            >
               <div className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                 95%
               </div>
               <div className="text-sm text-muted-foreground">{t('home.stats.aiAccuracy')}</div>
-            </div>
-            <div className="space-y-1">
+            </motion.div>
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.8 }}
+              className="space-y-1"
+            >
               <div className="text-3xl font-bold bg-gradient-to-r from-accent to-chart-3 bg-clip-text text-transparent">
                 24/7
               </div>
               <div className="text-sm text-muted-foreground">{t('home.stats.available')}</div>
-            </div>
-            <div className="space-y-1">
+            </motion.div>
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.9 }}
+              className="space-y-1"
+            >
               <div className="text-3xl font-bold bg-gradient-to-r from-chart-3 to-primary bg-clip-text text-transparent">
                 &lt;5s
               </div>
               <div className="text-sm text-muted-foreground">{t('home.stats.response')}</div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           {/* Feature Cards Section */}
-          <div className="pt-20 max-w-6xl mx-auto">
+          <motion.div 
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.6 }}
+            className="pt-20 max-w-6xl mx-auto"
+          >
             {/* Section Title */}
-            <div className="text-center mb-10">
+            <motion.div 
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="text-center mb-10"
+            >
               <h2 className="text-2xl sm:text-3xl font-black tracking-wide mb-3">
                 <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-pink-500 bg-clip-text text-transparent">
                   {t('home.features.sectionTitle')}
@@ -149,24 +207,40 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
               <p className="text-muted-foreground max-w-2xl mx-auto">
                 {t('home.features.sectionSubtitle')}
               </p>
-            </div>
+            </motion.div>
 
             {/* Feature Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {features.map((feature) => {
+              {features.map((feature, index) => {
                 const Icon = feature.icon;
                 return (
-                  <button
+                  <motion.button
                     key={feature.id}
+                    initial={{ opacity: 0, y: 40, scale: 0.95 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true, margin: "-50px" }}
+                    transition={{ 
+                      duration: 0.5, 
+                      delay: index * 0.1,
+                      ease: [0.25, 0.46, 0.45, 0.94]
+                    }}
+                    whileHover={{ 
+                      y: -8,
+                      transition: { duration: 0.2 }
+                    }}
                     onClick={() => setSelectedFeature(feature.id)}
                     data-testid={`card-feature-${feature.id}`}
                     className="group relative p-6 rounded-2xl bg-card/80 backdrop-blur-sm border border-border hover-elevate active-elevate-2 text-left transition-all duration-300 flex flex-col"
                   >
                     {/* Icon Container - Fixed Height */}
                     <div className="h-14 flex items-center mb-4">
-                      <div className={`flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color}`}>
+                      <motion.div 
+                        className={`flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color}`}
+                        whileHover={{ rotate: [0, -10, 10, 0], scale: 1.1 }}
+                        transition={{ duration: 0.4 }}
+                      >
                         <Icon className="w-6 h-6 text-white" />
-                      </div>
+                      </motion.div>
                     </div>
                     <h3 className="text-lg font-bold text-foreground mb-2">
                       {t(feature.titleKey)}
@@ -179,11 +253,11 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
                         {t('home.features.clickToLearn')}
                       </span>
                     </div>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 
