@@ -2,14 +2,14 @@ import "@/i18n/config";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Sparkles, TrendingUp, FileText, Target, MessageSquare, Headphones, Briefcase } from "lucide-react";
+import { Sparkles, TrendingUp, FileText, Brain, MessageSquare, Headphones, Briefcase } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 
 const features = [
   {
     id: "gap-analysis",
-    icon: Target,
+    icon: Brain,
     titleKey: "home.features.gapAnalysis.title",
     descriptionKey: "home.features.gapAnalysis.description",
     detailsKey: "home.features.gapAnalysis.details",
@@ -174,9 +174,10 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
                     <p className="text-sm text-muted-foreground flex-1">
                       {t(feature.descriptionKey)}
                     </p>
-                    <div className="mt-4 text-sm font-medium text-primary flex items-center gap-1">
-                      {t('home.features.clickToLearn')}
-                      <span className="group-hover:translate-x-1 transition-transform">→</span>
+                    <div className="mt-4">
+                      <span className="inline-flex px-4 py-2 text-sm font-medium text-white rounded-lg header-action-gradient">
+                        {t('home.features.clickToLearn')}
+                      </span>
                     </div>
                   </button>
                 );
