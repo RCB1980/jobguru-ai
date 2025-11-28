@@ -290,25 +290,25 @@
     inset: -1px;
   }
 
-  /* Header action buttons gradient - purple to pink (light mode only) */
+  /* Header action buttons gradient - purple gradient */
   .header-action-gradient {
-    background: linear-gradient(135deg, #9333ea 0%, #ec4899 100%);
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #c084fc 100%);
     color: white;
     border: none;
   }
 
   .header-action-gradient:hover {
-    background: linear-gradient(135deg, #7e22ce 0%, #db2777 100%);
+    background: linear-gradient(135deg, #6d28d9 0%, #9333ea 50%, #a855f7 100%);
   }
 
-  /* Purple buttons in dark mode */
+  /* Purple gradient in dark mode */
   .dark .header-action-gradient {
-    background: #9333ea;
+    background: linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #c084fc 100%);
     color: white;
     border: none;
   }
 
   .dark .header-action-gradient:hover {
-    background: #7e22ce;
+    background: linear-gradient(135deg, #6d28d9 0%, #9333ea 50%, #a855f7 100%);
   }
 }

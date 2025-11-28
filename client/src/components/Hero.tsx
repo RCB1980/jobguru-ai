@@ -20,15 +20,17 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
         <div className="text-center space-y-8">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/80 backdrop-blur-sm border border-border">
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium">Powered by Artificial Intelligence</span>
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full header-action-gradient">
+            <Sparkles className="w-4 h-4 text-white" />
+            <span className="text-sm font-medium text-white">Powered by Artificial Intelligence</span>
           </div>
 
           {/* Heading */}
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight">
-            <span className="bg-gradient-to-r from-primary via-accent to-chart-3 bg-clip-text text-transparent">
-              AI Skill Accelerator
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-wide">
+            <span className="text-black dark:text-white">Land </span>
+            <span className="text-sky-500 dark:text-sky-400">Your Dream Job </span>
+            <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-purple-400 bg-clip-text text-transparent">
+              Faster
             </span>
           </h1>
           
@@ -58,7 +60,7 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
               size="lg"
               onClick={onGetStarted}
               data-testid="button-get-started"
-              className="bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity text-lg px-8 py-6 h-auto"
+              className="header-action-gradient text-white text-lg px-8 py-6 h-auto"
             >
               <TrendingUp className="w-5 h-5 mr-2" />
               {t('home.getStarted')}
@@ -66,9 +68,8 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
             <Link href="/create-cv">
               <Button
                 size="lg"
-                variant="outline"
                 data-testid="button-create-cv"
-                className="backdrop-blur-sm bg-card/50 hover-elevate text-lg px-8 py-6 h-auto"
+                className="header-action-gradient text-white text-lg px-8 py-6 h-auto"
               >
                 <FileText className="w-5 h-5 mr-2" />
                 {t('home.createCV')}
@@ -76,9 +77,8 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
             </Link>
             <Button
               size="lg"
-              variant="outline"
               data-testid="button-learn-more"
-              className="backdrop-blur-sm bg-card/50 hover-elevate text-lg px-8 py-6 h-auto"
+              className="header-action-gradient text-white text-lg px-8 py-6 h-auto"
             >
               <Brain className="w-5 h-5 mr-2" />
               {t('home.learnMore')}
