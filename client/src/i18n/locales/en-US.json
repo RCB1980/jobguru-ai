@@ -25,6 +25,7 @@
   },
   "navigation": {
     "home": "Home",
+    "createCV": "Create Resume",
     "gapAnalysis": "Gap Analysis",
     "jobs": "Jobs",
     "interviewSimulation": "Interview Simulation",

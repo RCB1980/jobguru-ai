@@ -5,9 +5,10 @@ import { GapAnalysis } from "@/components/GapAnalysis";
 import { InterviewSimulator } from "@/components/InterviewSimulator";
 import { RealtimeCopilot } from "@/components/RealtimeCopilot";
 import { HistoryView } from "@/components/HistoryView";
+import { CVCreator } from "@/components/CVCreator";
 import JobSuggestions from "@/components/JobSuggestions";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Brain, MessageSquare, Lightbulb, History, Briefcase } from "lucide-react";
+import { Brain, MessageSquare, Lightbulb, History, Briefcase, FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import type { GapAnalysisResponse } from "@shared/schema";
@@ -48,8 +49,16 @@ export function Dashboard() {
     <div className="min-h-screen bg-background">
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
-        <Tabs defaultValue="gap-analysis" className="space-y-8">
-          <TabsList className="grid w-full max-w-5xl mx-auto grid-cols-2 sm:grid-cols-3 md:grid-cols-5 h-auto p-1 bg-muted/50 backdrop-blur">
+        <Tabs defaultValue="create-cv" className="space-y-8">
+          <TabsList className="grid w-full max-w-5xl mx-auto grid-cols-2 sm:grid-cols-3 md:grid-cols-6 h-auto p-1 bg-muted/50 backdrop-blur">
+            <TabsTrigger 
+              value="create-cv" 
+              className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple/10 data-[state=active]:to-pink/10"
+              data-testid="tab-create-cv"
+            >
+              <FileText className="w-5 h-5" />
+              <span className="text-xs sm:text-sm">{t('navigation.createCV')}</span>
+            </TabsTrigger>
             <TabsTrigger 
               value="gap-analysis" 
               className="flex flex-col sm:flex-row items-center gap-2 py-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary/10 data-[state=active]:to-accent/10"
@@ -91,6 +100,10 @@ export function Dashboard() {
               <span className="text-xs sm:text-sm">{t('navigation.history')}</span>
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="create-cv" className="mt-8">
+            <CVCreator />
+          </TabsContent>
 
           <TabsContent value="gap-analysis" className="mt-8">
             <GapAnalysis onAnalysisComplete={handleGapAnalysisComplete} />
