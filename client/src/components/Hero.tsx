@@ -232,14 +232,14 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
                         <Icon className="w-6 h-6 text-white" />
                       </motion.div>
                     </div>
-                    <h3 className="text-lg font-bold text-foreground mb-2 whitespace-nowrap">
+                    <h3 className="text-sm font-bold text-foreground mb-2 whitespace-nowrap">
                       {t(feature.titleKey)}
                     </h3>
                     <p className="text-sm text-muted-foreground flex-1">
                       {t(feature.descriptionKey)}
                     </p>
                     <div className="mt-4">
-                      <span className="inline-flex px-4 py-2 text-sm font-medium text-white rounded-lg header-action-gradient">
+                      <span className="inline-flex px-3 py-1.5 text-xs font-medium text-white rounded-lg header-action-gradient whitespace-nowrap">
                         {t('home.features.clickToLearn')}
                       </span>
                     </div>
