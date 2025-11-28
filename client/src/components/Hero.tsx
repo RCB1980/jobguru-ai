@@ -124,7 +124,7 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
               size="lg"
               onClick={onGetStarted}
               data-testid="button-get-started"
-              className="header-action-gradient text-white text-lg px-8 py-6 h-auto"
+              className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white text-lg px-16 py-4 h-auto"
             >
               <TrendingUp className="w-5 h-5 mr-2" />
               {t('home.getStarted')}
