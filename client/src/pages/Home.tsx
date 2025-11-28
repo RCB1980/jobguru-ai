@@ -9,10 +9,26 @@ import JobSuggestions from "@/components/JobSuggestions";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Brain, MessageSquare, Lightbulb, History, Briefcase } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "wouter";
 import type { GapAnalysisResponse } from "@shared/schema";
 
 export default function Home() {
-  const [showDashboard, setShowDashboard] = useState(false);
+  const [lastGapAnalysis, setLastGapAnalysis] = useState<GapAnalysisResponse | null>(null);
+  const { t } = useTranslation();
+  const [, setLocation] = useLocation();
+
+  const handleGapAnalysisComplete = (result: GapAnalysisResponse) => {
+    setLastGapAnalysis(result);
+  };
+
+  return (
+    <>
+      <Hero onGetStarted={() => setLocation("/dashboard")} />
+    </>
+  );
+}
+
+export function Dashboard() {
   const [lastGapAnalysis, setLastGapAnalysis] = useState<GapAnalysisResponse | null>(null);
   const { t } = useTranslation();
 
@@ -20,20 +36,12 @@ export default function Home() {
   useEffect(() => {
     const shouldAnalyze = sessionStorage.getItem('shouldAnalyzeCV');
     if (shouldAnalyze === 'true') {
-      setShowDashboard(true);
+      sessionStorage.removeItem('shouldAnalyzeCV');
     }
   }, []);
 
   const handleGapAnalysisComplete = (result: GapAnalysisResponse) => {
     setLastGapAnalysis(result);
-  };
-
-  if (!showDashboard) {
-    return (
-      <>
-        <Hero onGetStarted={() => setShowDashboard(true)} />
-      </>
-    );
   }
 
   return (

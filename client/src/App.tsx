@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { Header } from "@/components/Header";
 import { BackButton } from "@/components/BackButton";
 import { PageTransition } from "@/components/PageTransition";
-import Home from "@/pages/Home";
+import Home, { Dashboard } from "@/pages/Home";
 import Landing from "@/pages/Landing";
 import NotFound from "@/pages/not-found";
 import { CVCreator } from "@/components/CVCreator";
@@ -33,6 +33,9 @@ function Router() {
   return (
     <PageTransition>
       <Switch>
+        <Route path="/dashboard">
+          {isAuthenticated ? <Dashboard /> : <Landing />}
+        </Route>
         <Route path="/create-cv">
           {isAuthenticated ? <CVCreator /> : <Landing />}
         </Route>
