@@ -26,7 +26,7 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
           </div>
 
           {/* Heading */}
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
             <span className="text-foreground">Your Career, </span>
             <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-purple-400 bg-clip-text text-transparent">
               Powered by AI
