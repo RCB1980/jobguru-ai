@@ -217,7 +217,7 @@ export default function Auth() {
             type="button"
             variant="outline"
             className="w-full"
-            onClick={() => window.location.href = '/api/login'}
+            onClick={() => window.location.href = '/api/auth/google'}
             data-testid="button-google-signin"
           >
             <SiGoogle className="w-4 h-4 mr-2" style={{ color: '#4285F4' }} />

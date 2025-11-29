@@ -10,7 +10,7 @@ import {
   type InsertInterview,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 // Storage interface
 export interface IStorage {
@@ -18,10 +18,12 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByVerificationToken(token: string): Promise<User | undefined>;
+  getUserByProviderId(provider: string, providerId: string): Promise<User | undefined>;
   createUser(user: Partial<User> & { id: string; email: string }): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
   verifyUser(id: string): Promise<void>;
   updateVerificationToken(id: string, token: string, expires: Date): Promise<void>;
+  updateUserProvider(id: string, provider: string, providerId: string): Promise<void>;
   
   // Gap Analysis operations
   createGapAnalysis(analysis: InsertGapAnalysis): Promise<GapAnalysis>;
@@ -50,6 +52,25 @@ export class DatabaseStorage implements IStorage {
   async getUserByVerificationToken(token: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.verificationToken, token));
     return user;
+  }
+
+  async getUserByProviderId(provider: string, providerId: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(and(eq(users.provider, provider), eq(users.providerId, providerId)));
+    return user;
+  }
+
+  async updateUserProvider(id: string, provider: string, providerId: string): Promise<void> {
+    await db
+      .update(users)
+      .set({
+        provider,
+        providerId,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, id));
   }
 
   async createUser(userData: Partial<User> & { id: string; email: string }): Promise<User> {
