@@ -1,31 +1,8 @@
 import express, { type Request, Response, NextFunction } from "express";
-import path from "path";
-import fs from "fs";
 import { registerRoutes } from "./routes";
-import { setupVite, log } from "./vite";
-import { setupAuth } from "./auth";
-
-function serveStaticProduction(app: express.Express) {
-  const distPath = path.resolve(process.cwd(), "dist", "public");
-  
-  console.log(`[production] Serving static files from: ${distPath}`);
-  console.log(`[production] Directory exists: ${fs.existsSync(distPath)}`);
-  
-  if (!fs.existsSync(distPath)) {
-    throw new Error(
-      `Could not find the build directory: ${distPath}, make sure to build the client first`,
-    );
-  }
-
-  app.use(express.static(distPath));
-
-  app.use("*", (req, res, next) => {
-    if (req.originalUrl.startsWith("/api")) {
-      return next();
-    }
-    res.sendFile(path.resolve(distPath, "index.html"));
-  });
-}
+import { setupVite, serveStatic, log } from "./vite";
+import { setupAuth } from "./replitAuth";
+import { setupLinkedInAuth } from "./linkedinAuth";
 
 const app = express();
 
@@ -75,6 +52,7 @@ app.use((req, res, next) => {
 (async () => {
   // Setup authentication ONCE at app initialization
   await setupAuth(app);
+  await setupLinkedInAuth(app);
   
   // Register API routes
   const server = await registerRoutes(app);
@@ -93,7 +71,7 @@ app.use((req, res, next) => {
   if (app.get("env") === "development") {
     await setupVite(app, server);
   } else {
-    serveStaticProduction(app);
+    serveStatic(app);
   }
 
   // ALWAYS serve the app on the port specified in the environment variable PORT

@@ -4,25 +4,13 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
-import { LogOut, LogIn } from "lucide-react";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { LogOut } from "lucide-react";
 import logoImage from "@assets/Replit_1764364359339.png";
 
 export function Header() {
   const { t } = useTranslation();
   const { isAuthenticated, user } = useAuth();
   const [location, setLocation] = useLocation();
-
-  const logoutMutation = useMutation({
-    mutationFn: async () => {
-      await apiRequest("POST", "/api/auth/logout");
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
-      setLocation("/");
-    },
-  });
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-header text-header-foreground" data-testid="header-global">
@@ -55,26 +43,15 @@ export function Header() {
           <LanguageSwitcher />
           <ThemeToggle />
           
-          {isAuthenticated ? (
+          {isAuthenticated && (
             <Button
               variant="outline"
-              onClick={() => logoutMutation.mutate()}
-              disabled={logoutMutation.isPending}
+              onClick={() => window.location.href = '/api/logout'}
               data-testid="button-header-logout"
               className="header-action-gradient"
             >
               <LogOut className="h-4 w-4 sm:mr-2" />
               <span className="hidden sm:inline">{t('common.logout')}</span>
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              onClick={() => setLocation("/auth")}
-              data-testid="button-header-login"
-              className="header-action-gradient"
-            >
-              <LogIn className="h-4 w-4 sm:mr-2" />
-              <span className="hidden sm:inline">{t('auth.login')}</span>
             </Button>
           )}
         </div>

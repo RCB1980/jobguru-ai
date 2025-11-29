@@ -8,11 +8,14 @@ import { HistoryView } from "@/components/HistoryView";
 import { CVCreator } from "@/components/CVCreator";
 import JobSuggestions from "@/components/JobSuggestions";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Brain, MessageSquare, Lightbulb, History, Briefcase, FileText } from "lucide-react";
+import { Brain, MessageSquare, Lightbulb, History, Briefcase, FileText, ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
 import type { GapAnalysisResponse } from "@shared/schema";
+
+type FeatureType = 'create-cv' | 'gap-analysis' | 'jobs' | 'interview' | 'copilot' | 'history' | null;
 
 export default function Home() {
   const [lastGapAnalysis, setLastGapAnalysis] = useState<GapAnalysisResponse | null>(null);
@@ -37,12 +40,21 @@ export default function Home() {
 
 export function Dashboard() {
   const [lastGapAnalysis, setLastGapAnalysis] = useState<GapAnalysisResponse | null>(null);
+  const [mobileActiveFeature, setMobileActiveFeature] = useState<FeatureType>(null);
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
 
   // Scroll to top when dashboard loads
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
+
+  // Scroll to top when selecting a feature on mobile
+  useEffect(() => {
+    if (mobileActiveFeature) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [mobileActiveFeature]);
 
   // Check if coming from CV Creator
   useEffect(() => {
@@ -56,10 +68,164 @@ export function Dashboard() {
     setLastGapAnalysis(result);
   }
 
+  const handleMobileFeatureSelect = (feature: FeatureType) => {
+    setMobileActiveFeature(feature);
+  }
+
+  const handleBackToMenu = () => {
+    setMobileActiveFeature(null);
+  }
+
+  // Feature configuration
+  const features = [
+    {
+      id: 'create-cv' as const,
+      icon: FileText,
+      label: t('navigation.createCV'),
+      bgColor: 'bg-gradient-to-br from-purple-500 to-pink-500',
+      iconBg: 'bg-white/20',
+      textColor: 'text-white',
+    },
+    {
+      id: 'gap-analysis' as const,
+      icon: Brain,
+      label: t('navigation.gapAnalysis'),
+      bgColor: 'bg-gradient-to-br from-violet-500 to-purple-600',
+      iconBg: 'bg-white/20',
+      textColor: 'text-white',
+    },
+    {
+      id: 'jobs' as const,
+      icon: Briefcase,
+      label: t('navigation.jobs'),
+      bgColor: 'bg-gradient-to-br from-emerald-500 to-teal-500',
+      iconBg: 'bg-white/20',
+      textColor: 'text-white',
+    },
+    {
+      id: 'interview' as const,
+      icon: MessageSquare,
+      label: t('navigation.interviewSimulation'),
+      bgColor: 'bg-gradient-to-br from-sky-500 to-blue-500',
+      iconBg: 'bg-white/20',
+      textColor: 'text-white',
+    },
+    {
+      id: 'copilot' as const,
+      icon: Lightbulb,
+      label: t('navigation.realtimeCopilot'),
+      bgColor: 'bg-gradient-to-br from-pink-500 to-rose-500',
+      iconBg: 'bg-white/20',
+      textColor: 'text-white',
+    },
+    {
+      id: 'history' as const,
+      icon: History,
+      label: t('navigation.history'),
+      bgColor: 'bg-gradient-to-br from-gray-600 to-slate-700',
+      iconBg: 'bg-white/20',
+      textColor: 'text-white',
+    },
+  ];
+
+  // Render mobile feature content
+  const renderMobileFeatureContent = () => {
+    switch (mobileActiveFeature) {
+      case 'create-cv':
+        return <CVCreator />;
+      case 'gap-analysis':
+        return <GapAnalysis onAnalysisComplete={handleGapAnalysisComplete} />;
+      case 'jobs':
+        return <JobSuggestions gapAnalysisId={lastGapAnalysis?.id} initialTargetRole={lastGapAnalysis?.targetRole} />;
+      case 'interview':
+        return <InterviewSimulator />;
+      case 'copilot':
+        return <RealtimeCopilot />;
+      case 'history':
+        return <HistoryView />;
+      default:
+        return null;
+    }
+  };
+
+  // Get current feature info for header
+  const currentFeature = features.find(f => f.id === mobileActiveFeature);
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Single Layout - Tabs for all screen sizes */}
-      <main className="container mx-auto px-2 sm:px-4 py-4 sm:py-8">
+      {/* Mobile Layout */}
+      {isMobile && (
+        <div className="md:hidden">
+          {/* Mobile Menu - Show only buttons */}
+          {!mobileActiveFeature && (
+            <main className="container mx-auto px-4 py-6">
+              <div className="text-center mb-6">
+                <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                  JOBGURU AI
+                </h1>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {t('hero.subtitle')}
+                </p>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                {features.map((feature, index) => {
+                  const IconComponent = feature.icon;
+                  return (
+                    <button
+                      key={feature.id}
+                      onClick={() => handleMobileFeatureSelect(feature.id)}
+                      className={`${feature.bgColor} ${feature.textColor} p-6 rounded-2xl shadow-lg transform transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-xl flex flex-col items-center justify-center gap-3 min-h-[140px] animate-in fade-in slide-in-from-bottom-4`}
+                      style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'both' }}
+                      data-testid={`mobile-feature-${feature.id}`}
+                    >
+                      <div className={`${feature.iconBg} w-14 h-14 rounded-full flex items-center justify-center backdrop-blur-sm`}>
+                        <IconComponent className="w-7 h-7" />
+                      </div>
+                      <span className="text-sm font-semibold text-center leading-tight">
+                        {feature.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </main>
+          )}
+
+          {/* Mobile Feature Content */}
+          {mobileActiveFeature && (
+            <div className="min-h-screen">
+              {/* Feature Header - below main header */}
+              <div className={`${currentFeature?.bgColor} px-4 py-3 shadow-md`}>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={handleBackToMenu}
+                    className="w-10 h-10 flex items-center justify-center bg-white/20 hover:bg-white/30 rounded-lg transition-colors"
+                    data-testid="mobile-back-to-menu"
+                  >
+                    <ArrowLeft className="w-5 h-5 text-white" />
+                  </button>
+                  <div className="flex items-center gap-2 flex-1">
+                    {currentFeature && <currentFeature.icon className="w-5 h-5 text-white" />}
+                    <span className="text-white font-semibold">
+                      {currentFeature?.label}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Content */}
+              <main className="container mx-auto px-4 py-6">
+                {renderMobileFeatureContent()}
+              </main>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Desktop Layout */}
+      {!isMobile && (
+        <main className="hidden md:block container mx-auto px-4 py-8">
           <Tabs defaultValue="create-cv" className="space-y-8">
             <TabsList className="flex w-full max-w-5xl mx-auto h-auto p-2 bg-card/80 backdrop-blur-sm rounded-xl border border-border shadow-sm gap-2">
               <TabsTrigger 
@@ -140,6 +306,7 @@ export function Dashboard() {
             </TabsContent>
           </Tabs>
         </main>
+      )}
     </div>
   );
 }
