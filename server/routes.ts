@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { isAuthenticated } from "./replitAuth";
+import { isAuthenticated } from "./auth";
 import { analyzeGap, generateInterviewQuestion, provideRealtimeFeedback, extractTextFromImage, generateCopilotSuggestion, extractLinkedInProfile, generateCareerOutlook, generateSkillRoadmap, generateAnswerSuggestion, generateCVWithAI, convertCVToDocx } from "./gemini";
 import { searchCourses, generateSuggestedOrder } from "./courseService";
 import { searchJobs, calculateMatchScore, transformAdzunaJob } from "./adzuna";
@@ -19,17 +19,9 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
+
+  // Helper to get user ID from session
+  const getUserId = (req: any): string => req.session?.userId;
 
   // Extract text from CV image
   app.post("/api/extract-cv-text", isAuthenticated, async (req: any, res) => {
@@ -119,7 +111,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Gap Analysis Endpoint (comprehensive career insights)
   app.post("/api/gap-analysis", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const validatedData = gapAnalysisRequestSchema.parse(req.body);
       
       console.log('[API] Starting comprehensive gap analysis for:', validatedData.targetRole, 'Language:', validatedData.language || 'auto');
@@ -226,7 +218,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get gap analysis history (with comprehensive insights)
   app.get("/api/gap-analyses", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const analyses = await storage.getGapAnalysesByUser(userId);
       
       // Transform to API response format with all fields
@@ -252,7 +244,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Interview Simulation Endpoint (now saves to database)
   app.post("/api/simulate-interview", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const validatedData = simulateInterviewRequestSchema.parse(req.body);
       
       // Generate question with Gemini
@@ -296,7 +288,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get interview history
   app.get("/api/interviews", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const interviews = await storage.getInterviewsByUser(userId);
       
       res.json(interviews);
@@ -309,7 +301,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get specific interview
   app.get("/api/interviews/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const interview = await storage.getInterview(req.params.id);
       
       if (!interview || interview.userId !== userId) {
@@ -401,7 +393,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/job-suggestions", isAuthenticated, async (req: any, res) => {
     console.log('[API] /api/job-suggestions - Request received');
     try {
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req);
       const validatedData = jobSuggestionsRequestSchema.parse(req.body);
       
       console.log('[API] Job search params:', {
@@ -503,8 +495,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log('[API] /api/generate-cv - Request received');
     try {
       const validatedData = createCVRequestSchema.parse(req.body);
-      const userId = req.user.claims.sub;
-      const userEmail = req.user.claims.email || "";
+      const userId = getUserId(req);
+      const user = await storage.getUser(userId);
+      const userEmail = user?.email || "";
       
       console.log('[API] Generating CV text for user:', userId);
       console.log('[API] User data length:', validatedData.userData.length);
@@ -531,8 +524,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log('[API] /api/create-cv - Request received');
     try {
       const validatedData = createCVRequestSchema.parse(req.body);
-      const userId = req.user.claims.sub;
-      const userEmail = req.user.claims.email || "";
+      const userId = getUserId(req);
+      const user = await storage.getUser(userId);
+      const userEmail = user?.email || "";
       
       console.log('[API] Generating CV for user:', userId);
       console.log('[API] User data length:', validatedData.userData.length);

@@ -8,6 +8,7 @@ import {
   varchar,
   text,
   integer,
+  boolean,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from 'drizzle-zod';
 
@@ -15,7 +16,7 @@ import { createInsertSchema } from 'drizzle-zod';
 // DATABASE SCHEMA (Drizzle ORM)
 // ============================================================================
 
-// Session storage table (required for Replit Auth)
+// Session storage table for express-session
 export const sessions = pgTable(
   "sessions",
   {
@@ -26,20 +27,47 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table (required for Replit Auth)
+// User storage table with custom auth fields
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().notNull(),
+  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
   email: varchar("email").notNull().unique(),
+  passwordHash: varchar("password_hash"),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  emailVerified: boolean("email_verified").default(false).notNull(),
+  verificationToken: varchar("verification_token"),
+  verificationExpiresAt: timestamp("verification_expires_at"),
+  lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// OAuth accounts table for Google and other providers
+export const oauthAccounts = pgTable("oauth_accounts", {
+  id: varchar("id").primaryKey().notNull().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  provider: varchar("provider").notNull(),
+  providerAccountId: varchar("provider_account_id").notNull(),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("IDX_oauth_provider_account").on(table.provider, table.providerAccountId),
+]);
+
 export const upsertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
   updatedAt: true,
+  verificationToken: true,
+  verificationExpiresAt: true,
+  lastLoginAt: true,
+});
+
+export const insertOAuthAccountSchema = createInsertSchema(oauthAccounts).omit({
+  id: true,
+  createdAt: true,
 });
 
 // Gap Analysis history table
@@ -73,10 +101,31 @@ export const interviews = pgTable("interviews", {
 // Types from database tables
 export type UpsertUser = z.infer<typeof upsertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type OAuthAccount = typeof oauthAccounts.$inferSelect;
+export type InsertOAuthAccount = z.infer<typeof insertOAuthAccountSchema>;
 export type GapAnalysis = typeof gapAnalyses.$inferSelect;
 export type InsertGapAnalysis = typeof gapAnalyses.$inferInsert;
 export type Interview = typeof interviews.$inferSelect;
 export type InsertInterview = typeof interviews.$inferInsert;
+
+// ============================================================================
+// AUTH SCHEMAS
+// ============================================================================
+
+export const registerRequestSchema = z.object({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres"),
+  firstName: z.string().min(2, "Nome é obrigatório"),
+  lastName: z.string().min(2, "Sobrenome é obrigatório"),
+});
+
+export const loginRequestSchema = z.object({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(1, "Senha é obrigatória"),
+});
+
+export type RegisterRequest = z.infer<typeof registerRequestSchema>;
+export type LoginRequest = z.infer<typeof loginRequestSchema>;
 
 // ============================================================================
 // API REQUEST/RESPONSE SCHEMAS (Zod)

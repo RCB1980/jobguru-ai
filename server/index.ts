@@ -1,8 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { setupAuth } from "./replitAuth";
-import { setupLinkedInAuth } from "./linkedinAuth";
+import { setupAuth } from "./auth";
 
 const app = express();
 
@@ -50,9 +49,8 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Setup authentication ONCE at app initialization
+  // Setup custom authentication
   await setupAuth(app);
-  await setupLinkedInAuth(app);
   
   // Register API routes
   const server = await registerRoutes(app);
