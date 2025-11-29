@@ -301,6 +301,44 @@
     "nextPage": "Próxima",
     "pageInfo": "Página {{page}} de {{total}}"
   },
+  "checkout": {
+    "sectionTitle": "Escolha Seu Plano",
+    "sectionSubtitle": "Desbloqueie todos os recursos premium e acelere sua carreira",
+    "monthly": {
+      "title": "Mensal",
+      "price": "R$97",
+      "period": "/mês",
+      "description": "Perfeito para quem está buscando emprego ativamente",
+      "button": "Começar Mensal"
+    },
+    "annual": {
+      "title": "Anual",
+      "price": "R$897",
+      "originalPrice": "R$1.164",
+      "period": "/ano",
+      "savings": "Economize R$267",
+      "description": "Melhor valor para crescimento de carreira a longo prazo",
+      "button": "Começar Anual",
+      "popular": "Mais Popular"
+    },
+    "features": {
+      "title": "Tudo incluído:",
+      "cvCreator": "Criador de Currículo com IA",
+      "cvCreatorDesc": "Gere currículos profissionais com assistência de IA",
+      "gapAnalysis": "Análise Completa de Gaps",
+      "gapAnalysisDesc": "Identifique lacunas de habilidades e obtenha roadmaps personalizados",
+      "interviewSim": "Simulações de Entrevista Ilimitadas",
+      "interviewSimDesc": "Pratique com entrevistas simuladas por IA",
+      "copilot": "Copiloto de Entrevista em Tempo Real",
+      "copilotDesc": "Receba sugestões de IA ao vivo durante entrevistas",
+      "jobSearch": "Busca Global de Vagas",
+      "jobSearchDesc": "Encontre oportunidades no mundo todo com IA",
+      "support": "Suporte Prioritário",
+      "supportDesc": "Obtenha ajuda quando mais precisar"
+    },
+    "guarantee": "Garantia de reembolso de 7 dias",
+    "securePayment": "Pagamento seguro e protegido"
+  },
   "cvCreator": {
     "title": "Criar Currículo Profissional",
     "subtitle": "Gere um currículo profissional em formato editável usando IA",

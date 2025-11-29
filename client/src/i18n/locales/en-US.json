@@ -301,6 +301,44 @@
     "nextPage": "Next",
     "pageInfo": "Page {{page}} of {{total}}"
   },
+  "checkout": {
+    "sectionTitle": "Choose Your Plan",
+    "sectionSubtitle": "Unlock all premium features and accelerate your career",
+    "monthly": {
+      "title": "Monthly",
+      "price": "$19",
+      "period": "/month",
+      "description": "Perfect for job seekers actively looking",
+      "button": "Start Monthly"
+    },
+    "annual": {
+      "title": "Annual",
+      "price": "$180",
+      "originalPrice": "$228",
+      "period": "/year",
+      "savings": "Save $48",
+      "description": "Best value for long-term career growth",
+      "button": "Start Annual",
+      "popular": "Most Popular"
+    },
+    "features": {
+      "title": "Everything included:",
+      "cvCreator": "AI-Powered Resume Creator",
+      "cvCreatorDesc": "Generate professional resumes with AI assistance",
+      "gapAnalysis": "Complete Gap Analysis",
+      "gapAnalysisDesc": "Identify skill gaps and get personalized roadmaps",
+      "interviewSim": "Unlimited Interview Simulations",
+      "interviewSimDesc": "Practice with AI-powered mock interviews",
+      "copilot": "Real-time Interview Copilot",
+      "copilotDesc": "Get live AI suggestions during interviews",
+      "jobSearch": "Global Job Search",
+      "jobSearchDesc": "Find opportunities worldwide with AI matching",
+      "support": "Priority Support",
+      "supportDesc": "Get help when you need it most"
+    },
+    "guarantee": "7-day money-back guarantee",
+    "securePayment": "Secure payment processing"
+  },
   "cvCreator": {
     "title": "Create Professional Resume",
     "subtitle": "Generate a professional resume in editable format using AI",
