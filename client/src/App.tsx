@@ -15,40 +15,39 @@ import Register from "@/pages/Register";
 import NotFound from "@/pages/not-found";
 import { CVCreator } from "@/components/CVCreator";
 
+function LoadingSpinner() {
+  const { t } = useTranslation();
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+      <div className="text-center space-y-4">
+        <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto" />
+        <p className="text-muted-foreground">{t('common.loading')}</p>
+      </div>
+    </div>
+  );
+}
+
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
-  const { t } = useTranslation();
-
-  // Show loading state
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
-        <div className="text-center space-y-4">
-          <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto" />
-          <p className="text-muted-foreground">{t('common.loading')}</p>
-        </div>
-      </div>
-    );
-  }
 
   // Render appropriate routes based on auth state
   return (
     <PageTransition>
       <Switch>
         <Route path="/login">
-          {isAuthenticated ? <Dashboard /> : <Login />}
+          <Login />
         </Route>
         <Route path="/register">
-          {isAuthenticated ? <Dashboard /> : <Register />}
+          <Register />
         </Route>
         <Route path="/dashboard">
-          {isAuthenticated ? <Dashboard /> : <Landing />}
+          {isLoading ? <LoadingSpinner /> : isAuthenticated ? <Dashboard /> : <Landing />}
         </Route>
         <Route path="/create-cv">
-          {isAuthenticated ? <CVCreator /> : <Landing />}
+          {isLoading ? <LoadingSpinner /> : isAuthenticated ? <CVCreator /> : <Landing />}
         </Route>
         <Route path="/">
-          {isAuthenticated ? <Home /> : <Landing />}
+          {isLoading ? <LoadingSpinner /> : isAuthenticated ? <Home /> : <Landing />}
         </Route>
         <Route component={NotFound} />
       </Switch>
