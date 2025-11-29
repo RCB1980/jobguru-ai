@@ -42,9 +42,16 @@ const features = [
   }
 ];
 
-export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
+export function Hero() {
   const { t } = useTranslation();
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
+
+  const scrollToCheckout = () => {
+    const checkoutSection = document.getElementById('checkout-section');
+    if (checkoutSection) {
+      checkoutSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
   
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -122,7 +129,7 @@ export function Hero({ onGetStarted }: { onGetStarted: () => void }) {
           >
             <Button
               size="lg"
-              onClick={onGetStarted}
+              onClick={scrollToCheckout}
               data-testid="button-get-started"
               className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white text-lg px-16 py-4 h-auto"
             >

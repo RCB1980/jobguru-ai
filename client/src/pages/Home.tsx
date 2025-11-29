@@ -1,6 +1,7 @@
 import "@/i18n/config";
 import { useState, useEffect } from "react";
 import { Hero } from "@/components/Hero";
+import { PricingCheckout } from "@/components/PricingCheckout";
 import { GapAnalysis } from "@/components/GapAnalysis";
 import { InterviewSimulator } from "@/components/InterviewSimulator";
 import { RealtimeCopilot } from "@/components/RealtimeCopilot";
@@ -18,22 +19,10 @@ import type { GapAnalysisResponse } from "@shared/schema";
 type FeatureType = 'create-cv' | 'gap-analysis' | 'jobs' | 'interview' | 'copilot' | 'history' | null;
 
 export default function Home() {
-  const [lastGapAnalysis, setLastGapAnalysis] = useState<GapAnalysisResponse | null>(null);
-  const { t } = useTranslation();
-  const [, setLocation] = useLocation();
-
-  const handleGapAnalysisComplete = (result: GapAnalysisResponse) => {
-    setLastGapAnalysis(result);
-  };
-
-  const handleGetStarted = () => {
-    setLocation("/dashboard");
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
     <>
-      <Hero onGetStarted={handleGetStarted} />
+      <Hero />
+      <PricingCheckout />
     </>
   );
 }
