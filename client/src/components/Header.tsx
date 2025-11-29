@@ -4,13 +4,22 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
-import { LogOut } from "lucide-react";
+import { LogOut, LogIn, Loader2 } from "lucide-react";
 import logoImage from "@assets/Replit_1764364359339.png";
 
 export function Header() {
   const { t } = useTranslation();
-  const { isAuthenticated, user } = useAuth();
-  const [location, setLocation] = useLocation();
+  const { isAuthenticated, user, logout, isLogoutPending } = useAuth();
+  const [, setLocation] = useLocation();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      setLocation("/");
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-header dark:bg-gradient-to-r dark:from-purple-200 dark:via-pink-300 dark:to-orange-300 text-header-foreground dark:text-gray-800" data-testid="header-global">
@@ -43,15 +52,30 @@ export function Header() {
           <LanguageSwitcher />
           <ThemeToggle />
           
-          {isAuthenticated && (
+          {isAuthenticated ? (
             <Button
               variant="outline"
-              onClick={() => window.location.href = '/api/logout'}
+              onClick={handleLogout}
+              disabled={isLogoutPending}
               data-testid="button-header-logout"
               className="header-action-gradient"
             >
-              <LogOut className="h-4 w-4 sm:mr-2" />
+              {isLogoutPending ? (
+                <Loader2 className="h-4 w-4 animate-spin sm:mr-2" />
+              ) : (
+                <LogOut className="h-4 w-4 sm:mr-2" />
+              )}
               <span className="hidden sm:inline">{t('common.logout')}</span>
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={() => setLocation("/login")}
+              data-testid="button-header-login"
+              className="header-action-gradient"
+            >
+              <LogIn className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">{t('auth.loginButton')}</span>
             </Button>
           )}
         </div>

@@ -10,6 +10,8 @@ import { BackButton } from "@/components/BackButton";
 import { PageTransition } from "@/components/PageTransition";
 import Home, { Dashboard } from "@/pages/Home";
 import Landing from "@/pages/Landing";
+import Login from "@/pages/Login";
+import Register from "@/pages/Register";
 import NotFound from "@/pages/not-found";
 import { CVCreator } from "@/components/CVCreator";
 
@@ -33,6 +35,12 @@ function Router() {
   return (
     <PageTransition>
       <Switch>
+        <Route path="/login">
+          {isAuthenticated ? <Dashboard /> : <Login />}
+        </Route>
+        <Route path="/register">
+          {isAuthenticated ? <Dashboard /> : <Register />}
+        </Route>
         <Route path="/dashboard">
           {isAuthenticated ? <Dashboard /> : <Landing />}
         </Route>

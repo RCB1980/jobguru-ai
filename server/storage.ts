@@ -104,7 +104,7 @@ export class DatabaseStorage implements IStorage {
       .update(users)
       .set({
         verificationToken: token,
-        verificationExpiresAt: expiresAt,
+        verificationExpires: expiresAt,
         updatedAt: new Date(),
       })
       .where(eq(users.id, userId));
@@ -119,7 +119,7 @@ export class DatabaseStorage implements IStorage {
     if (!user) return undefined;
     
     // Check if token is expired
-    if (user.verificationExpiresAt && user.verificationExpiresAt < new Date()) {
+    if (user.verificationExpires && user.verificationExpires < new Date()) {
       return undefined;
     }
 
@@ -127,9 +127,9 @@ export class DatabaseStorage implements IStorage {
     const [updatedUser] = await db
       .update(users)
       .set({
-        emailVerified: true,
+        isVerified: true,
         verificationToken: null,
-        verificationExpiresAt: null,
+        verificationExpires: null,
         updatedAt: new Date(),
       })
       .where(eq(users.id, user.id))
