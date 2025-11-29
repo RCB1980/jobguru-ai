@@ -12,7 +12,6 @@ import { Brain, MessageSquare, Lightbulb, History, Briefcase, FileText, ArrowLef
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { useIsMobile } from "@/hooks/use-mobile";
 import type { GapAnalysisResponse } from "@shared/schema";
 
 type FeatureType = 'create-cv' | 'gap-analysis' | 'jobs' | 'interview' | 'copilot' | 'history' | null;
@@ -42,7 +41,6 @@ export function Dashboard() {
   const [lastGapAnalysis, setLastGapAnalysis] = useState<GapAnalysisResponse | null>(null);
   const [mobileActiveFeature, setMobileActiveFeature] = useState<FeatureType>(null);
   const { t } = useTranslation();
-  const isMobile = useIsMobile();
 
   // Scroll to top when dashboard loads
   useEffect(() => {
@@ -153,79 +151,76 @@ export function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Mobile Layout */}
-      {isMobile && (
-        <div className="md:hidden">
-          {/* Mobile Menu - Show only buttons */}
-          {!mobileActiveFeature && (
-            <main className="container mx-auto px-4 py-6">
-              <div className="text-center mb-6">
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                  JOBGURU AI
-                </h1>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {t('hero.subtitle')}
-                </p>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                {features.map((feature, index) => {
-                  const IconComponent = feature.icon;
-                  return (
-                    <button
-                      key={feature.id}
-                      onClick={() => handleMobileFeatureSelect(feature.id)}
-                      className={`${feature.bgColor} ${feature.textColor} p-6 rounded-2xl shadow-lg transform transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-xl flex flex-col items-center justify-center gap-3 min-h-[140px] animate-in fade-in slide-in-from-bottom-4`}
-                      style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'both' }}
-                      data-testid={`mobile-feature-${feature.id}`}
-                    >
-                      <div className={`${feature.iconBg} w-14 h-14 rounded-full flex items-center justify-center backdrop-blur-sm`}>
-                        <IconComponent className="w-7 h-7" />
-                      </div>
-                      <span className="text-sm font-semibold text-center leading-tight">
-                        {feature.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </main>
-          )}
-
-          {/* Mobile Feature Content */}
-          {mobileActiveFeature && (
-            <div className="min-h-screen">
-              {/* Feature Header - below main header */}
-              <div className={`${currentFeature?.bgColor} px-4 py-3 shadow-md`}>
-                <div className="flex items-center gap-3">
+      {/* Mobile Layout - Only visible on screens smaller than md (768px) */}
+      <div className="block md:hidden">
+        {/* Mobile Menu - Show only buttons */}
+        {!mobileActiveFeature && (
+          <main className="container mx-auto px-4 py-6">
+            <div className="text-center mb-6">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                JOBGURU AI
+              </h1>
+              <p className="text-sm text-muted-foreground mt-1">
+                {t('hero.subtitle')}
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              {features.map((feature, index) => {
+                const IconComponent = feature.icon;
+                return (
                   <button
-                    onClick={handleBackToMenu}
-                    className="w-10 h-10 flex items-center justify-center bg-white/20 hover:bg-white/30 rounded-lg transition-colors"
-                    data-testid="mobile-back-to-menu"
+                    key={feature.id}
+                    onClick={() => handleMobileFeatureSelect(feature.id)}
+                    className={`${feature.bgColor} ${feature.textColor} p-6 rounded-2xl shadow-lg transform transition-all duration-300 hover:scale-105 active:scale-95 hover:shadow-xl flex flex-col items-center justify-center gap-3 min-h-[140px] animate-in fade-in slide-in-from-bottom-4`}
+                    style={{ animationDelay: `${index * 100}ms`, animationFillMode: 'both' }}
+                    data-testid={`mobile-feature-${feature.id}`}
                   >
-                    <ArrowLeft className="w-5 h-5 text-white" />
-                  </button>
-                  <div className="flex items-center gap-2 flex-1">
-                    {currentFeature && <currentFeature.icon className="w-5 h-5 text-white" />}
-                    <span className="text-white font-semibold">
-                      {currentFeature?.label}
+                    <div className={`${feature.iconBg} w-14 h-14 rounded-full flex items-center justify-center backdrop-blur-sm`}>
+                      <IconComponent className="w-7 h-7" />
+                    </div>
+                    <span className="text-sm font-semibold text-center leading-tight">
+                      {feature.label}
                     </span>
-                  </div>
+                  </button>
+                );
+              })}
+            </div>
+          </main>
+        )}
+
+        {/* Mobile Feature Content */}
+        {mobileActiveFeature && (
+          <div className="min-h-screen">
+            {/* Feature Header - below main header */}
+            <div className={`${currentFeature?.bgColor} px-4 py-3 shadow-md`}>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handleBackToMenu}
+                  className="w-10 h-10 flex items-center justify-center bg-white/20 hover:bg-white/30 rounded-lg transition-colors"
+                  data-testid="mobile-back-to-menu"
+                >
+                  <ArrowLeft className="w-5 h-5 text-white" />
+                </button>
+                <div className="flex items-center gap-2 flex-1">
+                  {currentFeature && <currentFeature.icon className="w-5 h-5 text-white" />}
+                  <span className="text-white font-semibold">
+                    {currentFeature?.label}
+                  </span>
                 </div>
               </div>
-              
-              {/* Content */}
-              <main className="container mx-auto px-4 py-6">
-                {renderMobileFeatureContent()}
-              </main>
             </div>
-          )}
-        </div>
-      )}
+            
+            {/* Content */}
+            <main className="container mx-auto px-4 py-6">
+              {renderMobileFeatureContent()}
+            </main>
+          </div>
+        )}
+      </div>
 
-      {/* Desktop Layout */}
-      {!isMobile && (
-        <main className="hidden md:block container mx-auto px-4 py-8">
+      {/* Desktop Layout - Only visible on screens md (768px) and larger */}
+      <main className="hidden md:block container mx-auto px-4 py-8">
           <Tabs defaultValue="create-cv" className="space-y-8">
             <TabsList className="flex w-full max-w-5xl mx-auto h-auto p-2 bg-card/80 backdrop-blur-sm rounded-xl border border-border shadow-sm gap-2">
               <TabsTrigger 
@@ -306,7 +301,6 @@ export function Dashboard() {
             </TabsContent>
           </Tabs>
         </main>
-      )}
     </div>
   );
 }
