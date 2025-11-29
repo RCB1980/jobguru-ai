@@ -334,7 +334,10 @@
       "jobSearch": "Global Job Search",
       "jobSearchDesc": "Find opportunities worldwide with AI matching",
       "support": "Priority Support",
-      "supportDesc": "Get help when you need it most"
+      "supportDesc": "Get help when you need it most",
+      "careerRoadmap": "Personalized Career Roadmap",
+      "unlimitedAnalysis": "Unlimited AI Analysis",
+      "exportFormats": "Export in Multiple Formats"
     },
     "guarantee": "7-day money-back guarantee",
     "securePayment": "Secure payment processing"
