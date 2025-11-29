@@ -13,11 +13,32 @@ import {
   Briefcase,
   Star,
   Zap,
-  Crown
+  Crown,
+  Map,
+  GraduationCap,
+  Infinity,
+  Download,
+  TrendingUp,
+  Linkedin
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-const features = [
+const planFeatures = [
+  { titleKey: "checkout.features.cvCreator" },
+  { titleKey: "checkout.features.gapAnalysis" },
+  { titleKey: "checkout.features.interviewSim" },
+  { titleKey: "checkout.features.copilot" },
+  { titleKey: "checkout.features.jobSearch" },
+  { titleKey: "checkout.features.careerRoadmap" },
+  { titleKey: "checkout.features.courseRecommendations" },
+  { titleKey: "checkout.features.unlimitedAnalyses" },
+  { titleKey: "checkout.features.exportFormats" },
+  { titleKey: "checkout.features.aiInsights" },
+  { titleKey: "checkout.features.profileOptimization" },
+  { titleKey: "checkout.features.support" }
+];
+
+const allFeatures = [
   {
     icon: FileText,
     titleKey: "checkout.features.cvCreator",
@@ -47,6 +68,42 @@ const features = [
     titleKey: "checkout.features.jobSearch",
     descKey: "checkout.features.jobSearchDesc",
     color: "text-emerald-500"
+  },
+  {
+    icon: Map,
+    titleKey: "checkout.features.careerRoadmap",
+    descKey: "checkout.features.careerRoadmapDesc",
+    color: "text-amber-500"
+  },
+  {
+    icon: GraduationCap,
+    titleKey: "checkout.features.courseRecommendations",
+    descKey: "checkout.features.courseRecommendationsDesc",
+    color: "text-indigo-500"
+  },
+  {
+    icon: Infinity,
+    titleKey: "checkout.features.unlimitedAnalyses",
+    descKey: "checkout.features.unlimitedAnalysesDesc",
+    color: "text-cyan-500"
+  },
+  {
+    icon: Download,
+    titleKey: "checkout.features.exportFormats",
+    descKey: "checkout.features.exportFormatsDesc",
+    color: "text-rose-500"
+  },
+  {
+    icon: TrendingUp,
+    titleKey: "checkout.features.aiInsights",
+    descKey: "checkout.features.aiInsightsDesc",
+    color: "text-teal-500"
+  },
+  {
+    icon: Linkedin,
+    titleKey: "checkout.features.profileOptimization",
+    descKey: "checkout.features.profileOptimizationDesc",
+    color: "text-blue-500"
   },
   {
     icon: Star,
@@ -98,37 +155,38 @@ export function PricingCheckout() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
+            className="flex"
           >
-            <Card className="relative h-full border-2 border-border hover:border-purple-400/50 transition-all duration-300 hover-elevate" data-testid="card-pricing-monthly">
-              <CardHeader className="text-center pb-2">
+            <Card className="relative w-full flex flex-col border-2 border-border hover:border-cyan-400/50 transition-all duration-300 hover-elevate" data-testid="card-pricing-monthly">
+              <CardHeader className="text-center pb-2 pt-8">
                 <CardTitle className="text-2xl font-bold">{t('checkout.monthly.title')}</CardTitle>
                 <CardDescription className="text-base">{t('checkout.monthly.description')}</CardDescription>
               </CardHeader>
-              <CardContent className="text-center space-y-6">
+              <CardContent className="flex-1 flex flex-col text-center">
                 <div className="py-4">
-                  <span className="text-5xl font-black bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent">
+                  <span className="text-5xl font-black bg-gradient-to-r from-cyan-500 to-blue-600 bg-clip-text text-transparent">
                     {t('checkout.monthly.price')}
                   </span>
                   <span className="text-muted-foreground text-lg">{t('checkout.monthly.period')}</span>
+                </div>
+
+                <div className="flex-1 space-y-3 py-6">
+                  {planFeatures.map((feature, index) => (
+                    <div key={index} className="flex items-center gap-3 text-left">
+                      <Check className="w-5 h-5 text-cyan-500 flex-shrink-0" />
+                      <span className="text-sm">{t(feature.titleKey)}</span>
+                    </div>
+                  ))}
                 </div>
                 
                 <Button 
                   size="lg"
                   onClick={() => handleSubscribe('monthly')}
-                  className="w-full bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white text-lg py-6"
+                  className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white text-lg py-6 mt-auto"
                   data-testid="button-subscribe-monthly"
                 >
                   {t('checkout.monthly.button')}
                 </Button>
-
-                <div className="space-y-3 pt-4">
-                  {features.slice(0, 4).map((feature, index) => (
-                    <div key={index} className="flex items-center gap-3 text-left">
-                      <Check className="w-5 h-5 text-green-500 flex-shrink-0" />
-                      <span className="text-sm">{t(feature.titleKey)}</span>
-                    </div>
-                  ))}
-                </div>
               </CardContent>
             </Card>
           </motion.div>
@@ -138,8 +196,9 @@ export function PricingCheckout() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
+            className="flex"
           >
-            <Card className="relative h-full border-2 border-purple-500 shadow-lg shadow-purple-500/20 hover-elevate" data-testid="card-pricing-annual">
+            <Card className="relative w-full flex flex-col border-2 border-purple-500 shadow-lg shadow-purple-500/20 hover-elevate" data-testid="card-pricing-annual">
               <div className="absolute -top-4 left-1/2 -translate-x-1/2">
                 <Badge className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 text-white px-4 py-1 text-sm font-semibold">
                   <Crown className="w-4 h-4 mr-1" />
@@ -151,7 +210,7 @@ export function PricingCheckout() {
                 <CardTitle className="text-2xl font-bold">{t('checkout.annual.title')}</CardTitle>
                 <CardDescription className="text-base">{t('checkout.annual.description')}</CardDescription>
               </CardHeader>
-              <CardContent className="text-center space-y-6">
+              <CardContent className="flex-1 flex flex-col text-center">
                 <div className="py-4">
                   <div className="flex items-center justify-center gap-3 mb-2">
                     <span className="text-2xl text-muted-foreground line-through decoration-red-500 decoration-2">
@@ -166,25 +225,25 @@ export function PricingCheckout() {
                   </span>
                   <span className="text-muted-foreground text-lg">{t('checkout.annual.period')}</span>
                 </div>
-                
-                <Button 
-                  size="lg"
-                  onClick={() => handleSubscribe('annual')}
-                  className="w-full bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white text-lg py-6 shadow-lg shadow-purple-500/30"
-                  data-testid="button-subscribe-annual"
-                >
-                  <Sparkles className="w-5 h-5 mr-2" />
-                  {t('checkout.annual.button')}
-                </Button>
 
-                <div className="space-y-3 pt-4">
-                  {features.slice(0, 4).map((feature, index) => (
+                <div className="flex-1 space-y-3 py-6">
+                  {planFeatures.map((feature, index) => (
                     <div key={index} className="flex items-center gap-3 text-left">
                       <Check className="w-5 h-5 text-green-500 flex-shrink-0" />
                       <span className="text-sm">{t(feature.titleKey)}</span>
                     </div>
                   ))}
                 </div>
+                
+                <Button 
+                  size="lg"
+                  onClick={() => handleSubscribe('annual')}
+                  className="w-full bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white text-lg py-6 shadow-lg shadow-purple-500/30 mt-auto"
+                  data-testid="button-subscribe-annual"
+                >
+                  <Sparkles className="w-5 h-5 mr-2" />
+                  {t('checkout.annual.button')}
+                </Button>
               </CardContent>
             </Card>
           </motion.div>
@@ -204,7 +263,7 @@ export function PricingCheckout() {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, index) => {
+            {allFeatures.map((feature, index) => {
               const Icon = feature.icon;
               return (
                 <motion.div

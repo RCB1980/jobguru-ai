@@ -334,7 +334,19 @@
       "jobSearch": "Busca Global de Vagas",
       "jobSearchDesc": "Encontre oportunidades no mundo todo com IA",
       "support": "Suporte Prioritário",
-      "supportDesc": "Obtenha ajuda quando mais precisar"
+      "supportDesc": "Obtenha ajuda quando mais precisar",
+      "careerRoadmap": "Roadmap de Carreira Personalizado",
+      "careerRoadmapDesc": "Receba um plano passo a passo para seus objetivos",
+      "courseRecommendations": "Recomendações Inteligentes de Cursos",
+      "courseRecommendationsDesc": "Trilhas de aprendizado curadas por IA",
+      "unlimitedAnalyses": "Análises Ilimitadas",
+      "unlimitedAnalysesDesc": "Analise quantos currículos precisar",
+      "exportFormats": "Múltiplos Formatos de Exportação",
+      "exportFormatsDesc": "Baixe em Word, PDF e outros formatos",
+      "aiInsights": "Insights Avançados de IA",
+      "aiInsightsDesc": "Tendências de mercado e previsões salariais",
+      "profileOptimization": "Otimização de Perfil LinkedIn",
+      "profileOptimizationDesc": "Dicas para melhorar sua presença online"
     },
     "guarantee": "Garantia de reembolso de 7 dias",
     "securePayment": "Pagamento seguro e protegido"

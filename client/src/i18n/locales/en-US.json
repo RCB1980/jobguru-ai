@@ -334,7 +334,19 @@
       "jobSearch": "Global Job Search",
       "jobSearchDesc": "Find opportunities worldwide with AI matching",
       "support": "Priority Support",
-      "supportDesc": "Get help when you need it most"
+      "supportDesc": "Get help when you need it most",
+      "careerRoadmap": "Personalized Career Roadmap",
+      "careerRoadmapDesc": "Get a step-by-step plan tailored to your goals",
+      "courseRecommendations": "Smart Course Recommendations",
+      "courseRecommendationsDesc": "AI-curated learning paths from top platforms",
+      "unlimitedAnalyses": "Unlimited Analyses",
+      "unlimitedAnalysesDesc": "Analyze as many resumes as you need",
+      "exportFormats": "Multiple Export Formats",
+      "exportFormatsDesc": "Download in Word, PDF, and other formats",
+      "aiInsights": "Advanced AI Insights",
+      "aiInsightsDesc": "Deep market trends and salary predictions",
+      "profileOptimization": "LinkedIn Profile Optimization",
+      "profileOptimizationDesc": "Tips to improve your online presence"
     },
     "guarantee": "7-day money-back guarantee",
     "securePayment": "Secure payment processing"
