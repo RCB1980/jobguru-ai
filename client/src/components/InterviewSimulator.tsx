@@ -209,7 +209,7 @@ export function InterviewSimulator() {
               <Button
                 onClick={handleStart}
                 disabled={mutation.isPending}
-                className="w-full bg-gradient-to-r from-accent to-chart-3 hover:opacity-90 transition-opacity dark:from-purple-500 dark:via-pink-500 dark:to-orange-500 dark:hover:from-purple-600 dark:hover:via-pink-600 dark:hover:to-orange-600 dark:text-white"
+                className="w-full bg-gradient-to-r from-accent to-chart-3 hover:opacity-90 transition-opacity"
                 size="lg"
                 data-testid="button-start-interview"
               >
