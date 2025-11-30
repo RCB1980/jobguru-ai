@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Sparkles, TrendingUp, FileText, Brain, MessageSquare, Headphones, Briefcase } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
 
 const features = [
   {
@@ -45,11 +46,17 @@ const features = [
 export function Hero() {
   const { t } = useTranslation();
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
+  const { isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
 
-  const scrollToCheckout = () => {
-    const checkoutSection = document.getElementById('checkout-section');
-    if (checkoutSection) {
-      checkoutSection.scrollIntoView({ behavior: 'smooth' });
+  const handleGetStarted = () => {
+    if (isAuthenticated) {
+      setLocation('/dashboard');
+    } else {
+      const checkoutSection = document.getElementById('checkout-section');
+      if (checkoutSection) {
+        checkoutSection.scrollIntoView({ behavior: 'smooth' });
+      }
     }
   };
   
@@ -129,12 +136,12 @@ export function Hero() {
           >
             <Button
               size="lg"
-              onClick={scrollToCheckout}
+              onClick={handleGetStarted}
               data-testid="button-get-started"
               className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white text-lg px-16 py-4 h-auto"
             >
               <TrendingUp className="w-5 h-5 mr-2" />
-              {t('home.getStarted')}
+              {isAuthenticated ? t('home.accessDashboard') : t('home.getStarted')}
             </Button>
           </motion.div>
 
