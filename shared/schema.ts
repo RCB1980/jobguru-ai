@@ -33,9 +33,15 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  isPremium: integer("is_premium").default(0), // 0 = free, 1 = premium
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+// Whitelisted emails for full access (testing/admin purposes)
+export const WHITELISTED_EMAILS = [
+  "rafaelcbaggio@gmail.com",
+];
 
 export const upsertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
