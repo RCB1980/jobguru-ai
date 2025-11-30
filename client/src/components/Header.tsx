@@ -20,20 +20,22 @@ export function Header() {
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            className="flex items-center gap-0 hover-elevate active-elevate-2 px-1"
+            className="flex items-center gap-0 hover-elevate active-elevate-2 px-0"
             onClick={() => setLocation("/")}
             data-testid="button-home-logo"
           >
-            <img 
-              src={owlImage} 
-              alt="JobGuru AI Owl" 
-              className="h-14 w-auto object-contain"
-              data-testid="img-owl"
-            />
+            <div className="h-14 w-12 overflow-hidden flex items-center justify-end">
+              <img 
+                src={owlImage} 
+                alt="JobGuru AI Owl" 
+                className="h-14 w-auto object-contain scale-150"
+                data-testid="img-owl"
+              />
+            </div>
             <img 
               src={logoImage} 
               alt="JobGuru AI Logo" 
-              className="h-36 w-auto object-contain -ml-6"
+              className="h-36 w-auto object-contain -ml-8"
               data-testid="img-logo"
             />
           </Button>
