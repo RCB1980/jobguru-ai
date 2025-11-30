@@ -4,7 +4,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
-import { LogOut } from "lucide-react";
+import { LogOut, LogIn } from "lucide-react";
 import logoImage from "@assets/Replit_1764364359339.png";
 import owlImage from "@assets/Coruja _1764506415439.png";
 
@@ -52,7 +52,7 @@ export function Header() {
           <LanguageSwitcher />
           <ThemeToggle />
           
-          {isAuthenticated && (
+          {isAuthenticated ? (
             <Button
               variant="outline"
               onClick={() => window.location.href = '/api/logout'}
@@ -61,6 +61,16 @@ export function Header() {
             >
               <LogOut className="h-4 w-4 sm:mr-2" />
               <span className="hidden sm:inline">{t('common.logout')}</span>
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={() => window.location.href = '/api/login'}
+              data-testid="button-header-login"
+              className="header-action-gradient"
+            >
+              <LogIn className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">{t('common.login')}</span>
             </Button>
           )}
         </div>

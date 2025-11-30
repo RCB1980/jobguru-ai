@@ -10,6 +10,7 @@
     "submit": "Submit",
     "retry": "Try Again",
     "logout": "Logout",
+    "login": "Login",
     "welcome": "Welcome"
   },
   "auth": {
