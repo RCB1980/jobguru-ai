@@ -231,7 +231,7 @@ export function CVCreator() {
               </CardTitle>
               <CardDescription className="text-xs md:text-sm">{t('cvCreator.inputDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 md:space-y-4 flex-1 overflow-y-auto py-3 md:py-6">
+            <CardContent className="space-y-3 md:space-y-4 flex-1 overflow-y-auto py-3 md:py-6 pb-8">
               {/* User Data Input */}
               <div className="space-y-2">
                 <Label htmlFor="userData">{t('cvCreator.userDataLabel')}</Label>
