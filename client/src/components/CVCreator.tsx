@@ -220,7 +220,7 @@ export function CVCreator() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:h-[calc(100vh-20rem)]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:h-[calc(100vh-16rem)]">
         {/* Left Column: Input Form */}
         <div className="lg:h-full">
           <Card className="lg:h-full flex flex-col">
@@ -231,7 +231,7 @@ export function CVCreator() {
               </CardTitle>
               <CardDescription className="text-xs md:text-sm">{t('cvCreator.inputDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 md:space-y-4 flex-1 overflow-y-auto py-3 md:py-6 pb-8">
+            <CardContent className="space-y-3 md:space-y-4 flex-1 overflow-y-auto py-3 md:py-6">
               {/* User Data Input */}
               <div className="space-y-2">
                 <Label htmlFor="userData">{t('cvCreator.userDataLabel')}</Label>
