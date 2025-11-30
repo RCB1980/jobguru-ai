@@ -83,10 +83,10 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-wide"
           >
-            <span className="text-black dark:text-white">Land </span>
-            <span className="text-sky-500 dark:text-sky-400">Your Dream Job </span>
+            <span className="text-black dark:text-white">{t('home.heading.land')} </span>
+            <span className="text-sky-500 dark:text-sky-400">{t('home.heading.yourDreamJob')} </span>
             <span className="bg-gradient-to-r from-violet-600 via-purple-500 to-purple-400 bg-clip-text text-transparent">
-              Faster
+              {t('home.heading.faster')}
             </span>
           </motion.h1>
           

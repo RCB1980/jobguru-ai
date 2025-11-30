@@ -38,6 +38,11 @@
   },
   "home": {
     "title": "Bem-vindo ao AI Skill Accelerator",
+    "heading": {
+      "land": "Conquiste",
+      "yourDreamJob": "Seu Emprego dos Sonhos",
+      "faster": "Mais Rápido"
+    },
     "subtitle": "Deixe nossa IA analisar seu currículo, avaliar seu potencial e conectá-lo com as vagas perfeitas.",
     "features": {
       "sectionTitle": "Principais Funcionalidades",

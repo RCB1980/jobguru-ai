@@ -38,6 +38,11 @@
   },
   "home": {
     "title": "Welcome to AI Skill Accelerator",
+    "heading": {
+      "land": "Land",
+      "yourDreamJob": "Your Dream Job",
+      "faster": "Faster"
+    },
     "subtitle": "Let our AI analyze your resume, score your potential, and match you with the perfect roles.",
     "features": {
       "sectionTitle": "Key Features",
