@@ -220,7 +220,7 @@ export function CVCreator() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:h-[calc(100vh-16rem)]">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:h-[calc(100vh-22rem)]">
         {/* Left Column: Input Form */}
         <div className="lg:h-full">
           <Card className="lg:h-full flex flex-col">
