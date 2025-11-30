@@ -9,7 +9,6 @@ import { Header } from "@/components/Header";
 import { BackButton } from "@/components/BackButton";
 import { PageTransition } from "@/components/PageTransition";
 import Home, { Dashboard } from "@/pages/Home";
-import Landing from "@/pages/Landing";
 import NotFound from "@/pages/not-found";
 import { CVCreator } from "@/components/CVCreator";
 
@@ -34,13 +33,13 @@ function Router() {
     <PageTransition>
       <Switch>
         <Route path="/dashboard">
-          {isAuthenticated ? <Dashboard /> : <Landing />}
+          {isAuthenticated ? <Dashboard /> : <Home />}
         </Route>
         <Route path="/create-cv">
-          {isAuthenticated ? <CVCreator /> : <Landing />}
+          {isAuthenticated ? <CVCreator /> : <Home />}
         </Route>
         <Route path="/">
-          {isAuthenticated ? <Home /> : <Landing />}
+          <Home />
         </Route>
         <Route component={NotFound} />
       </Switch>
