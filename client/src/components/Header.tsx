@@ -20,7 +20,7 @@ export function Header() {
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            className="flex items-center gap-2 hover-elevate active-elevate-2 px-1"
+            className="flex items-center gap-0 hover-elevate active-elevate-2 px-1"
             onClick={() => setLocation("/")}
             data-testid="button-home-logo"
           >
