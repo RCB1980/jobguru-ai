@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { LogOut } from "lucide-react";
 import logoImage from "@assets/Replit_1764364359339.png";
-import owlImage from "@assets/Coruja _1764506204640.png";
 
 export function Header() {
   const { t } = useTranslation();
@@ -24,12 +23,6 @@ export function Header() {
             onClick={() => setLocation("/")}
             data-testid="button-home-logo"
           >
-            <img 
-              src={owlImage} 
-              alt="JobGuru AI Owl Mascot" 
-              className="h-36 w-auto object-contain"
-              data-testid="img-owl"
-            />
             <img 
               src={logoImage} 
               alt="JobGuru AI Logo" 
