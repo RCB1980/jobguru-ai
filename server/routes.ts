@@ -12,7 +12,6 @@ import {
   answerSuggestionRequestSchema,
   jobSuggestionsRequestSchema,
   createCVRequestSchema,
-  WHITELISTED_EMAILS,
   type GapAnalysisResponse,
   type InterviewHistoryItem,
   type JobSuggestion,
@@ -24,17 +23,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const userEmail = req.user.claims.email || "";
       const user = await storage.getUser(userId);
-      
-      // Check if user email is in whitelist for full access
-      const isWhitelisted = WHITELISTED_EMAILS.includes(userEmail.toLowerCase());
-      
-      res.json({
-        ...user,
-        isWhitelisted,
-        hasPremiumAccess: isWhitelisted || user?.isPremium === 1,
-      });
+      res.json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
