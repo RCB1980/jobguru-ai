@@ -210,8 +210,8 @@ export function CVCreator() {
   };
 
   return (
-    <div className="container mx-auto px-4 pt-4 pb-8 md:pt-8 md:pb-12 max-w-7xl">
-      <div className="mb-4 md:mb-6 text-center">
+    <div className="container mx-auto px-4 py-4 md:py-8 max-w-7xl">
+      <div className="mb-4 md:mb-8 text-center">
         <h1 className="text-2xl md:text-4xl font-bold mb-2" data-testid="title-cv-creator">
           {t('cvCreator.title')}
         </h1>
@@ -220,10 +220,10 @@ export function CVCreator() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 lg:h-[calc(100vh-22rem)]">
         {/* Left Column: Input Form */}
-        <div className="lg:max-h-[calc(100vh-16rem)]">
-          <Card className="h-full max-h-full flex flex-col overflow-hidden">
+        <div className="lg:h-full">
+          <Card className="lg:h-full flex flex-col">
             <CardHeader className="py-3 md:py-6">
               <CardTitle className="flex items-center gap-2 text-base md:text-lg">
                 <FileText className="h-4 w-4 md:h-5 md:w-5" />
@@ -315,8 +315,8 @@ export function CVCreator() {
         </div>
 
         {/* Right Column: Preview & Actions */}
-        <div className="lg:max-h-[calc(100vh-16rem)]">
-          <Card className="h-full max-h-full flex flex-col overflow-hidden">
+        <div className="h-full">
+          <Card className="h-full flex flex-col">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
