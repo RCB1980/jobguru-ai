@@ -33,7 +33,7 @@ export function Header() {
             <img 
               src={logoImage} 
               alt="JobGuru AI Logo" 
-              className="h-36 w-auto object-contain"
+              className="h-36 w-auto object-contain -ml-2"
               data-testid="img-logo"
             />
           </Button>
