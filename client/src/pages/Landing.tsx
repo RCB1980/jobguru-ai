@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Sparkles, TrendingUp, MessageSquare, Lightbulb } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { PricingCheckout } from "@/components/PricingCheckout";
 
 export default function Landing() {
   const { t, i18n } = useTranslation();
@@ -81,6 +82,9 @@ export default function Landing() {
           </div>
         </div>
       </div>
+
+      {/* Pricing Section */}
+      <PricingCheckout />
     </div>
   );
 }
