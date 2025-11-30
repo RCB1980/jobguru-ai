@@ -35,13 +35,10 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
-  isVerified: boolean("is_verified").default(false).notNull(),
+  emailVerified: boolean("email_verified").default(false).notNull(),
   verificationToken: varchar("verification_token"),
-  verificationExpires: timestamp("verification_expires"),
-  resetPasswordToken: varchar("reset_password_token"),
-  resetPasswordExpires: timestamp("reset_password_expires"),
-  provider: varchar("provider"),
-  providerId: varchar("provider_id"),
+  verificationExpiresAt: timestamp("verification_expires_at"),
+  lastLoginAt: timestamp("last_login_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -64,9 +61,8 @@ export const upsertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
   updatedAt: true,
   verificationToken: true,
-  verificationExpires: true,
-  resetPasswordToken: true,
-  resetPasswordExpires: true,
+  verificationExpiresAt: true,
+  lastLoginAt: true,
 });
 
 export const insertOAuthAccountSchema = createInsertSchema(oauthAccounts).omit({

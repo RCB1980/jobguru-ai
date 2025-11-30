@@ -186,12 +186,9 @@ export async function setupAuth(app: Express) {
   passport.deserializeUser(async (id: string, done) => {
     try {
       const user = await storage.getUser(id);
-      if (!user) {
-        return done(null, false);
-      }
       done(null, user);
     } catch (error) {
-      done(null, false);
+      done(error);
     }
   });
 
@@ -234,9 +231,7 @@ export async function setupAuth(app: Express) {
                 firstName: profile.name?.givenName || "",
                 lastName: profile.name?.familyName || "",
                 profileImageUrl: profile.photos?.[0]?.value,
-                isVerified: true, // Google emails are verified
-                provider: "google",
-                providerId: profile.id,
+                emailVerified: true, // Google emails are verified
               });
             }
 
@@ -277,7 +272,7 @@ export async function setupAuth(app: Express) {
         passwordHash,
         firstName,
         lastName,
-        isVerified: false,
+        emailVerified: false,
       });
 
       // Generate verification token
@@ -322,12 +317,12 @@ export async function setupAuth(app: Express) {
       }
 
       // Check if email is verified
-      if (!user.isVerified) {
+      if (!user.emailVerified) {
         return res.status(403).json({ message: "Por favor, verifique seu email antes de fazer login" });
       }
 
       // Update last login
-      await storage.updateUser(user.id, { updatedAt: new Date() });
+      await storage.updateUser(user.id, { lastLoginAt: new Date() } as any);
 
       // Set session
       req.session.userId = user.id;
@@ -372,7 +367,7 @@ export async function setupAuth(app: Express) {
         firstName: user.firstName,
         lastName: user.lastName,
         profileImageUrl: user.profileImageUrl,
-        isVerified: user.isVerified,
+        emailVerified: user.emailVerified,
       });
     } catch (error) {
       res.status(500).json({ message: "Erro ao buscar usuário" });
@@ -411,7 +406,7 @@ export async function setupAuth(app: Express) {
         return res.status(404).json({ message: "Usuário não encontrado" });
       }
 
-      if (user.isVerified) {
+      if (user.emailVerified) {
         return res.status(400).json({ message: "Email já verificado" });
       }
 
